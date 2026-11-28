@@ -8,7 +8,7 @@
  *       Sends a tiny amount of ETH for network fees from Potfolio's gas wallet,
  *       so users who only hold USDC can still trade. Rate-limited.
  */
-import { createPublicClient, createWalletClient, http, parseEther, isAddress, getAddress } from 'viem';
+import { createPublicClient, createWalletClient, http, fallback, parseEther, isAddress, getAddress } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 
@@ -37,7 +37,11 @@ export class TradeError extends Error {
   }
 }
 
-const rpc = (env: TradeEnv) => env.BASE_RPC_URL || 'https://mainnet.base.org';
+// Public Base RPCs rate-limit Cloudflare's shared IPs, so rotate through several.
+// Set BASE_RPC_URL (Alchemy, QuickNode, ...) for a dedicated one tried first.
+const PUBLIC_RPCS = ['https://base-rpc.publicnode.com', 'https://base.llamarpc.com', 'https://1rpc.io/base', 'https://base.drpc.org', 'https://mainnet.base.org'];
+const transport = (env: TradeEnv) =>
+  fallback([...(env.BASE_RPC_URL ? [env.BASE_RPC_URL] : []), ...PUBLIC_RPCS].map((u) => http(u, { retryCount: 1, timeout: 10_000 })), { rank: false, retryCount: 1 });
 
 /** Contract addresses of Coinbase tokenized stocks, cached for 10 minutes. */
 async function tokenAllowlist(env: TradeEnv): Promise<Set<string>> {
@@ -183,7 +187,7 @@ async function kyberQuote(side: string, token: string, sellToken: string, buyTok
 
 async function readAllowance(env: TradeEnv, token: string, owner: string, spender: string): Promise<bigint> {
   try {
-    const client = createPublicClient({ chain: base, transport: http(rpc(env)) });
+    const client = createPublicClient({ chain: base, transport: transport(env) });
     return await client.readContract({
       address: token as `0x${string}`,
       abi: [{ type: 'function', name: 'allowance', stateMutability: 'view', inputs: [{ name: 'o', type: 'address' }, { name: 's', type: 'address' }], outputs: [{ type: 'uint256' }] }],
@@ -235,7 +239,7 @@ export async function gasTopup(uid: string, body: any, env: TradeEnv) {
   if (bound && bound !== addr) throw new TradeError(403, 'This account is linked to a different wallet.');
   if (!bound) await env.KV.put(`gas:wallet:${uid}`, addr);
 
-  const client = createPublicClient({ chain: base, transport: http(rpc(env)) });
+  const client = createPublicClient({ chain: base, transport: transport(env) });
   const bal = await client.getBalance({ address: addr });
   if (bal >= MIN_ETH) return { sent: false, balance: bal.toString() };
 
@@ -247,7 +251,7 @@ export async function gasTopup(uid: string, body: any, env: TradeEnv) {
   if (today >= DAILY) throw new TradeError(429, 'Free network fees are paused for today. Try again tomorrow.');
 
   const account = privateKeyToAccount(env.GAS_WALLET_KEY.trim() as `0x${string}`);
-  const wallet = createWalletClient({ account, chain: base, transport: http(rpc(env)) });
+  const wallet = createWalletClient({ account, chain: base, transport: transport(env) });
   const hash = await wallet.sendTransaction({ to: addr, value: TOPUP_ETH });
   await env.KV.put(userKey, String(used + 1), { expirationTtl: 60 * 60 * 24 * 30 });
   await env.KV.put(day, String(today + 1), { expirationTtl: 60 * 60 * 48 });

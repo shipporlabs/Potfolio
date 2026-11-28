@@ -128,7 +128,7 @@ class _AuthScreenState extends State<AuthScreen> {
             const SizedBox(height: 18),
             Row(children: [
               Expanded(child: Divider(color: PColors.line)),
-              Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('or with email', style: TextStyle(color: PColors.slate))),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('or with email', style: TextStyle(color: PColors.slate))),
               Expanded(child: Divider(color: PColors.line)),
             ]),
             const SizedBox(height: 18),
@@ -215,7 +215,7 @@ class _BrandPanel extends StatelessWidget {
         color: PColors.ink,
         padding: const EdgeInsets.fromLTRB(56, 40, 56, 40),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Lockup(markSize: 34, textColor: Colors.white, palette: MarkPalette.onNavy, background: PColors.ink),
+          const Lockup(markSize: 34, textColor: Colors.white, palette: MarkPalette.onNavy, background: PColors.ink),
           const Spacer(),
           Text('Build a', style: display(54, color: Colors.white)),
           const Wordmark(word: 'portfolio,', fontSize: 54, color: Colors.white, palette: MarkPalette.onNavy),

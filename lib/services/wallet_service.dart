@@ -77,21 +77,30 @@ class WalletService {
   Future<String> send({required String to, required String data, BigInt? value, int? gas}) async {
     final cred = await _load();
     if (cred == null) throw StateError('Create your wallet first.');
-    final client = Web3Client(AppConfig.rpcUrl, http.Client());
-    try {
-      return await client.sendTransaction(
-        cred,
-        Transaction(
-          to: EthereumAddress.fromHex(to),
-          data: hexToBytes(data),
-          value: EtherAmount.inWei(value ?? BigInt.zero),
-          maxGas: gas,
-        ),
-        chainId: AppConfig.chainId,
-      );
-    } finally {
-      client.dispose();
+    Object? last;
+    for (final url in AppConfig.rpcUrls) {
+      final client = Web3Client(url, http.Client());
+      try {
+        return await client.sendTransaction(
+          cred,
+          Transaction(
+            to: EthereumAddress.fromHex(to),
+            data: hexToBytes(data),
+            value: EtherAmount.inWei(value ?? BigInt.zero),
+            maxGas: gas,
+          ),
+          chainId: AppConfig.chainId,
+        );
+      } catch (e) {
+        last = e;
+        // Only move on for rate limits / network trouble, never after a real rejection.
+        final m = e.toString().toLowerCase();
+        if (!(m.contains('429') || m.contains('too many') || m.contains('rate') || m.contains('timeout') || m.contains('failed host') || m.contains('xmlhttprequest') || m.contains('socket'))) rethrow;
+      } finally {
+        client.dispose();
+      }
     }
+    throw last ?? StateError('The network is busy. Try again in a moment.');
   }
 
   /// ERC-20 approve(spender, amount).
@@ -116,12 +125,26 @@ class WalletService {
   static String _word(String address) => address.toLowerCase().replaceFirst('0x', '').padLeft(64, '0');
 
   Future<dynamic> _rpc(String method, List<dynamic> params) async {
-    final r = await http
-        .post(Uri.parse(AppConfig.rpcUrl),
-            headers: {'content-type': 'application/json'}, body: jsonEncode({'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}))
-        .timeout(const Duration(seconds: 20));
-    final j = jsonDecode(r.body);
-    if (j['error'] != null) throw StateError('${j['error']['message'] ?? 'RPC error'}');
-    return j['result'];
+    Object? last;
+    for (final url in AppConfig.rpcUrls) {
+      try {
+        final r = await http
+            .post(Uri.parse(url),
+                headers: {'content-type': 'application/json'}, body: jsonEncode({'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}))
+            .timeout(const Duration(seconds: 15));
+        if (r.statusCode == 429 || r.statusCode >= 500) {
+          last = StateError('The network is busy. Try again in a moment.');
+          continue;
+        }
+        final j = jsonDecode(r.body);
+        if (j['error'] != null) throw StateError('${j['error']['message'] ?? 'RPC error'}');
+        return j['result'];
+      } on StateError {
+        rethrow;
+      } catch (e) {
+        last = e; // timeout or network error: try the next RPC
+      }
+    }
+    throw last ?? StateError('The network is busy. Try again in a moment.');
   }
 }

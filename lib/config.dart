@@ -16,7 +16,12 @@ class AppConfig {
   static bool get hasWorker => workerUrl.isNotEmpty;
   static bool get isMainnet => network == 'mainnet';
 
-  static String get rpcUrl => isMainnet ? 'https://mainnet.base.org' : 'https://sepolia.base.org';
+  static String get rpcUrl => rpcUrls.first;
+
+  /// Base RPCs tried in order; public ones rate-limit, so we rotate on errors.
+  static List<String> get rpcUrls => isMainnet
+      ? const ['https://mainnet.base.org', 'https://base-rpc.publicnode.com', 'https://base.llamarpc.com', 'https://1rpc.io/base']
+      : const ['https://sepolia.base.org', 'https://base-sepolia-rpc.publicnode.com'];
   static String get explorer => isMainnet ? 'https://basescan.org' : 'https://sepolia.basescan.org';
   static String get networkName => isMainnet ? 'Base' : 'Base Sepolia';
 

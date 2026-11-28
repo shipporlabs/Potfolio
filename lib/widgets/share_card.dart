@@ -35,7 +35,7 @@ class PotShareCard extends StatelessWidget {
         ),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Lockup(markSize: 24, textColor: Colors.white, palette: MarkPalette.onNavy, background: PColors.ink),
+            const Lockup(markSize: 24, textColor: Colors.white, palette: MarkPalette.onNavy, background: PColors.ink),
             const Spacer(),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -89,7 +89,7 @@ class PotShareCard extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('The mix', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: const Color(0xFF5B6475))),
+              const Text('The mix', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF5B6475))),
               const SizedBox(height: 8),
               AllocationBar(weights: pot.allocations.map((a) => a.weight).toList(), height: 8),
               const SizedBox(height: 8),
@@ -99,8 +99,8 @@ class PotShareCard extends StatelessWidget {
                   child: Row(children: [
                     StockLogo(url: top[i].logo ?? '', fallback: top[i].name, size: 26),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(top[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: PColors.ink))),
-                    Text('${top[i].weight.round()}%', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: PColors.ink)),
+                    Expanded(child: Text(top[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: PColors.ink))),
+                    Text('${top[i].weight.round()}%', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: PColors.ink)),
                   ]),
                 ),
             ]),

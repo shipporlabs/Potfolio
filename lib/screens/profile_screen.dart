@@ -67,8 +67,8 @@ class ProfileScreen extends StatelessWidget {
         PCard(
           color: PColors.cream,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Our promises', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-            SizedBox(height: 8),
+            const Text('Our promises', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            const SizedBox(height: 8),
             Text('• The Guardian explains, it never predicts.\n• Nothing is saved or signed without your tap.\n• Tokenized stocks give price exposure, not voting rights.\n• Your wallet key stays on your device.',
                 style: TextStyle(height: 1.7, color: PColors.navy)),
           ]),

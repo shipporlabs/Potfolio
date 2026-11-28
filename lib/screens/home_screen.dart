@@ -82,8 +82,8 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Create your first pot', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                      SizedBox(height: 2),
+                      const Text('Create your first pot', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
                       Text('Pick a goal and the Guardian builds an explained mix.', style: TextStyle(fontSize: 13, color: PColors.slate)),
                     ]),
                   ),
@@ -425,9 +425,9 @@ class _Assets extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: PColors.line)),
               child: Row(children: [
-                Icon(Icons.add_chart_rounded, color: PColors.blue),
-                SizedBox(width: 10),
-                Expanded(child: Text('Buy your first stock. From \$1, on Base.', style: TextStyle(fontWeight: FontWeight.w600))),
+                const Icon(Icons.add_chart_rounded, color: PColors.blue),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('Buy your first stock. From \$1, on Base.', style: TextStyle(fontWeight: FontWeight.w600))),
                 Icon(Icons.chevron_right_rounded, color: PColors.slate),
               ]),
             ),
@@ -673,11 +673,11 @@ class _LearnCard extends StatelessWidget {
         color: PColors.cream,
         child: Row(children: [
           PotfolioMark(size: 44, background: PColors.cream),
-          SizedBox(width: 14),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('What do you actually own?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-              SizedBox(height: 4),
+              const Text('What do you actually own?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
               Text('Tokenized stocks track a real share held by a custodian. You get the price exposure, not voting rights.',
                   style: TextStyle(fontSize: 13, height: 1.45, color: PColors.slate)),
             ]),

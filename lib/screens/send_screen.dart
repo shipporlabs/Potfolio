@@ -60,9 +60,9 @@ class _SendScreenState extends State<SendScreen> {
             ),
             const SizedBox(height: 18),
             if (!AppConfig.tradingEnabled)
-              PCard(color: PColors.blueTint, child: Text('Sending money works on Base mainnet. This build is a test version.'))
+              PCard(color: PColors.blueTint, child: const Text('Sending money works on Base mainnet. This build is a test version.'))
             else if (s.address == null)
-              PCard(color: PColors.blueTint, child: Text('Create your Base wallet first (Wallet tab).'))
+              PCard(color: PColors.blueTint, child: const Text('Create your Base wallet first (Home › Receive).'))
             else
               AnimatedSwitcher(duration: const Duration(milliseconds: 200), child: _bank ? const _ToBank(key: ValueKey('bank')) : const _ToWallet(key: ValueKey('wallet'))),
           ]),
@@ -259,7 +259,7 @@ class _ToBankState extends State<_ToBank> {
             },
           ),
           const SizedBox(height: 8),
-          if (_verifying) Row(children: [SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 8), Text('Checking account…', style: TextStyle(color: PColors.slate))]),
+          if (_verifying) Row(children: [const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)), const SizedBox(width: 8), Text('Checking account…', style: TextStyle(color: PColors.slate))]),
           if (_name != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),

@@ -92,7 +92,7 @@ class _WalletScreenState extends State<WalletScreen> {
             decoration: BoxDecoration(color: PColors.ink, borderRadius: BorderRadius.circular(26)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                PotfolioMark(size: 28, palette: MarkPalette.onNavy, background: PColors.ink),
+                const PotfolioMark(size: 28, palette: MarkPalette.onNavy, background: PColors.ink),
                 const SizedBox(width: 10),
                 Text(AppConfig.networkName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                 const Spacer(),
@@ -134,7 +134,7 @@ class _WalletScreenState extends State<WalletScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: PColors.line)),
-                child: QrImageView(data: a, size: 200, eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink), dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink)),
+                child: QrImageView(data: a, size: 200, eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink), dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink)),
               ),
               const SizedBox(height: 14),
               SelectableText(a, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
@@ -168,9 +168,9 @@ class _WalletScreenState extends State<WalletScreen> {
             onTap: _backup,
             child: Row(children: [
               Icon(Icons.key_rounded, color: PColors.navy),
-              SizedBox(width: 12),
-              Expanded(child: Text('Back up your wallet', style: TextStyle(fontWeight: FontWeight.w600))),
-              Icon(Icons.chevron_right_rounded),
+              const SizedBox(width: 12),
+              const Expanded(child: Text('Back up your wallet', style: TextStyle(fontWeight: FontWeight.w600))),
+              const Icon(Icons.chevron_right_rounded),
             ]),
           ),
         ],

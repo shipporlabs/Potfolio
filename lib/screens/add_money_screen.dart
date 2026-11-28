@@ -240,7 +240,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
   List<Widget> _noServer() => [
         PCard(
           color: PColors.blueTint,
-          child: Text('Card, bank and mobile money top-ups need the Potfolio server. You can still send USDC on Base straight to your wallet.',
+          child: const Text('Card, bank and mobile money top-ups need the Potfolio server. You can still send USDC on Base straight to your wallet.',
               style: TextStyle(height: 1.5)),
         ),
         const SizedBox(height: 14),
@@ -506,8 +506,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             child: QrImageView(
               data: addr,
               size: 180,
-              eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink),
-              dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink),
+              eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink),
+              dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink),
             ),
           ),
         const SizedBox(height: 14),
@@ -531,8 +531,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         const SizedBox(height: 8),
         Row(children: [
           Text('Token', style: TextStyle(color: PColors.slate)),
-          Spacer(),
-          Text('USDC', style: TextStyle(fontWeight: FontWeight.w700)),
+          const Spacer(),
+          const Text('USDC', style: TextStyle(fontWeight: FontWeight.w700)),
         ]),
       ]),
     );
@@ -830,8 +830,8 @@ class _OwnWalletCard extends StatelessWidget {
                         QrImageView(
                           data: addr,
                           size: 200,
-                          eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink),
-                          dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink),
+                          eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink),
+                          dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink),
                         ),
                         const SizedBox(height: 12),
                         SelectableText(_AddMoneyScreenState._chunk(addr), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, height: 1.5)),
