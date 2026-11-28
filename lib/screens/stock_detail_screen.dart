@@ -30,6 +30,7 @@ class StockDetailScreen extends StatelessWidget {
           icon: Icon(watching ? Icons.star_rounded : Icons.star_outline_rounded, color: watching ? PColors.blue : null),
         ),
       ]),
+      bottomNavigationBar: stock.investable && AppConfig.tradingEnabled ? _TradeBar(stock: stock) : null,
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
         Row(children: [
           StockLogo(url: stock.logo, fallback: stock.name, size: 56),
@@ -134,27 +135,6 @@ class StockDetailScreen extends StatelessWidget {
                       if (stock.price != null) Text('≈ ${money(u * stock.price!)}', style: TextStyle(color: PColors.slate)),
                     ]),
                   ),
-                if (held > BigInt.zero) const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => showTradeSheet(context, stock, buy: true),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Buy'),
-                    ),
-                  ),
-                  if (held > BigInt.zero) ...[
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => showTradeSheet(context, stock, buy: false),
-                        icon: const Icon(Icons.remove_rounded),
-                        label: const Text('Sell'),
-                        style: OutlinedButton.styleFrom(backgroundColor: PColors.surface),
-                      ),
-                    ),
-                  ],
-                ]),
                 const SizedBox(height: 10),
               ]);
             },
@@ -202,4 +182,53 @@ class _Row extends StatelessWidget {
           Expanded(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600))),
         ]),
       );
+}
+
+/// Sticky Buy / Sell bar at the bottom of a tokenized stock.
+class _TradeBar extends StatelessWidget {
+  final Stock stock;
+  const _TradeBar({required this.stock});
+  @override
+  Widget build(BuildContext context) {
+    final s = context.watch<AppState>();
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        decoration: BoxDecoration(color: PColors.surface, border: Border(top: BorderSide(color: PColors.line))),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: FutureBuilder<BigInt?>(
+              future: s.holding(stock),
+              builder: (context, snap) {
+                final held = (snap.data ?? BigInt.zero) > BigInt.zero;
+                return Row(children: [
+                  if (held) ...[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => showTradeSheet(context, stock, buy: false),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54), foregroundColor: PColors.clay, side: const BorderSide(color: PColors.clay)),
+                        child: const Text('Sell'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    flex: held ? 1 : 2,
+                    child: FilledButton(
+                      onPressed: () => showTradeSheet(context, stock, buy: true),
+                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
+                      child: Text('Buy ${stock.symbol}'),
+                    ),
+                  ),
+                ]);
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

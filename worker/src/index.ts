@@ -4,6 +4,7 @@
  *  GET  /stocks?market=US|NG|EU|UK|KE   stock lists (+ live prices where available)
  *  GET  /history?symbol=&market=        daily closes (needs TWELVE_DATA_KEY)
  *  GET  /logo?u=<image url>              logo proxy with CORS, so Flutter web can draw it
+ *  GET  /logo/s?sym=&d=&m=               best logo for a ticker (several sources, cached)
  *  POST /share               (auth)      save a public read-only pot snapshot, returns { id }
  *  GET  /share/:id                       read a shared pot snapshot
  *  POST /guardian                        AI allocation via Workers AI, validated
@@ -61,37 +62,76 @@ async function requireUser(req: Request, env: Env): Promise<string> {
   }
 }
 
-const LOGO_HOSTS = ['api.coinbase.com', 'www.google.com', 'icons.duckduckgo.com'];
+const LOGO_HOSTS = ['api.coinbase.com', 'www.google.com', 'icons.duckduckgo.com', 'financialmodelingprep.com', 'assets.parqet.com', 'logo.clearbit.com'];
 
 /** Fetches a company logo server-side and returns it with CORS headers, cached for a week.
  *  Only a few known image hosts are allowed, so this can't be used as an open proxy. */
-async function proxyLogo(target: string, ctx: ExecutionContext): Promise<Response> {
+async function fetchLogo(target: string): Promise<{ buf: ArrayBuffer; type: string } | null> {
   let u: URL;
   try {
     u = new URL(target);
   } catch {
-    throw new HttpError(400, 'Bad logo url');
+    return null;
   }
-  if (u.protocol !== 'https:' || !LOGO_HOSTS.includes(u.hostname)) throw new HttpError(400, 'Logo host not allowed');
+  if (u.protocol !== 'https:' || !LOGO_HOSTS.includes(u.hostname)) return null;
+  try {
+    let r = await fetch(u.toString(), { headers: { accept: 'image/*,application/json', 'user-agent': 'Mozilla/5.0 Potfolio' }, cf: { cacheTtl: 604800 } } as RequestInit);
+    let type = r.headers.get('content-type') ?? '';
+    if (r.ok && type.includes('json')) {
+      // Some image endpoints answer with JSON that points at the real file.
+      const j: any = await r.json().catch(() => ({}));
+      const next = j?.url ?? j?.image_url ?? j?.data?.url ?? j?.data?.image_url;
+      if (typeof next !== 'string' || !next.startsWith('https://')) return null;
+      r = await fetch(next, { headers: { accept: 'image/*' }, cf: { cacheTtl: 604800 } } as RequestInit);
+      type = r.headers.get('content-type') ?? '';
+    }
+    if (!r.ok || !type.startsWith('image/')) return null;
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength < 200) return null; // blank / placeholder pixels
+    return { buf, type };
+  } catch {
+    return null;
+  }
+}
+
+/** Tries each source in order and returns the first real image, cached for 30 days. */
+async function logoResponse(cacheId: string, sources: string[], ctx: ExecutionContext): Promise<Response> {
   const cache = caches.default;
-  const key = new Request(`https://cache.potfolio/logo/${encodeURIComponent(u.toString())}`);
+  const key = new Request(`https://cache.potfolio/logo2/${encodeURIComponent(cacheId)}`);
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, hit);
-  let r = await fetch(u.toString(), { headers: { accept: 'image/*,application/json' }, cf: { cacheTtl: 604800 } } as RequestInit);
-  let type = r.headers.get('content-type') ?? '';
-  if (r.ok && type.includes('json')) {
-    // Some image endpoints answer with JSON that points at the real file.
-    const j: any = await r.json().catch(() => ({}));
-    const next = j?.url ?? j?.image_url ?? j?.data?.url ?? j?.data?.image_url;
-    if (typeof next !== 'string' || !next.startsWith('https://')) throw new HttpError(404, 'Logo not found');
-    r = await fetch(next, { headers: { accept: 'image/*' }, cf: { cacheTtl: 604800 } } as RequestInit);
-    type = r.headers.get('content-type') ?? '';
+  for (const src of sources) {
+    const got = await fetchLogo(src);
+    if (!got) continue;
+    const out = new Response(got.buf, { headers: { 'content-type': got.type, 'cache-control': 'public, max-age=2592000, immutable' } });
+    ctx.waitUntil(cache.put(key, out.clone()));
+    return out;
   }
-  if (!r.ok || !type.startsWith('image/')) throw new HttpError(404, 'Logo not found');
-  const buf = await r.arrayBuffer();
-  const out = new Response(buf, { headers: { 'content-type': type, 'cache-control': 'public, max-age=2592000, immutable' } });
-  ctx.waitUntil(cache.put(key, out.clone()));
+  throw new HttpError(404, 'Logo not found');
+}
+
+/** Logo sources for a ticker: issuer image, then stock-logo CDNs (US), then the company site icon. */
+function logoSources(sym: string, domain: string, market: string, first?: string): string[] {
+  const t = sym.toUpperCase().replace(/[^A-Z0-9.]/g, '');
+  const d = domain.toLowerCase().replace(/[^a-z0-9.-]/g, '');
+  const out: string[] = [];
+  if (first) out.push(first);
+  if (t && market === 'US') {
+    out.push(`https://financialmodelingprep.com/image-stock/${t}.png`);
+    out.push(`https://assets.parqet.com/logos/symbol/${t}?format=png`);
+  }
+  if (d) {
+    out.push(`https://logo.clearbit.com/${d}`);
+    out.push(`https://www.google.com/s2/favicons?domain=${d}&sz=128`);
+  }
   return out;
+}
+
+async function proxyLogo(target: string, ctx: ExecutionContext): Promise<Response> {
+  // Old links point at Coinbase's image endpoint; fall back to the ticker's other sources.
+  const m = /api\.coinbase\.com\/v1\/tokenized-stocks\/images\/([A-Za-z0-9.]+)/.exec(target);
+  const sym = m ? m[1].replace(/[a-z]$/, '') : '';
+  return logoResponse(target, sym ? logoSources(sym, '', 'US', target) : [target], ctx);
 }
 
 /** Short, unguessable id for share links. */
@@ -151,6 +191,12 @@ export default {
         res = json(await getHistory(url.searchParams.get('symbol') ?? '', (url.searchParams.get('market') ?? 'US').toUpperCase(), env), 200, { 'cache-control': 'public, max-age=900' });
       } else if (req.method === 'GET' && p === '/logo') {
         res = await proxyLogo(url.searchParams.get('u') ?? '', ctx);
+      } else if (req.method === 'GET' && p === '/logo/s') {
+        const sym = url.searchParams.get('sym') ?? '';
+        const d = url.searchParams.get('d') ?? '';
+        const mk = (url.searchParams.get('m') ?? 'US').toUpperCase();
+        const first = url.searchParams.get('u') ?? undefined;
+        res = await logoResponse(`${mk}:${sym}:${d}`, logoSources(sym, d, mk, first), ctx);
       } else if (req.method === 'POST' && p === '/share') {
         const uid = await requireUser(req, env);
         const snap = cleanShare(await req.json());

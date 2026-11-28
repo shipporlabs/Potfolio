@@ -23,13 +23,14 @@ class StockLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final letter = Center(
       child: Text(fallback.isEmpty ? '?' : fallback[0],
-          style: TextStyle(fontWeight: FontWeight.w800, color: PColors.navy, fontSize: size * 0.4)),
+          style: TextStyle(fontWeight: FontWeight.w800, color: PColors.ink, fontSize: size * 0.4)),
     );
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: PColors.surface, shape: BoxShape.circle, border: Border.all(color: PColors.line)),
-      padding: EdgeInsets.all(size * 0.2),
+      // Always a white disc: most logos are dark and vanish on a dark card.
+      decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: PColors.line)),
+      padding: EdgeInsets.all(size * 0.16),
       child: ClipOval(
         child: url.isEmpty
             ? letter

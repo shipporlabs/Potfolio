@@ -74,11 +74,14 @@ class Stock {
   /// the source hosts don't send CORS headers (so Flutter web can't draw them)
   /// and can be slow or blocked on some networks.
   String get logo {
-    final raw = (logoUrl != null && logoUrl!.isNotEmpty)
+    if (AppConfig.hasWorker) {
+      // The Worker tries the issuer image, stock-logo CDNs and the company site icon.
+      final q = <String, String>{'sym': symbol, 'm': market.name.toUpperCase(), if (domain != null) 'd': domain!};
+      return Uri.parse('${AppConfig.workerUrl}/logo/s').replace(queryParameters: q).toString();
+    }
+    return (logoUrl != null && logoUrl!.isNotEmpty)
         ? logoUrl!
         : (domain != null ? 'https://www.google.com/s2/favicons?domain=$domain&sz=128' : '');
-    if (raw.isEmpty || !AppConfig.hasWorker || raw.startsWith(AppConfig.workerUrl)) return raw;
-    return '${AppConfig.workerUrl}/logo?u=${Uri.encodeComponent(raw)}';
   }
 
   String get currency => market.currency;
