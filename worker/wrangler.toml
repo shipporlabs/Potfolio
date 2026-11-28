@@ -27,3 +27,6 @@ ALLOWED_ORIGINS = "*"
 # Optional Potfolio fee on each trade (taken in USDC): set in [vars] or as secrets
 #   SWAP_FEE_BPS = "25"        # 0.25%
 #   FEE_RECIPIENT = "0x…"      # your treasury address
+
+# Cash out to bank / mobile money (NGN, KES, GHS, UGX, TZS, MWK) via Paycrest:
+#   npx wrangler secret put PAYCREST_API_KEY    # sender API key from https://app.paycrest.io

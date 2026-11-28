@@ -83,6 +83,9 @@ class StocksService {
     return x.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
   }
 
+  /// Stocks already loaded for a market (no network).
+  List<Stock> cached(Market m) => _cache[m] ?? const [];
+
   Map<String, double> priceMap() {
     final m = <String, double>{};
     for (final l in _cache.values) {

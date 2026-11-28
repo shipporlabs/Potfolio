@@ -98,6 +98,10 @@ class WalletService {
   Future<String> approve(String token, String spender, BigInt amount) =>
       send(to: token, data: '0x095ea7b3${_word(spender)}${amount.toRadixString(16).padLeft(64, '0')}', gas: 90000);
 
+  /// ERC-20 transfer(to, amount).
+  Future<String> transfer(String token, String to, BigInt amount) =>
+      send(to: token, data: '0xa9059cbb${_word(to)}${amount.toRadixString(16).padLeft(64, '0')}', gas: 90000);
+
   /// Waits for a transaction to be mined. Returns true if it succeeded.
   Future<bool> waitFor(String hash, {Duration timeout = const Duration(seconds: 90)}) async {
     final end = DateTime.now().add(timeout);

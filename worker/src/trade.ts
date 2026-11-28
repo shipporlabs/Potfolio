@@ -2,8 +2,8 @@
  * Real trading on Base mainnet.
  *
  *  GET  /trade/quote?side=buy|sell&token=0x…&amount=<raw sell amount>&taker=0x…
- *       Firm 0x Swap API v2 (AllowanceHolder) quote: an unsigned transaction the
- *       user's own wallet signs. Only Coinbase tokenized stocks <-> USDC.
+ *       Firm quote (KyberSwap aggregator; 0x as fallback): an unsigned transaction
+ *       the user's own wallet signs. Only Coinbase tokenized stocks <-> USDC.
  *  POST /gas/topup  (auth)  { address }
  *       Sends a tiny amount of ETH for network fees from Potfolio's gas wallet,
  *       so users who only hold USDC can still trade. Rate-limited.
@@ -14,7 +14,7 @@ import { base } from 'viem/chains';
 
 export interface TradeEnv {
   KV: KVNamespace;
-  ZEROX_API_KEY?: string; // secret, from dashboard.0x.org
+  ZEROX_API_KEY?: string; // optional fallback, from dashboard.0x.org (tokenized stocks must be enabled by 0x)
   GAS_WALLET_KEY?: string; // secret, 0x… private key of a wallet holding a little ETH on Base
   BASE_RPC_URL?: string; // optional, defaults to https://mainnet.base.org
   SWAP_FEE_BPS?: string; // optional Potfolio fee, e.g. "25" = 0.25%
@@ -51,8 +51,11 @@ async function tokenAllowlist(env: TradeEnv): Promise<Set<string>> {
   return new Set(list);
 }
 
+const KYBER = 'https://aggregator-api.kyberswap.com/base/api/v1';
+const SLIPPAGE_BPS = 100; // 1%
+
+/** Firm quote: KyberSwap first (routes tokenized stocks on Base), 0x as fallback. */
 export async function tradeQuote(url: URL, env: TradeEnv) {
-  if (!env.ZEROX_API_KEY) throw new TradeError(503, 'Trading isn’t switched on yet.');
   const side = url.searchParams.get('side');
   const token = (url.searchParams.get('token') ?? '').toLowerCase();
   const amount = url.searchParams.get('amount') ?? '';
@@ -61,30 +64,92 @@ export async function tradeQuote(url: URL, env: TradeEnv) {
   if (!isAddress(token) || !isAddress(taker)) throw new TradeError(400, 'Bad token or wallet address');
   if (!/^[0-9]{1,40}$/.test(amount) || BigInt(amount) <= 0n) throw new TradeError(400, 'Bad amount');
   if (!(await tokenAllowlist(env)).has(token)) throw new TradeError(400, 'Only tokenized stocks can be traded here.');
+  const sellToken = side === 'buy' ? USDC_BASE : token;
+  const buyToken = side === 'buy' ? token : USDC_BASE;
+  try {
+    return await kyberQuote(side, token, sellToken, buyToken, amount, getAddress(taker), env);
+  } catch (e) {
+    if (env.ZEROX_API_KEY) {
+      try {
+        return await zeroxQuote(side, token, sellToken, buyToken, amount, getAddress(taker), env);
+      } catch {}
+    }
+    throw e;
+  }
+}
 
-  const q = new URLSearchParams({
-    chainId: '8453',
-    sellToken: side === 'buy' ? USDC_BASE : token,
-    buyToken: side === 'buy' ? token : USDC_BASE,
-    sellAmount: amount,
-    taker: getAddress(taker),
-    slippageBps: '100',
+async function kyberQuote(side: string, token: string, sellToken: string, buyToken: string, amount: string, taker: `0x${string}`, env: TradeEnv) {
+  const headers = { 'x-client-id': 'potfolio', 'content-type': 'application/json' };
+  const q = new URLSearchParams({ tokenIn: sellToken, tokenOut: buyToken, amountIn: amount });
+  const fee = Number(env.SWAP_FEE_BPS ?? '0');
+  const takeFee = fee > 0 && env.FEE_RECIPIENT && isAddress(env.FEE_RECIPIENT);
+  if (takeFee) {
+    q.set('feeAmount', String(Math.min(fee, 100)));
+    q.set('isInBps', 'true');
+    q.set('chargeFeeBy', side === 'buy' ? 'currency_in' : 'currency_out'); // always in USDC
+    q.set('feeReceiver', env.FEE_RECIPIENT!);
+  }
+  const r = await fetch(`${KYBER}/routes?${q}`, { headers });
+  const j: any = await r.json().catch(() => ({}));
+  const summary = j?.data?.routeSummary;
+  if (!r.ok || !summary) throw new TradeError(409, j?.message ? `No route: ${j.message}` : 'No price for this stock right now. Try a smaller amount or later.');
+  const b = await fetch(`${KYBER}/route/build`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ routeSummary: summary, sender: taker, recipient: taker, slippageTolerance: SLIPPAGE_BPS, deadline: Math.floor(Date.now() / 1000) + 600, source: 'potfolio' }),
   });
+  const bj: any = await b.json().catch(() => ({}));
+  const d = bj?.data;
+  if (!b.ok || !d?.data || !d?.routerAddress) throw new TradeError(502, bj?.message ? `Couldn’t build the trade: ${bj.message}` : 'Couldn’t build the trade. Try again.');
+  const out = BigInt(d.amountOut ?? summary.amountOut ?? '0');
+  const router = String(d.routerAddress).toLowerCase();
+  const allowance = await readAllowance(env, sellToken, taker, router);
+  const gas = Number(d.gas ?? summary.gas ?? 0);
+  const route: string[] = [];
+  for (const path of summary.route ?? []) for (const hop of path ?? []) if (hop?.exchange) route.push(String(hop.exchange));
+  const feeAmt = takeFee ? (side === 'buy' ? (BigInt(amount) * BigInt(Math.min(fee, 100))) / 10000n : (out * BigInt(Math.min(fee, 100))) / 10000n) : 0n;
+  return {
+    side,
+    token,
+    sellToken,
+    buyToken,
+    sellAmount: String(d.amountIn ?? amount),
+    buyAmount: out.toString(),
+    minBuyAmount: ((out * BigInt(10000 - SLIPPAGE_BPS)) / 10000n).toString(),
+    allowanceSpender: allowance < BigInt(amount) ? router : null,
+    balanceIssue: null,
+    fees: { integratorFee: feeAmt > 0n ? { amount: feeAmt.toString(), token: USDC_BASE } : null },
+    route: [...new Set(route)],
+    venue: 'kyberswap',
+    transaction: { to: router, data: d.data, value: String(d.transactionValue ?? '0'), gas: gas > 0 ? String(Math.ceil(gas)) : null },
+  };
+}
+
+async function readAllowance(env: TradeEnv, token: string, owner: string, spender: string): Promise<bigint> {
+  try {
+    const client = createPublicClient({ chain: base, transport: http(rpc(env)) });
+    return await client.readContract({
+      address: token as `0x${string}`,
+      abi: [{ type: 'function', name: 'allowance', stateMutability: 'view', inputs: [{ name: 'o', type: 'address' }, { name: 's', type: 'address' }], outputs: [{ type: 'uint256' }] }],
+      functionName: 'allowance',
+      args: [owner as `0x${string}`, spender as `0x${string}`],
+    });
+  } catch {
+    return 0n;
+  }
+}
+
+async function zeroxQuote(side: string, token: string, sellToken: string, buyToken: string, amount: string, taker: `0x${string}`, env: TradeEnv) {
+  const q = new URLSearchParams({ chainId: '8453', sellToken, buyToken, sellAmount: amount, taker, slippageBps: String(SLIPPAGE_BPS) });
   const fee = Number(env.SWAP_FEE_BPS ?? '0');
   if (fee > 0 && env.FEE_RECIPIENT && isAddress(env.FEE_RECIPIENT)) {
     q.set('swapFeeBps', String(Math.min(fee, 100)));
     q.set('swapFeeRecipient', env.FEE_RECIPIENT);
-    q.set('swapFeeToken', USDC_BASE); // fee always taken in USDC
+    q.set('swapFeeToken', USDC_BASE);
   }
-  const r = await fetch(`https://api.0x.org/swap/allowance-holder/quote?${q}`, {
-    headers: { '0x-api-key': env.ZEROX_API_KEY, '0x-version': 'v2' },
-  });
+  const r = await fetch(`https://api.0x.org/swap/allowance-holder/quote?${q}`, { headers: { '0x-api-key': env.ZEROX_API_KEY!, '0x-version': 'v2' } });
   const body: any = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const reason = body?.data?.details?.[0]?.reason ?? body?.message ?? body?.name;
-    throw new TradeError(r.status === 400 ? 400 : 502, reason ? `Quote failed: ${reason}` : 'Couldn’t get a price. Try again.');
-  }
-  if (body?.liquidityAvailable === false) throw new TradeError(409, 'Not enough liquidity for this trade right now. Try a smaller amount.');
+  if (!r.ok || body?.liquidityAvailable === false) throw new TradeError(409, 'No price for this stock right now.');
   const tx = body?.transaction ?? {};
   return {
     side,
@@ -95,11 +160,11 @@ export async function tradeQuote(url: URL, env: TradeEnv) {
     buyAmount: body.buyAmount,
     minBuyAmount: body.minBuyAmount,
     allowanceSpender: body?.issues?.allowance?.spender ?? null,
-    allowanceActual: body?.issues?.allowance?.actual ?? null,
     balanceIssue: body?.issues?.balance ?? null,
     fees: body.fees ?? null,
     route: (body?.route?.fills ?? []).map((f: any) => f.source),
-    transaction: { to: tx.to, data: tx.data, value: tx.value ?? '0', gas: tx.gas, gasPrice: tx.gasPrice },
+    venue: '0x',
+    transaction: { to: tx.to, data: tx.data, value: tx.value ?? '0', gas: tx.gas ?? null },
   };
 }
 

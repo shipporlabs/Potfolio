@@ -346,3 +346,34 @@ class Pot {
   /// Gain or loss from the market on top of what the saver put in.
   double marketGain(Map<String, double> prices) => valueNow(prices) - invested;
 }
+
+/// One line in the Activity feed (kept on the device).
+class ActivityItem {
+  final String id;
+  final String kind; // buy | sell | send | cashout | receive
+  final String title; // e.g. "Bought AAPLc"
+  final String subtitle; // e.g. "Base" or "GTBank · 0123456789"
+  final double usd; // signed: + money in, - money out of the wallet
+  final String? detail; // e.g. "+0.0612 AAPLc" or "≈ ₦15,400"
+  final String? hash;
+  final String status; // done | pending | failed
+  final String? ref; // provider order id (cash outs)
+  final DateTime at;
+  const ActivityItem({required this.id, required this.kind, required this.title, required this.subtitle, required this.usd, this.detail, this.hash, this.status = 'done', this.ref, required this.at});
+
+  ActivityItem withStatus(String s) => ActivityItem(id: id, kind: kind, title: title, subtitle: subtitle, usd: usd, detail: detail, hash: hash, status: s, ref: ref, at: at);
+
+  Map<String, dynamic> toJson() => {'id': id, 'kind': kind, 'title': title, 'subtitle': subtitle, 'usd': usd, 'detail': detail, 'hash': hash, 'status': status, 'ref': ref, 'at': at.toIso8601String()};
+  factory ActivityItem.fromJson(Map<String, dynamic> j) => ActivityItem(
+        id: '${j['id']}',
+        kind: '${j['kind'] ?? 'send'}',
+        title: '${j['title'] ?? ''}',
+        subtitle: '${j['subtitle'] ?? ''}',
+        usd: _d(j['usd']) ?? 0,
+        detail: j['detail'] as String?,
+        hash: j['hash'] as String?,
+        status: '${j['status'] ?? 'done'}',
+        ref: j['ref'] as String?,
+        at: DateTime.tryParse('${j['at'] ?? ''}') ?? DateTime.now(),
+      );
+}

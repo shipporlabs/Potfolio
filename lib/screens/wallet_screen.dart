@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../widgets/brand.dart';
 import '../widgets/stock_widgets.dart';
 import 'add_money_screen.dart';
+import 'send_screen.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -113,6 +114,15 @@ class _WalletScreenState extends State<WalletScreen> {
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddMoneyScreen())),
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Add money'),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendScreen())),
+                icon: const Icon(Icons.north_east_rounded),
+                label: const Text('Send / cash out'),
+                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
               ),
             ),
           ]),

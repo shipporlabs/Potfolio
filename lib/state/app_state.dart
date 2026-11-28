@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +12,7 @@ import '../services/checkout_service.dart';
 import '../services/guardian_service.dart';
 import '../services/pot_repository.dart';
 import '../services/stocks_service.dart';
+import '../services/offramp_service.dart';
 import '../services/trade_service.dart';
 import '../services/wallet_service.dart';
 
@@ -22,6 +26,7 @@ class AppState extends ChangeNotifier {
   late final CheckoutService checkout = CheckoutService(api);
   final WalletService wallet = WalletService();
   late final TradeService trade = TradeService(api, wallet, auth.idToken);
+  late final OfframpService offramp = OfframpService(api);
 
   AppState({required this.auth, required this.pots, required this.api}) {
     auth.user.addListener(_onUser);
@@ -37,6 +42,8 @@ class AppState extends ChangeNotifier {
   Set<String> watchlist = {};
   bool sharedOnce = false;
   bool eligible = false; // user confirmed they may hold tokenized stocks
+  List<ActivityItem> activity = [];
+  Map<String, BigInt> holdings = {}; // token contract -> raw units in the wallet
 
   AppUser? get user => auth.user.value;
 
@@ -65,7 +72,9 @@ class AppState extends ChangeNotifier {
     }
     address = await wallet.address();
     await refreshPots();
+    await _loadActivity();
     refreshBalances();
+    refreshHoldings();
     stocks.list(Market.us).then((_) => notifyListeners());
   }
 
@@ -145,13 +154,17 @@ class AppState extends ChangeNotifier {
   Future<TradeResult> buyStock(Stock s, double usd, {void Function(String)? onStep}) async {
     if (usd > (usdc ?? 0) + 0.000001) throw TradeFailed('You have ${_m(usdc ?? 0)} USDC in your wallet. Add money first.');
     final r = await trade.execute(side: 'buy', token: s.contract!, amount: BigInt.from((usd * 1e6).floor()), onStep: onStep);
+    await recordActivity(ActivityItem(id: r.hash, kind: 'buy', title: 'Bought ${s.symbol}', subtitle: s.name, usd: -r.sold.toDouble() / 1e6, detail: '+${_u(r.bought, s.decimals)} ${s.symbol}', hash: r.hash, at: DateTime.now()));
     await refreshBalances();
+    refreshHoldings();
     return r;
   }
 
   Future<TradeResult> sellStock(Stock s, BigInt units, {void Function(String)? onStep}) async {
     final r = await trade.execute(side: 'sell', token: s.contract!, amount: units, onStep: onStep);
+    await recordActivity(ActivityItem(id: r.hash, kind: 'sell', title: 'Sold ${s.symbol}', subtitle: s.name, usd: r.bought.toDouble() / 1e6, detail: '-${_u(units, s.decimals)} ${s.symbol}', hash: r.hash, at: DateTime.now()));
     await refreshBalances();
+    refreshHoldings();
     return r;
   }
 
@@ -181,6 +194,7 @@ class AppState extends ChangeNotifier {
           onStep: (st) => onStep?.call('${a.symbol} (${i + 1} of ${legs.length}): $st'),
         );
         trades.add(PotTrade(symbol: a.symbol, token: contracts[a.symbol]!, side: 'buy', units: r.bought.toString(), usd: part.toDouble() / 1e6, hash: r.hash));
+        await recordActivity(ActivityItem(id: r.hash, kind: 'buy', title: 'Bought ${a.symbol}', subtitle: 'For ${p.name}', usd: -part.toDouble() / 1e6, hash: r.hash, at: DateTime.now()));
       } catch (e) {
         failure = e;
         break;
@@ -215,6 +229,7 @@ class AppState extends ChangeNotifier {
       try {
         final r = await trade.execute(side: 'sell', token: e.key, amount: amt, onStep: (st) => onStep?.call('${bySymbol[e.key]} ($i of ${units.length}): $st'));
         trades.add(PotTrade(symbol: bySymbol[e.key] ?? '', token: e.key, side: 'sell', units: amt.toString(), usd: r.bought.toDouble() / 1e6, hash: r.hash));
+        await recordActivity(ActivityItem(id: r.hash, kind: 'sell', title: 'Sold ${bySymbol[e.key] ?? 'stock'}', subtitle: 'From ${p.name}', usd: r.bought.toDouble() / 1e6, hash: r.hash, at: DateTime.now()));
       } catch (err) {
         failure = err;
         break;
@@ -229,6 +244,138 @@ class AppState extends ChangeNotifier {
     await refreshBalances();
     if (failure != null) throw TradeFailed(trades.isEmpty ? '$failure' : 'Sold ${trades.length} of ${units.length}, then: $failure');
     return saved;
+  }
+
+  // ── Activity, holdings, send and cash out ──────────────────────────────
+
+  String get _activityKey => 'activity_v1_${user?.uid ?? 'anon'}';
+
+  Future<void> _loadActivity() async {
+    try {
+      final raw = (await SharedPreferences.getInstance()).getString(_activityKey);
+      activity = raw == null ? [] : (jsonDecode(raw) as List).map((e) => ActivityItem.fromJson(Map<String, dynamic>.from(e as Map))).toList();
+    } catch (_) {
+      activity = [];
+    }
+    notifyListeners();
+  }
+
+  Future<void> recordActivity(ActivityItem item) async {
+    activity = [item, ...activity.where((a) => a.id != item.id)].take(300).toList();
+    (await SharedPreferences.getInstance()).setString(_activityKey, jsonEncode(activity.map((a) => a.toJson()).toList()));
+    notifyListeners();
+  }
+
+  /// Balances of every tokenized stock the user has traded (from pots and the activity log).
+  Future<void> refreshHoldings() async {
+    if (address == null || !AppConfig.tradingEnabled) return;
+    try {
+      final universe = await stocks.list(Market.us);
+      final bySymbol = {for (final st in universe) if (st.investable) st.symbol: st.contract!};
+      final tokens = <String>{
+        for (final p in myPots) ...p.trades.map((t) => t.token),
+        for (final a in activity)
+          if ((a.kind == 'buy' || a.kind == 'sell') && bySymbol[a.title.split(' ').last] != null) bySymbol[a.title.split(' ').last]!,
+      };
+      final next = <String, BigInt>{};
+      for (final t in tokens) {
+        final b = await wallet.tokenBalance(t, address!);
+        if (b != null && b > BigInt.zero) next[t] = b;
+      }
+      holdings = next;
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  /// Wallet USDC plus the market value of stocks held.
+  double get walletValue {
+    var v = usdc ?? 0;
+    final prices = stocks.priceMap();
+    for (final st in stocks.cached(Market.us)) {
+      final h = holdings[st.contract];
+      if (h != null) v += h.toDouble() / math.pow(10, st.decimals) * (prices[st.symbol] ?? st.price ?? 0);
+    }
+    return v;
+  }
+
+  static bool isAddress(String a) => RegExp(r'^0x[0-9a-fA-F]{40}$').hasMatch(a.trim());
+
+  /// Sends USDC to any Base address. Network fee is on Potfolio.
+  Future<String> sendUsdc(String to, double usd, {void Function(String)? onStep, String? title, String? subtitle, String? ref, String kind = 'send', String? detail}) async {
+    if (!isAddress(to)) throw TradeFailed('That isn’t a valid Base wallet address.');
+    if (to.toLowerCase() == address?.toLowerCase()) throw TradeFailed('That’s your own wallet.');
+    await refreshBalances();
+    if (usd > (usdc ?? 0) + 0.000001) throw TradeFailed('You have ${_m(usdc ?? 0)} USDC in your wallet.');
+    onStep?.call('Checking network fees');
+    await trade.ensureGas(address!);
+    onStep?.call('Sending ${_m(usd)} USDC');
+    final hash = await wallet.transfer(AppConfig.usdc, to.trim(), BigInt.from((usd * 1e6).round()));
+    onStep?.call('Confirming on Base');
+    final ok = await wallet.waitFor(hash);
+    final short = '${to.substring(0, 6)}…${to.substring(to.length - 4)}';
+    await recordActivity(ActivityItem(
+      id: hash,
+      kind: kind,
+      title: title ?? 'Sent USDC',
+      subtitle: subtitle ?? 'To $short',
+      usd: -usd,
+      detail: detail,
+      hash: hash,
+      status: ok ? (kind == 'cashout' ? 'pending' : 'done') : 'failed',
+      ref: ref,
+      at: DateTime.now(),
+    ));
+    await refreshBalances();
+    if (!ok) throw TradeFailed('The transfer didn’t go through. Your USDC is still in your wallet.');
+    return hash;
+  }
+
+  /// Cash out: create a payout order, then send the USDC to its deposit address.
+  Future<String> cashOut({
+    required double amount,
+    required String currency,
+    required Institution institution,
+    required String account,
+    required String accountName,
+    void Function(String)? onStep,
+  }) async {
+    onStep?.call('Locking your rate');
+    final o = await offramp.createOrder(
+      amount: amount,
+      currency: currency,
+      institution: institution,
+      account: account,
+      accountName: accountName,
+      returnAddress: address!,
+      token: await auth.idToken(),
+    );
+    final sym = OfframpService.currencies[currency]?.$3 ?? currency;
+    return sendUsdc(
+      o.receiveAddress,
+      o.total,
+      onStep: onStep,
+      kind: 'cashout',
+      title: 'Cash out to ${institution.name}',
+      subtitle: '$accountName · ${account.length > 4 ? '•••${account.substring(account.length - 4)}' : account}',
+      detail: '≈ $sym${o.receive.toStringAsFixed(0)}',
+      ref: o.id,
+    );
+  }
+
+  /// Updates pending cash-outs from the payout provider.
+  Future<void> refreshCashouts() async {
+    for (final a in activity.where((a) => a.kind == 'cashout' && a.status == 'pending' && a.ref != null).toList()) {
+      try {
+        final st = await offramp.status(a.ref!, await auth.idToken());
+        final mapped = const {'settled': 'done', 'validated': 'done', 'refunded': 'failed', 'expired': 'failed'}[st];
+        if (mapped != null) await recordActivity(a.withStatus(mapped));
+      } catch (_) {}
+    }
+  }
+
+  static String _u(BigInt raw, int decimals) {
+    final v = raw.toDouble() / math.pow(10, decimals);
+    return v >= 1 ? v.toStringAsFixed(4) : v.toStringAsPrecision(3);
   }
 
   static String _m(double v) => '\$${v.toStringAsFixed(2)}';
