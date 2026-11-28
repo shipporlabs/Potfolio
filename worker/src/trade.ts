@@ -19,6 +19,7 @@ export interface TradeEnv {
   BASE_RPC_URL?: string; // optional, defaults to https://mainnet.base.org
   SWAP_FEE_BPS?: string; // optional Potfolio fee, e.g. "25" = 0.25%
   FEE_RECIPIENT?: string; // optional address that receives the fee (in USDC)
+  LIFI_API_KEY?: string; // optional, raises LI.FI rate limits
 }
 
 export const USDC_BASE = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
@@ -66,16 +67,71 @@ export async function tradeQuote(url: URL, env: TradeEnv) {
   if (!(await tokenAllowlist(env)).has(token)) throw new TradeError(400, 'Only tokenized stocks can be traded here.');
   const sellToken = side === 'buy' ? USDC_BASE : token;
   const buyToken = side === 'buy' ? token : USDC_BASE;
-  try {
-    return await kyberQuote(side, token, sellToken, buyToken, amount, getAddress(taker), env);
-  } catch (e) {
-    if (env.ZEROX_API_KEY) {
-      try {
-        return await zeroxQuote(side, token, sellToken, buyToken, amount, getAddress(taker), env);
-      } catch {}
+  // Try each venue in turn; the first firm route wins. LI.FI aggregates many
+  // Base DEXs (Aerodrome, Uniswap, Kyber, 0x…) from its own servers.
+  const errors: string[] = [];
+  const venues: [string, () => Promise<any>][] = [
+    ['kyberswap', () => kyberQuote(side, token, sellToken, buyToken, amount, getAddress(taker), env)],
+    ['lifi', () => lifiQuote(side, token, sellToken, buyToken, amount, getAddress(taker), env)],
+  ];
+  if (env.ZEROX_API_KEY) venues.push(['0x', () => zeroxQuote(side, token, sellToken, buyToken, amount, getAddress(taker), env)]);
+  for (const [name, fn] of venues) {
+    try {
+      return await fn();
+    } catch (e: any) {
+      errors.push(`${name}: ${e?.message ?? e}`);
     }
-    throw e;
   }
+  console.log('trade quote failed', side, token, amount, errors.join(' | '));
+  throw new TradeError(409, 'No price for this stock right now. Try again in a minute.');
+}
+
+/** Raw venue responses for one token, so a failing route can be diagnosed. */
+export async function tradeDiag(url: URL, env: TradeEnv) {
+  const token = (url.searchParams.get('token') ?? '').toLowerCase();
+  const amount = url.searchParams.get('amount') ?? '1000000';
+  const taker = url.searchParams.get('taker') ?? '0x0000000000000000000000000000000000000001';
+  const allowed = isAddress(token) && (await tokenAllowlist(env)).has(token);
+  const out: Record<string, unknown> = { token, allowed };
+  const k = await fetch(`${KYBER}/routes?${new URLSearchParams({ tokenIn: USDC_BASE, tokenOut: token, amountIn: amount })}`, { headers: { 'x-client-id': 'potfolio' } });
+  out.kyberswap = { status: k.status, body: (await k.text()).slice(0, 600) };
+  const l = await fetch(`${LIFI}/quote?${lifiParams(USDC_BASE, token, amount, taker)}`, { headers: lifiHeaders(env) });
+  out.lifi = { status: l.status, body: (await l.text()).slice(0, 600) };
+  return out;
+}
+
+const LIFI = 'https://li.quest/v1';
+const lifiHeaders = (env: TradeEnv): Record<string, string> => (env.LIFI_API_KEY ? { 'x-lifi-api-key': env.LIFI_API_KEY } : {});
+const lifiParams = (from: string, to: string, amount: string, taker: string) =>
+  new URLSearchParams({ fromChain: '8453', toChain: '8453', fromToken: from, toToken: to, fromAmount: amount, fromAddress: taker, slippage: String(SLIPPAGE_BPS / 10000), integrator: 'potfolio', order: 'CHEAPEST' });
+
+async function lifiQuote(side: string, token: string, sellToken: string, buyToken: string, amount: string, taker: `0x${string}`, env: TradeEnv) {
+  const r = await fetch(`${LIFI}/quote?${lifiParams(sellToken, buyToken, amount, taker)}`, { headers: lifiHeaders(env) });
+  const j: any = await r.json().catch(() => ({}));
+  const tx = j?.transactionRequest;
+  if (!r.ok || !tx?.to || !tx?.data) throw new TradeError(409, `${r.status} ${j?.message ?? 'no route'}`);
+  const est = j.estimate ?? {};
+  const spender = String(est.approvalAddress ?? tx.to).toLowerCase();
+  const allowance = await readAllowance(env, sellToken, taker, spender);
+  const big = (v: any) => (v == null ? null : BigInt(v).toString()); // LI.FI sends hex for value/gas
+  const route: string[] = [];
+  for (const st of j.includedSteps ?? []) if (st?.toolDetails?.name) route.push(String(st.toolDetails.name));
+  if (!route.length && j?.toolDetails?.name) route.push(String(j.toolDetails.name));
+  return {
+    side,
+    token,
+    sellToken,
+    buyToken,
+    sellAmount: String(est.fromAmount ?? amount),
+    buyAmount: String(est.toAmount ?? '0'),
+    minBuyAmount: String(est.toAmountMin ?? est.toAmount ?? '0'),
+    allowanceSpender: allowance < BigInt(amount) ? spender : null,
+    balanceIssue: null,
+    fees: { integratorFee: null },
+    route: [...new Set(route)],
+    venue: 'lifi',
+    transaction: { to: String(tx.to), data: String(tx.data), value: big(tx.value) ?? '0', gas: big(tx.gasLimit) },
+  };
 }
 
 async function kyberQuote(side: string, token: string, sellToken: string, buyToken: string, amount: string, taker: `0x${string}`, env: TradeEnv) {
@@ -92,7 +148,7 @@ async function kyberQuote(side: string, token: string, sellToken: string, buyTok
   const r = await fetch(`${KYBER}/routes?${q}`, { headers });
   const j: any = await r.json().catch(() => ({}));
   const summary = j?.data?.routeSummary;
-  if (!r.ok || !summary) throw new TradeError(409, j?.message ? `No route: ${j.message}` : 'No price for this stock right now. Try a smaller amount or later.');
+  if (!r.ok || !summary) throw new TradeError(409, `${r.status} ${j?.message ?? 'no route'}`);
   const b = await fetch(`${KYBER}/route/build`, {
     method: 'POST',
     headers,
@@ -149,7 +205,7 @@ async function zeroxQuote(side: string, token: string, sellToken: string, buyTok
   }
   const r = await fetch(`https://api.0x.org/swap/allowance-holder/quote?${q}`, { headers: { '0x-api-key': env.ZEROX_API_KEY!, '0x-version': 'v2' } });
   const body: any = await r.json().catch(() => ({}));
-  if (!r.ok || body?.liquidityAvailable === false) throw new TradeError(409, 'No price for this stock right now.');
+  if (!r.ok || body?.liquidityAvailable === false) throw new TradeError(409, `${r.status} ${body?.message ?? 'no liquidity'}`);
   const tx = body?.transaction ?? {};
   return {
     side,

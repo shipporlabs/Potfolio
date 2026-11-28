@@ -43,6 +43,7 @@ class AppState extends ChangeNotifier {
   bool sharedOnce = false;
   bool eligible = false; // user confirmed they may hold tokenized stocks
   String themeMode = 'system'; // system | light | dark
+  bool hideBalances = false;
   List<ActivityItem> activity = [];
   Map<String, BigInt> holdings = {}; // token contract -> raw units in the wallet
 
@@ -55,9 +56,19 @@ class AppState extends ChangeNotifier {
     sharedOnce = p.getBool('shared_once') ?? false;
     eligible = p.getBool('eligible_v1') ?? false;
     themeMode = p.getString('theme_mode') ?? 'system';
+    hideBalances = p.getBool('hide_balances') ?? false;
     ready = true;
     notifyListeners();
   }
+
+  Future<void> toggleHideBalances() async {
+    hideBalances = !hideBalances;
+    (await SharedPreferences.getInstance()).setBool('hide_balances', hideBalances);
+    notifyListeners();
+  }
+
+  /// Formats money, or dots when the user has hidden balances.
+  String shown(String formatted) => hideBalances ? '••••' : formatted;
 
   Future<void> setThemeMode(String mode) async {
     themeMode = mode;
@@ -294,6 +305,9 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     } catch (_) {}
   }
+
+  /// Market value of every stock token in the wallet (pots included).
+  double get stocksValue => walletValue - (usdc ?? 0);
 
   /// Wallet USDC plus the market value of stocks held.
   double get walletValue {

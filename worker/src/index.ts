@@ -20,7 +20,7 @@ import { verifyFirebaseToken } from './auth';
 import { lightFetch, lightPublic } from './light';
 import { getStocks, getHistory } from './stocks';
 import { runGuardian } from './guardian';
-import { tradeQuote, gasTopup, TradeError, type TradeEnv } from './trade';
+import { tradeQuote, tradeDiag, gasTopup, TradeError, type TradeEnv } from './trade';
 import { institutions, verify, rate as offrampRate, createOrder, orderStatus, OfframpError, type OfframpEnv } from './offramp';
 
 export interface Env extends TradeEnv, OfframpEnv {
@@ -191,6 +191,8 @@ export default {
         res = json({ usdc: micro / 1e6 });
       } else if (req.method === 'GET' && p === '/trade/quote') {
         res = json(await tradeQuote(url, env), 200, { 'cache-control': 'no-store' });
+      } else if (req.method === 'GET' && p === '/trade/diag') {
+        res = json(await tradeDiag(url, env), 200, { 'cache-control': 'no-store' });
       } else if (req.method === 'POST' && p === '/gas/topup') {
         const uid = await requireUser(req, env);
         res = json(await gasTopup(uid, await req.json(), env));

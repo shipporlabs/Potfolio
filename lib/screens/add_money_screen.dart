@@ -224,6 +224,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         decoration: BoxDecoration(color: PColors.surface, border: Border(top: BorderSide(color: PColors.line))),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
         child: Center(
+          heightFactor: 1, // a bare Center here stretched the bar over the whole screen
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: FilledButton(

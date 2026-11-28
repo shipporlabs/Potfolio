@@ -19,6 +19,7 @@ import 'send_screen.dart';
 import 'share_pot_sheet.dart';
 import 'shell.dart';
 import 'stock_detail_screen.dart';
+import 'wallet_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -57,10 +58,10 @@ class HomeScreen extends StatelessWidget {
               const Spacer(),
               _RoundIcon(icon: Icons.search_rounded, tooltip: 'Search stocks', onTap: () => Shell.goTo(context, 1)),
               const SizedBox(width: 8),
-              _RoundIcon(icon: Icons.notifications_none_rounded, tooltip: 'Activity', dot: s.activity.any((a) => a.status == 'pending'), onTap: () => Shell.goTo(context, 4)),
+              _RoundIcon(icon: Icons.notifications_none_rounded, tooltip: 'Activity', dot: s.activity.any((a) => a.status == 'pending'), onTap: () => Shell.goTo(context, 3)),
             ]),
             const SizedBox(height: 18),
-            _BalanceCard(value: s.walletValue, potsChange: change, hasPots: invested > 0),
+            _BalanceCard(potsValue: value, potsChange: change, hasPots: invested > 0),
             const SizedBox(height: 22),
             const _Assets(),
             const SizedBox(height: 12),
@@ -161,68 +162,196 @@ class _RoundIcon extends StatelessWidget {
       );
 }
 
-/// Gradient balance card sitting on a dark base with Send / Invest / Receive.
-class _BalanceCard extends StatelessWidget {
-  final double value;
+/// Three swipeable balance cards (portfolio, pots, cash) on a dark base with
+/// Send / Invest / Receive. The eye hides every amount on Home.
+class _BalanceCard extends StatefulWidget {
+  final double potsValue;
   final double potsChange;
   final bool hasPots;
-  const _BalanceCard({required this.value, required this.potsChange, required this.hasPots});
+  const _BalanceCard({required this.potsValue, required this.potsChange, required this.hasPots});
+  @override
+  State<_BalanceCard> createState() => _BalanceCardState();
+}
+
+class _BalanceCardState extends State<_BalanceCard> {
+  final _pc = PageController(viewportFraction: 0.92);
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _pc.dispose();
+    super.dispose();
+  }
+
+  void _push(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
 
   @override
   Widget build(BuildContext context) {
-    final whole = value.floor();
-    final cents = ((value - whole) * 100).round().clamp(0, 99).toString().padLeft(2, '0');
-    final wholeStr = whole.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
+    final s = context.watch<AppState>();
+    final stockCount = s.holdings.length;
+    final cards = [
+      _BalanceInfo(
+        label: 'Portfolio',
+        value: s.stocksValue,
+        note: stockCount == 0 ? 'Stocks you own will show here' : '$stockCount ${stockCount == 1 ? 'stock' : 'stocks'} on Base',
+        colors: const [Color(0xFF7C8CFF), Color(0xFF4D6BFF), Color(0xFF8E7CF8)],
+        icon: Icons.show_chart_rounded,
+        actionIcon: Icons.north_east_rounded,
+        actionTip: 'Markets',
+        onAction: () => Shell.goTo(context, 1),
+      ),
+      _BalanceInfo(
+        label: 'Pots',
+        value: widget.potsValue,
+        note: widget.hasPots ? '${pct(widget.potsChange)} on your pots' : 'Save towards an ambition',
+        noteColor: widget.hasPots && widget.potsChange < 0 ? const Color(0xFFFFD1D1) : null,
+        colors: const [Color(0xFFFF9A6B), Color(0xFFD9653B), Color(0xFFB8452A)],
+        icon: Icons.donut_large_rounded,
+        actionIcon: Icons.add_rounded,
+        actionTip: 'New pot',
+        onAction: () => _push(const CreatePotScreen()),
+      ),
+      _BalanceInfo(
+        label: 'Cash',
+        value: s.usdc ?? 0,
+        note: 'USDC, ready to invest',
+        colors: const [Color(0xFF34D399), Color(0xFF0B8A5C), Color(0xFF07694A)],
+        icon: Icons.attach_money_rounded,
+        actionIcon: Icons.add_rounded,
+        actionTip: 'Add money',
+        onAction: () => _push(const AddMoneyScreen()),
+      ),
+    ];
     return Container(
       decoration: BoxDecoration(color: const Color(0xFF0B0F1A), borderRadius: BorderRadius.circular(30)),
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.fromLTRB(0, 6, 0, 0),
       child: Column(children: [
-        Container(
-          height: 150,
-          padding: const EdgeInsets.fromLTRB(22, 20, 16, 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7C8CFF), Color(0xFF4D6BFF), Color(0xFF8E7CF8)]),
-            boxShadow: [BoxShadow(color: const Color(0xFF4D6BFF).withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))],
+        SizedBox(
+          height: 156,
+          child: PageView.builder(
+            controller: _pc,
+            itemCount: cards.length,
+            padEnds: false,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (_, i) => Padding(
+              padding: EdgeInsets.only(left: 6, right: i == cards.length - 1 ? 6 : 0),
+              child: _BalancePage(info: cards[i], hidden: s.hideBalances, onToggleHide: s.toggleHideBalances),
+            ),
           ),
-          child: Stack(children: [
-            Positioned(right: -30, top: -40, child: Opacity(opacity: 0.18, child: Container(width: 170, height: 170, decoration: BoxDecoration(shape: BoxShape.circle, color: PColors.surface)))),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Total balance', style: TextStyle(color: Color(0xFFE6EAFF), fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text('\$$wholeStr', style: display(40, color: Colors.white)),
-                Padding(padding: const EdgeInsets.only(bottom: 5), child: Text('.$cents', style: display(24, color: Colors.white.withValues(alpha: 0.6)))),
-              ]),
-              const Spacer(),
-              Text(hasPots ? '${pct(potsChange)} on your pots' : 'USDC + stocks in your wallet',
-                  style: TextStyle(color: hasPots && potsChange < 0 ? const Color(0xFFFFD1D1) : const Color(0xFFC9FFE2), fontWeight: FontWeight.w600, fontSize: 13)),
-            ]),
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Material(
-                color: PColors.surface,
-                shape: const CircleBorder(),
-                elevation: 4,
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddMoneyScreen())),
-                  child: SizedBox(width: 48, height: 48, child: Icon(Icons.add_rounded, color: PColors.navy)),
-                ),
+        ),
+        const SizedBox(height: 10),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var i = 0; i < cards.length; i++)
+            GestureDetector(
+              onTap: () => _pc.animateToPage(i, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: _page == i ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(color: _page == i ? Colors.white : Colors.white24, borderRadius: BorderRadius.circular(3)),
+              ),
+            ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 2, 6, 6),
+          child: Row(children: [
+            _CardAction(icon: Icons.north_rounded, label: 'Send', onTap: () => _push(const SendScreen())),
+            Container(width: 1, height: 22, color: Colors.white12),
+            _CardAction(icon: Icons.auto_awesome_rounded, label: 'Invest', onTap: () => _push(const CreatePotScreen())),
+            Container(width: 1, height: 22, color: Colors.white12),
+            _CardAction(icon: Icons.south_rounded, label: 'Receive', onTap: () => _push(const WalletScreen())),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+class _BalanceInfo {
+  final String label, note, actionTip;
+  final double value;
+  final Color? noteColor;
+  final List<Color> colors;
+  final IconData icon, actionIcon;
+  final VoidCallback onAction;
+  const _BalanceInfo({required this.label, required this.value, required this.note, this.noteColor, required this.colors, required this.icon, required this.actionIcon, required this.actionTip, required this.onAction});
+}
+
+class _BalancePage extends StatelessWidget {
+  final _BalanceInfo info;
+  final bool hidden;
+  final VoidCallback onToggleHide;
+  const _BalancePage({required this.info, required this.hidden, required this.onToggleHide});
+
+  @override
+  Widget build(BuildContext context) {
+    final v = info.value;
+    final whole = v.floor();
+    final cents = ((v - whole) * 100).round().clamp(0, 99).toString().padLeft(2, '0');
+    final wholeStr = whole.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 16, 14, 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: info.colors),
+      ),
+      child: Stack(children: [
+        Positioned(right: -34, top: -46, child: Container(width: 170, height: 170, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.14)))),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
+              child: Icon(info.icon, size: 14, color: Colors.white),
+            ),
+            const SizedBox(width: 8),
+            Text(info.label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            const SizedBox(width: 2),
+            IconButton(
+              tooltip: hidden ? 'Show balances' : 'Hide balances',
+              visualDensity: VisualDensity.compact,
+              iconSize: 18,
+              onPressed: onToggleHide,
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                child: Icon(hidden ? Icons.visibility_off_rounded : Icons.visibility_rounded, key: ValueKey(hidden), color: Colors.white.withValues(alpha: 0.85)),
               ),
             ),
           ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(children: [
-            _CardAction(icon: Icons.north_rounded, label: 'Send', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendScreen()))),
-            Container(width: 1, height: 22, color: Colors.white12),
-            _CardAction(icon: Icons.auto_awesome_rounded, label: 'Invest', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreatePotScreen()))),
-            Container(width: 1, height: 22, color: Colors.white12),
-            _CardAction(icon: Icons.south_rounded, label: 'Receive', onTap: () => Shell.goTo(context, 3)),
-          ]),
+          const SizedBox(height: 2),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: hidden
+                ? Padding(key: const ValueKey('h'), padding: const EdgeInsets.symmetric(vertical: 6), child: Text('••••••', style: display(32, color: Colors.white)))
+                : Row(key: const ValueKey('v'), crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text('\$$wholeStr', style: display(40, color: Colors.white)),
+                    Padding(padding: const EdgeInsets.only(bottom: 5), child: Text('.$cents', style: display(24, color: Colors.white.withValues(alpha: 0.6)))),
+                  ]),
+          ),
+          const Spacer(),
+          Padding(
+            padding: const EdgeInsets.only(right: 56),
+            child: Text(info.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: info.noteColor ?? Colors.white.withValues(alpha: 0.9), fontWeight: FontWeight.w600, fontSize: 13)),
+          ),
+        ]),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Tooltip(
+            message: info.actionTip,
+            child: Material(
+              color: Colors.white,
+              shape: const CircleBorder(),
+              elevation: 4,
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: info.onAction,
+                child: SizedBox(width: 46, height: 46, child: Icon(info.actionIcon, color: info.colors[1])),
+              ),
+            ),
+          ),
         ),
       ]),
     );
@@ -273,8 +402,8 @@ class _Assets extends StatelessWidget {
         leading: const CircleAvatar(radius: 20, backgroundColor: Color(0xFF2775CA), child: Text('\$', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18))),
         title: 'USDC',
         sub: 'Digital dollar',
-        value: money(s.usdc ?? 0),
-        units: '${(s.usdc ?? 0).toStringAsFixed(2)} USDC',
+        value: s.shown(money(s.usdc ?? 0)),
+        units: s.shown('${(s.usdc ?? 0).toStringAsFixed(2)} USDC'),
       ),
       for (final h in held)
         _AssetRow(
@@ -282,8 +411,8 @@ class _Assets extends StatelessWidget {
           title: h.$1.name,
           sub: h.$1.changePct == null ? h.$1.symbol : pct(h.$1.changePct!),
           subColor: h.$1.changePct == null ? null : (h.$1.changePct! >= 0 ? PColors.gain : PColors.loss),
-          value: money(h.$2 * (h.$1.price ?? 0)),
-          units: '${h.$2 >= 1 ? h.$2.toStringAsFixed(4) : h.$2.toStringAsPrecision(3)} ${h.$1.symbol}',
+          value: s.shown(money(h.$2 * (h.$1.price ?? 0))),
+          units: s.shown('${h.$2 >= 1 ? h.$2.toStringAsFixed(4) : h.$2.toStringAsPrecision(3)} ${h.$1.symbol}'),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => StockDetailScreen(stock: h.$1))),
         ),
       if (held.isEmpty)
@@ -347,6 +476,7 @@ class PotCard extends StatelessWidget {
     final v = pot.valueNow(prices);
     final ch = pot.invested > 0 ? (v - pot.invested) / pot.invested * 100 : 0.0;
     final plan = pot.plan();
+    final hide = context.select<AppState, bool>((s) => s.hideBalances);
     return PCard(
       onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PotDetailScreen(pot: pot))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -354,7 +484,7 @@ class PotCard extends StatelessWidget {
           LogoStack(urls: pot.allocations.map((a) => a.logo ?? '').toList(), names: pot.allocations.map((a) => a.name).toList()),
           const Spacer(),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(money(v), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            Text(hide ? '••••' : money(v), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
             Text(pct(ch), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ch >= 0 ? PColors.gain : PColors.loss)),
           ]),
         ]),
@@ -369,7 +499,9 @@ class PotCard extends StatelessWidget {
           Text(
             plan.reached
                 ? 'Target reached · ${money(plan.target)}'
-                : '${money(plan.invested)} of ${money(plan.target)} · ${money(plan.perPeriod)}/${pot.frequency.short}',
+                : hide
+                    ? 'Target ${money(plan.target)}'
+                    : '${money(plan.invested)} of ${money(plan.target)} · ${money(plan.perPeriod)}/${pot.frequency.short}',
             style: TextStyle(fontSize: 13, color: PColors.slate),
           ),
           const SizedBox(height: 12),
@@ -445,7 +577,7 @@ class _ThingsToDo extends StatelessWidget {
     }
 
     final setup = <_Todo>[
-      _Todo(Icons.account_balance_wallet_rounded, 'Get your Base wallet', 'Free, takes a second', done: s.address != null, onTap: () => Shell.goTo(context, 3)),
+      _Todo(Icons.account_balance_wallet_rounded, 'Get your Base wallet', 'Free, takes a second', done: s.address != null, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen()))),
       _Todo(Icons.flag_rounded, 'Start your first goal', 'Rent, phone, japa or your own', done: s.myPots.isNotEmpty,
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreatePotScreen()))),
       _Todo(Icons.add_card_rounded, 'Add money', 'Card or bank, arrives as USDC', done: s.balance > 0,

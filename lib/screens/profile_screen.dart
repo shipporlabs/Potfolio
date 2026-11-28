@@ -5,6 +5,7 @@ import '../config.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/brand.dart';
+import 'wallet_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -58,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
           child: Column(children: [
             _Item(Icons.lan_outlined, 'Network', AppConfig.networkName),
             _Item(Icons.cloud_outlined, 'Server', AppConfig.hasWorker ? 'Connected' : 'Not connected'),
-            _Item(Icons.account_balance_wallet_outlined, 'Wallet', s.address == null ? 'Not created' : '${s.address!.substring(0, 6)}…${s.address!.substring(s.address!.length - 4)}'),
+            _Item(Icons.account_balance_wallet_outlined, 'Wallet', s.address == null ? 'Not created' : '${s.address!.substring(0, 6)}…${s.address!.substring(s.address!.length - 4)}', onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen()))),
             _Item(Icons.star_outline_rounded, 'Watchlist', '${s.watchlist.length} stocks'),
           ]),
         ),
@@ -91,9 +92,11 @@ class ProfileScreen extends StatelessWidget {
 class _Item extends StatelessWidget {
   final IconData icon;
   final String k, v;
-  const _Item(this.icon, this.k, this.v);
+  final VoidCallback? onTap;
+  const _Item(this.icon, this.k, this.v, {this.onTap});
   @override
   Widget build(BuildContext context) => ListTile(
+        onTap: onTap,
         leading: Icon(icon, color: PColors.navy),
         title: Text(k, style: const TextStyle(fontWeight: FontWeight.w600)),
         trailing: Text(v, style: TextStyle(color: PColors.slate)),

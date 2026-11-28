@@ -7,12 +7,11 @@ import 'activity_screen.dart';
 import 'home_screen.dart';
 import 'markets_screen.dart';
 import 'pots_screen.dart';
-import 'wallet_screen.dart';
 
 class Shell extends StatefulWidget {
   const Shell({super.key});
 
-  /// Tabs: 0 Home, 1 Markets, 2 Pots, 3 Wallet, 4 Activity.
+  /// Tabs: 0 Home, 1 Markets, 2 Pots, 3 Activity. Wallet opens from Home (Receive).
   static void goTo(BuildContext context, int tab) => context.findAncestorStateOfType<_ShellState>()?.go(tab);
   @override
   State<Shell> createState() => _ShellState();
@@ -26,14 +25,13 @@ class _ShellState extends State<Shell> {
     (Icons.grid_view_outlined, Icons.grid_view_rounded, 'Home'),
     (Icons.insights_outlined, Icons.insights_rounded, 'Markets'),
     (Icons.donut_small_outlined, Icons.donut_large_rounded, 'Pots'),
-    (Icons.wallet_outlined, Icons.wallet_rounded, 'Wallet'),
     (Icons.receipt_long_outlined, Icons.receipt_long_rounded, 'Activity'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    const pages = [HomeScreen(), MarketsScreen(), PotsScreen(), WalletScreen(), ActivityScreen()];
+    const pages = [HomeScreen(), MarketsScreen(), PotsScreen(), ActivityScreen()];
     final body = IndexedStack(index: _i, children: pages);
     if (wide) {
       return Scaffold(
