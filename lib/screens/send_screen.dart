@@ -40,7 +40,7 @@ class _SendScreenState extends State<SendScreen> {
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: PColors.navy, borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: PColors.ink, borderRadius: BorderRadius.circular(20)),
               child: Row(children: [
                 const Icon(Icons.account_balance_wallet_rounded, color: Colors.white),
                 const SizedBox(width: 12),
@@ -60,9 +60,9 @@ class _SendScreenState extends State<SendScreen> {
             ),
             const SizedBox(height: 18),
             if (!AppConfig.tradingEnabled)
-              const PCard(color: PColors.blueTint, child: Text('Sending money works on Base mainnet. This build is a test version.'))
+              PCard(color: PColors.blueTint, child: Text('Sending money works on Base mainnet. This build is a test version.'))
             else if (s.address == null)
-              const PCard(color: PColors.blueTint, child: Text('Create your Base wallet first (Wallet tab).'))
+              PCard(color: PColors.blueTint, child: Text('Create your Base wallet first (Wallet tab).'))
             else
               AnimatedSwitcher(duration: const Duration(milliseconds: 200), child: _bank ? const _ToBank(key: ValueKey('bank')) : const _ToWallet(key: ValueKey('wallet'))),
           ]),
@@ -178,7 +178,7 @@ class _ToBankState extends State<_ToBank> {
           _kv('You send', '${money(_amount)} USDC + small payout fee'),
           if (_quote != null) _kv('They receive', '≈ $_sym${_fmt(_quote!.receive)}'),
           const SizedBox(height: 8),
-          const Text('Payouts can’t be reversed once sent. Check the name matches.', style: TextStyle(fontSize: 12, color: PColors.slate)),
+          Text('Payouts can’t be reversed once sent. Check the name matches.', style: TextStyle(fontSize: 12, color: PColors.slate)),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
@@ -205,7 +205,7 @@ class _ToBankState extends State<_ToBank> {
   Widget _kv(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 92, child: Text(k, style: const TextStyle(color: PColors.slate))),
+          SizedBox(width: 92, child: Text(k, style: TextStyle(color: PColors.slate))),
           Expanded(child: Text(v, style: const TextStyle(fontWeight: FontWeight.w700))),
         ]),
       );
@@ -259,11 +259,11 @@ class _ToBankState extends State<_ToBank> {
             },
           ),
           const SizedBox(height: 8),
-          if (_verifying) const Row(children: [SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 8), Text('Checking account…', style: TextStyle(color: PColors.slate))]),
+          if (_verifying) Row(children: [SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)), SizedBox(width: 8), Text('Checking account…', style: TextStyle(color: PColors.slate))]),
           if (_name != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(color: const Color(0xFFE8F8EF), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: PColors.gain.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
                 const Icon(Icons.verified_rounded, color: PColors.gain, size: 18),
                 const SizedBox(width: 8),
@@ -296,11 +296,11 @@ class _ToBankState extends State<_ToBank> {
           ),
           const SizedBox(height: 10),
           Row(children: [
-            const Text('They receive', style: TextStyle(color: PColors.slate)),
+            Text('They receive', style: TextStyle(color: PColors.slate)),
             const Spacer(),
             Text(_quote == null ? (_amount >= 0.5 ? '…' : '—') : '≈ $_sym${_fmt(_quote!.receive)}', style: display(20, weight: FontWeight.w800)),
           ]),
-          if (_quote != null) Align(alignment: Alignment.centerRight, child: Text('Rate $_sym${_fmt(_quote!.rate)} per \$1', style: const TextStyle(fontSize: 12, color: PColors.slate))),
+          if (_quote != null) Align(alignment: Alignment.centerRight, child: Text('Rate $_sym${_fmt(_quote!.rate)} per \$1', style: TextStyle(fontSize: 12, color: PColors.slate))),
         ]),
       ),
       if (_err != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_err!, style: const TextStyle(color: PColors.loss, fontWeight: FontWeight.w600))),
@@ -311,7 +311,7 @@ class _ToBankState extends State<_ToBank> {
         label: Text(_quote != null && ready ? 'Cash out $_sym${_fmt(_quote!.receive)}' : 'Cash out'),
       ),
       const SizedBox(height: 10),
-      const Text('Usually arrives in minutes. Network fee on us; a small payout fee is added to what you send.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
+      Text('Usually arrives in minutes. Network fee on us; a small payout fee is added to what you send.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
     ]);
   }
 }
@@ -433,7 +433,7 @@ class _ToWalletState extends State<_ToWallet> {
       const SizedBox(height: 16),
       FilledButton.icon(onPressed: ready ? _go : null, icon: const Icon(Icons.north_east_rounded), label: Text(ready ? 'Send ${money(_amount)} USDC' : 'Send USDC')),
       const SizedBox(height: 8),
-      const Text('Network fee on us.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
+      Text('Network fee on us.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
     ]);
   }
 }

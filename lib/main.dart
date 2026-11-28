@@ -31,15 +31,43 @@ Future<void> main() async {
   runApp(ChangeNotifierProvider.value(value: state, child: const PotfolioApp()));
 }
 
-class PotfolioApp extends StatelessWidget {
+class PotfolioApp extends StatefulWidget {
   const PotfolioApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Potfolio',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        home: const _Gate(),
-      );
+  State<PotfolioApp> createState() => _PotfolioAppState();
+}
+
+class _PotfolioAppState extends State<PotfolioApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = context.watch<AppState>().themeMode;
+    final system = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
+    final dark = mode == 'dark' || (mode == 'system' && system);
+    PColors.dark = dark;
+    return MaterialApp(
+      // A new key rebuilds every screen with the new palette.
+      key: ValueKey(dark),
+      title: 'Potfolio',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      home: const _Gate(),
+    );
+  }
 }
 
 class _Gate extends StatelessWidget {
@@ -62,7 +90,7 @@ class _Gate extends StatelessWidget {
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
-  Widget build(BuildContext context) => const Scaffold(
+  Widget build(BuildContext context) => Scaffold(
         backgroundColor: PColors.cream,
         body: Center(child: PotfolioMark(size: 88, background: PColors.cream)),
       );

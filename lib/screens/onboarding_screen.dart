@@ -12,13 +12,13 @@ class _Page {
   const _Page(this.art, this.eyebrow, this.title, this.body, this.bg);
 }
 
-const _pages = [
+List<_Page> get _pages => [
   _Page('assets/illustrations/onboard_goal.svg', 'Start with a goal', 'Build a portfolio,\nnot a guess.',
       'Tell us what the money is for: wealth, tech growth, income or the long term. We take it from there.', PColors.cream),
   _Page('assets/illustrations/onboard_guardian.svg', 'Meet the Guardian', 'Every pick,\nexplained.',
-      'Our AI Guardian proposes a mix of stocks, tells you why each one belongs and flags the risk before you commit.', Color(0xFFEFF4FF)),
+      'Our AI Guardian proposes a mix of stocks, tells you why each one belongs and flags the risk before you commit.', PColors.dark ? const Color(0xFF131E3A) : const Color(0xFFEFF4FF)),
   _Page('assets/illustrations/onboard_base.svg', 'Yours, onchain', 'Saved on Base.\nOwned by you.',
-      'Get your own wallet in seconds. Your pots are yours to verify, and you approve every step.', Color(0xFFFFF3EC)),
+      'Get your own wallet in seconds. Your pots are yours to verify, and you approve every step.', PColors.dark ? const Color(0xFF2A1D17) : const Color(0xFFFFF3EC)),
 ];
 
 class OnboardingScreen extends StatefulWidget {
@@ -119,7 +119,7 @@ class _PageBody extends StatelessWidget {
               const SizedBox(height: 10),
               Text(p.title, style: display(36)),
               const SizedBox(height: 12),
-              Text(p.body, style: const TextStyle(fontSize: 16, height: 1.55, color: PColors.slate)),
+              Text(p.body, style: TextStyle(fontSize: 16, height: 1.55, color: PColors.slate)),
             ]),
           ),
         ),

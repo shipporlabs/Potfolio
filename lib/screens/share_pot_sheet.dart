@@ -152,7 +152,7 @@ class _ShareSheetState extends State<_ShareSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('Share this pot', style: display(22, weight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text('Friends see your goal and mix. Amounts stay hidden unless you show them.', style: TextStyle(color: PColors.slate)),
+          Text('Friends see your goal and mix. Amounts stay hidden unless you show them.', style: TextStyle(color: PColors.slate)),
           const SizedBox(height: 14),
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: h * 0.48),
@@ -192,7 +192,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 onPressed: _busy ? null : _copyLink,
                 icon: const Icon(Icons.link_rounded),
                 label: const Text('Copy link'),
-                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                style: OutlinedButton.styleFrom(backgroundColor: PColors.surface),
               ),
             ),
           ]),
@@ -203,7 +203,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 onPressed: _busy ? null : _whatsApp,
                 icon: const Icon(Icons.chat_rounded, color: Color(0xFF25D366)),
                 label: const Text('WhatsApp'),
-                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                style: OutlinedButton.styleFrom(backgroundColor: PColors.surface),
               ),
             ),
             const SizedBox(width: 10),
@@ -212,7 +212,7 @@ class _ShareSheetState extends State<_ShareSheet> {
                 onPressed: _busy ? null : _more,
                 icon: const Icon(Icons.ios_share_rounded),
                 label: const Text('Share'),
-                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                style: OutlinedButton.styleFrom(backgroundColor: PColors.surface),
               ),
             ),
           ]),
@@ -220,7 +220,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(color: PColors.navy, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: PColors.ink, borderRadius: BorderRadius.circular(14)),
               child: Row(children: [
                 const Icon(Icons.info_outline_rounded, size: 18, color: Colors.white),
                 const SizedBox(width: 8),
@@ -232,9 +232,9 @@ class _ShareSheetState extends State<_ShareSheet> {
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: PColors.line)),
+              decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: PColors.line)),
               child: Row(children: [
-                const Icon(Icons.public_rounded, size: 18, color: PColors.slate),
+                Icon(Icons.public_rounded, size: 18, color: PColors.slate),
                 const SizedBox(width: 8),
                 Expanded(child: SelectableText(_link!, style: const TextStyle(fontSize: 13))),
               ]),

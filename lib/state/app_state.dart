@@ -42,6 +42,7 @@ class AppState extends ChangeNotifier {
   Set<String> watchlist = {};
   bool sharedOnce = false;
   bool eligible = false; // user confirmed they may hold tokenized stocks
+  String themeMode = 'system'; // system | light | dark
   List<ActivityItem> activity = [];
   Map<String, BigInt> holdings = {}; // token contract -> raw units in the wallet
 
@@ -53,7 +54,14 @@ class AppState extends ChangeNotifier {
     watchlist = (p.getStringList('watchlist') ?? []).toSet();
     sharedOnce = p.getBool('shared_once') ?? false;
     eligible = p.getBool('eligible_v1') ?? false;
+    themeMode = p.getString('theme_mode') ?? 'system';
     ready = true;
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(String mode) async {
+    themeMode = mode;
+    (await SharedPreferences.getInstance()).setString('theme_mode', mode);
     notifyListeners();
   }
 

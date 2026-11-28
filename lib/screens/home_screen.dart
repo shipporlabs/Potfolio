@@ -46,7 +46,7 @@ class HomeScreen extends StatelessWidget {
                 child: Row(children: [
                   CircleAvatar(
                     radius: 19,
-                    backgroundColor: PColors.navy,
+                    backgroundColor: PColors.ink,
                     child: Text((s.user?.firstName ?? '').trim().isEmpty ? 'P' : s.user!.firstName.trim()[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(width: 10),
@@ -79,7 +79,7 @@ class HomeScreen extends StatelessWidget {
                     child: const Icon(Icons.auto_awesome_rounded, color: PColors.blue),
                   ),
                   const SizedBox(width: 14),
-                  const Expanded(
+                  Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('Create your first pot', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                       SizedBox(height: 2),
@@ -143,7 +143,7 @@ class _RoundIcon extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: tooltip,
         child: Material(
-          color: Colors.white,
+          color: PColors.surface,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),
@@ -186,7 +186,7 @@ class _BalanceCard extends StatelessWidget {
             boxShadow: [BoxShadow(color: const Color(0xFF4D6BFF).withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))],
           ),
           child: Stack(children: [
-            Positioned(right: -30, top: -40, child: Opacity(opacity: 0.18, child: Container(width: 170, height: 170, decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white)))),
+            Positioned(right: -30, top: -40, child: Opacity(opacity: 0.18, child: Container(width: 170, height: 170, decoration: BoxDecoration(shape: BoxShape.circle, color: PColors.surface)))),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Total balance', style: TextStyle(color: Color(0xFFE6EAFF), fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
@@ -202,13 +202,13 @@ class _BalanceCard extends StatelessWidget {
               right: 0,
               bottom: 0,
               child: Material(
-                color: Colors.white,
+                color: PColors.surface,
                 shape: const CircleBorder(),
                 elevation: 4,
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddMoneyScreen())),
-                  child: const SizedBox(width: 48, height: 48, child: Icon(Icons.add_rounded, color: PColors.navy)),
+                  child: SizedBox(width: 48, height: 48, child: Icon(Icons.add_rounded, color: PColors.navy)),
                 ),
               ),
             ),
@@ -295,7 +295,7 @@ class _Assets extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: PColors.line)),
-              child: const Row(children: [
+              child: Row(children: [
                 Icon(Icons.add_chart_rounded, color: PColors.blue),
                 SizedBox(width: 10),
                 Expanded(child: Text('Buy your first stock. From \$1, on Base.', style: TextStyle(fontWeight: FontWeight.w600))),
@@ -331,7 +331,7 @@ class _AssetRow extends StatelessWidget {
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-              Text(units, style: const TextStyle(fontSize: 12, color: PColors.slate)),
+              Text(units, style: TextStyle(fontSize: 12, color: PColors.slate)),
             ]),
           ]),
         ),
@@ -362,7 +362,7 @@ class PotCard extends StatelessWidget {
         Text(pot.name, style: display(18, weight: FontWeight.w700)),
         const SizedBox(height: 2),
         if (plan == null) ...[
-          Text('${pot.goal.label} · ${pot.allocations.length} stocks', style: const TextStyle(fontSize: 13, color: PColors.slate)),
+          Text('${pot.goal.label} · ${pot.allocations.length} stocks', style: TextStyle(fontSize: 13, color: PColors.slate)),
           const SizedBox(height: 12),
           AllocationBar(weights: pot.allocations.map((a) => a.weight).toList(), height: 8),
         ] else ...[
@@ -370,7 +370,7 @@ class PotCard extends StatelessWidget {
             plan.reached
                 ? 'Target reached · ${money(plan.target)}'
                 : '${money(plan.invested)} of ${money(plan.target)} · ${money(plan.perPeriod)}/${pot.frequency.short}',
-            style: const TextStyle(fontSize: 13, color: PColors.slate),
+            style: TextStyle(fontSize: 13, color: PColors.slate),
           ),
           const SizedBox(height: 12),
           AnimatedProgressBar(value: plan.progress, height: 8, background: PColors.line, color: plan.reached ? PColors.gain : PColors.blue),
@@ -395,7 +395,7 @@ class _GoalChip extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(6, 6, 6, 2),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                Text(t.isCustom ? 'Set your own' : money(t.target).replaceAll('.00', ''), style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                Text(t.isCustom ? 'Set your own' : money(t.target).replaceAll('.00', ''), style: TextStyle(fontSize: 12, color: PColors.slate)),
               ]),
             ),
           ]),
@@ -465,7 +465,7 @@ class _ThingsToDo extends StatelessWidget {
           Row(children: [
             Text('Things to do', style: display(18, weight: FontWeight.w700)),
             const Spacer(),
-            Text('$doneCount of ${setup.length} set up', style: const TextStyle(fontSize: 12, color: PColors.slate, fontWeight: FontWeight.w600)),
+            Text('$doneCount of ${setup.length} set up', style: TextStyle(fontSize: 12, color: PColors.slate, fontWeight: FontWeight.w600)),
           ]),
           const SizedBox(height: 10),
           AnimatedProgressBar(value: setup.isEmpty ? 1 : doneCount / setup.length, height: 6, color: PColors.gain, background: PColors.line),
@@ -490,7 +490,7 @@ class _ThingsToDo extends StatelessWidget {
                       Text(t.subtitle, style: TextStyle(fontSize: 12, color: t.urgent ? PColors.clay : PColors.slate)),
                     ]),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: PColors.slate),
+                  Icon(Icons.chevron_right_rounded, color: PColors.slate),
                 ]),
               ),
             ),
@@ -525,7 +525,7 @@ class _AmbitionCard extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(16)),
                 child: const Icon(Icons.arrow_forward_rounded, color: PColors.blue),
               ),
             ]),
@@ -537,7 +537,7 @@ class _AmbitionCard extends StatelessWidget {
 class _LearnCard extends StatelessWidget {
   const _LearnCard();
   @override
-  Widget build(BuildContext context) => const PCard(
+  Widget build(BuildContext context) => PCard(
         color: PColors.cream,
         child: Row(children: [
           PotfolioMark(size: 44, background: PColors.cream),

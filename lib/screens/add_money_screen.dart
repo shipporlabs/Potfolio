@@ -193,12 +193,12 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: const Color(0xFFFDECEC), borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: PColors.loss.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
                   child: Text(_error!, style: const TextStyle(color: PColors.loss, fontWeight: FontWeight.w600)),
                 ),
               ],
               const SizedBox(height: 28),
-              const Center(child: Text('Secure checkout · Powered by Light', style: TextStyle(fontSize: 12, color: PColors.slate))),
+              Center(child: Text('Secure checkout · Powered by Light', style: TextStyle(fontSize: 12, color: PColors.slate))),
             ]),
           ),
         ),
@@ -221,7 +221,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     return SafeArea(
       top: false,
       child: Container(
-        decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: PColors.line))),
+        decoration: BoxDecoration(color: PColors.surface, border: Border(top: BorderSide(color: PColors.line))),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
         child: Center(
           child: ConstrainedBox(
@@ -237,7 +237,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
   }
 
   List<Widget> _noServer() => [
-        const PCard(
+        PCard(
           color: PColors.blueTint,
           child: Text('Card, bank and mobile money top-ups need the Potfolio server. You can still send USDC on Base straight to your wallet.',
               style: TextStyle(height: 1.5)),
@@ -250,11 +250,11 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
   List<Widget> _amountStep() => [
         Text('How much do you want to add?', style: display(26)),
         const SizedBox(height: 6),
-        const Text('It arrives as USDC, a digital dollar, ready to invest.', style: TextStyle(color: PColors.slate)),
+        Text('It arrives as USDC, a digital dollar, ready to invest.', style: TextStyle(color: PColors.slate)),
         const SizedBox(height: 18),
         Container(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
+          decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
           child: Column(children: [
             IntrinsicWidth(
               child: TextField(
@@ -274,7 +274,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                 onChanged: (v) => setState(() => _amount = double.tryParse(v) ?? 0),
               ),
             ),
-            const Text('USD', style: TextStyle(color: PColors.slate, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
+            Text('USD', style: TextStyle(color: PColors.slate, fontWeight: FontWeight.w600, letterSpacing: 1.2)),
             const SizedBox(height: 16),
             Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
               for (final v in [10.0, 25.0, 50.0, 100.0, 250.0])
@@ -334,7 +334,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: Colors.white,
+        color: PColors.surface,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -366,12 +366,12 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(isUsdc ? 'USDC on Base' : (_countries[o.country] ?? o.country ?? o.currency), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                     const SizedBox(height: 2),
-                    Text(isUsdc ? 'From any wallet or exchange' : o.methods.map(_methodLabel).join(' · '), style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                    Text(isUsdc ? 'From any wallet or exchange' : o.methods.map(_methodLabel).join(' · '), style: TextStyle(fontSize: 12, color: PColors.slate)),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(_fmtOption(o), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                  Text(o.currency, style: const TextStyle(fontSize: 11, color: PColors.slate, fontWeight: FontWeight.w600)),
+                  Text(o.currency, style: TextStyle(fontSize: 11, color: PColors.slate, fontWeight: FontWeight.w600)),
                 ]),
                 const SizedBox(width: 10),
                 AnimatedContainer(
@@ -442,7 +442,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       // Amount + timer
       Container(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-        decoration: BoxDecoration(color: PColors.navy, borderRadius: BorderRadius.circular(24)),
+        decoration: BoxDecoration(color: PColors.ink, borderRadius: BorderRadius.circular(24)),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -460,7 +460,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
                   onTap: () => _copy('Amount', p.value.toStringAsFixed(p.currency == 'USDC' ? 2 : p.decimals)),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
+                    decoration: BoxDecoration(color: PColors.surface.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(99)),
                     child: const Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(Icons.copy_rounded, size: 14, color: Colors.white),
                       SizedBox(width: 6),
@@ -480,10 +480,10 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       _Progress(status: v.status),
       const SizedBox(height: 12),
       if (isWallet)
-        const _Notice(icon: Icons.warning_amber_rounded, color: PColors.clay, bg: PColors.clayTint, text: 'Send USDC on the Base network only. Other tokens or networks can’t be recovered.'),
+        _Notice(icon: Icons.warning_amber_rounded, color: PColors.clay, bg: PColors.clayTint, text: 'Send USDC on the Base network only. Other tokens or networks can’t be recovered.'),
       if (note != null) ...[
         const SizedBox(height: 8),
-        _Notice(icon: Icons.info_outline_rounded, color: PColors.slate, bg: Colors.white, text: sandbox ? 'Test mode: no real money is needed. This payment completes by itself.' : note),
+        _Notice(icon: Icons.info_outline_rounded, color: PColors.slate, bg: PColors.surface, text: sandbox ? 'Test mode: no real money is needed. This payment completes by itself.' : note),
       ],
       const SizedBox(height: 14),
       Center(
@@ -496,7 +496,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     final addr = p.accountNumber ?? '';
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
+      decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
       child: Column(children: [
         if (addr.isNotEmpty)
           Container(
@@ -505,12 +505,12 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             child: QrImageView(
               data: addr,
               size: 180,
-              eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.navy),
-              dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.navy),
+              eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink),
+              dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink),
             ),
           ),
         const SizedBox(height: 14),
-        const Text('Deposit address', style: TextStyle(fontSize: 12, color: PColors.slate)),
+        Text('Deposit address', style: TextStyle(fontSize: 12, color: PColors.slate)),
         const SizedBox(height: 4),
         SelectableText(_chunk(addr), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, fontSize: 15, height: 1.5)),
         const SizedBox(height: 12),
@@ -521,14 +521,14 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         const Divider(height: 1),
         const SizedBox(height: 12),
         Row(children: [
-          const Text('Network', style: TextStyle(color: PColors.slate)),
+          Text('Network', style: TextStyle(color: PColors.slate)),
           const Spacer(),
           Container(width: 16, height: 16, decoration: BoxDecoration(color: PColors.blue, borderRadius: BorderRadius.circular(4))),
           const SizedBox(width: 8),
           Text(p.bankName ?? 'Base', style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 8),
-        const Row(children: [
+        Row(children: [
           Text('Token', style: TextStyle(color: PColors.slate)),
           Spacer(),
           Text('USDC', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -539,7 +539,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
 
   Widget _bankDetails(PaymentInstructions p) => Container(
         padding: const EdgeInsets.fromLTRB(18, 8, 8, 8),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
+        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
         child: Column(children: [
           _copyRow('Bank', p.bankName),
           _copyRow('Account number', p.accountNumber, big: true),
@@ -569,7 +569,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
             child: Container(
               width: 96,
               height: 96,
-              decoration: const BoxDecoration(color: Color(0xFFE8F8EF), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: PColors.gain.withValues(alpha: 0.14), shape: BoxShape.circle),
               child: const Icon(Icons.check_rounded, color: PColors.gain, size: 56),
             ),
           ),
@@ -577,7 +577,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         const SizedBox(height: 18),
         Center(child: Text('${money(_amount)} added', style: display(30))),
         const SizedBox(height: 8),
-        const Center(child: Text('Your balance updates in a moment. Put it to work in a pot.', textAlign: TextAlign.center, style: TextStyle(color: PColors.slate))),
+        Center(child: Text('Your balance updates in a moment. Put it to work in a pot.', textAlign: TextAlign.center, style: TextStyle(color: PColors.slate))),
         const SizedBox(height: 24),
         FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Done')),
       ];
@@ -595,14 +595,14 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         child: Container(
           width: 88,
           height: 88,
-          decoration: const BoxDecoration(color: PColors.clayTint, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: PColors.clayTint, shape: BoxShape.circle),
           child: const Icon(Icons.schedule_rounded, color: PColors.clay, size: 48),
         ),
       ),
       const SizedBox(height: 16),
       Center(child: Text('Payment ${status == 'expired' ? 'expired' : status}', style: display(26))),
       const SizedBox(height: 8),
-      Center(child: Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: PColors.slate, height: 1.4))),
+      Center(child: Text(msg, textAlign: TextAlign.center, style: TextStyle(color: PColors.slate, height: 1.4))),
       const SizedBox(height: 22),
       FilledButton(onPressed: _restart, child: const Text('Start again')),
     ];
@@ -670,7 +670,7 @@ class _Steps extends StatelessWidget {
             width: 24,
             height: 24,
             alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: i <= index ? PColors.blue : Colors.white, border: Border.all(color: i <= index ? PColors.blue : PColors.line, width: 2)),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: i <= index ? PColors.blue : PColors.surface, border: Border.all(color: i <= index ? PColors.blue : PColors.line, width: 2)),
             child: i < index
                 ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
                 : Text('${i + 1}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: i <= index ? Colors.white : PColors.slate)),
@@ -691,7 +691,7 @@ class _Perk extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: PColors.line)),
+          decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: PColors.line)),
           child: Column(children: [
             Icon(icon, size: 18, color: PColors.blue),
             const SizedBox(height: 4),
@@ -707,7 +707,7 @@ class _GroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(bottom: 10, left: 4),
-        child: Text(text.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: PColors.slate)),
+        child: Text(text.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1, color: PColors.slate)),
       );
 }
 
@@ -719,7 +719,7 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14), border: bg == Colors.white ? Border.all(color: PColors.line) : null),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14), border: bg == PColors.surface ? Border.all(color: PColors.line) : null),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 18, color: color),
           const SizedBox(width: 10),
@@ -769,7 +769,7 @@ class _Progress extends StatelessWidget {
     ];
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: PColors.line)),
+      decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: PColors.line)),
       child: Column(children: [
         for (var i = 0; i < steps.length; i++)
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -791,7 +791,7 @@ class _Progress extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(steps[i].$1, style: TextStyle(fontWeight: FontWeight.w700, color: i <= stage ? PColors.navy : PColors.slate)),
-                  Text(steps[i].$2, style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                  Text(steps[i].$2, style: TextStyle(fontSize: 12, color: PColors.slate)),
                 ]),
               ),
             ),
@@ -824,13 +824,13 @@ class _OwnWalletCard extends StatelessWidget {
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Text('Send USDC to your wallet', style: display(22, weight: FontWeight.w700)),
                         const SizedBox(height: 6),
-                        const Text('From Binance, Coinbase or any wallet. Choose the Base network.', textAlign: TextAlign.center, style: TextStyle(color: PColors.slate)),
+                        Text('From Binance, Coinbase or any wallet. Choose the Base network.', textAlign: TextAlign.center, style: TextStyle(color: PColors.slate)),
                         const SizedBox(height: 16),
                         QrImageView(
                           data: addr,
                           size: 200,
-                          eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.navy),
-                          dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.navy),
+                          eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink),
+                          dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink),
                         ),
                         const SizedBox(height: 12),
                         SelectableText(_AddMoneyScreenState._chunk(addr), textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700, height: 1.5)),
@@ -847,7 +847,7 @@ class _OwnWalletCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        const _Notice(icon: Icons.warning_amber_rounded, color: PColors.clay, bg: PColors.clayTint, text: 'Only USDC on Base. Other tokens or networks can’t be recovered.'),
+                        _Notice(icon: Icons.warning_amber_rounded, color: PColors.clay, bg: PColors.clayTint, text: 'Only USDC on Base. Other tokens or networks can’t be recovered.'),
                       ]),
                     ),
                   ),
@@ -867,10 +867,10 @@ class _OwnWalletCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const Text('Already have USDC?', style: TextStyle(fontWeight: FontWeight.w700)),
                 Text(addr == null ? 'Create your wallet first (Wallet tab)' : 'Send it straight to your wallet. No fee, arrives in seconds.',
-                    style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                    style: TextStyle(fontSize: 12, color: PColors.slate)),
               ]),
             ),
-            const Icon(Icons.chevron_right_rounded, color: PColors.slate),
+            Icon(Icons.chevron_right_rounded, color: PColors.slate),
           ]),
         ),
       ),

@@ -101,9 +101,9 @@ class _TradeProgressState<T> extends State<_TradeProgress<T>> {
           if (!finished) ...[
             const LinearProgressIndicator(),
             const SizedBox(height: 14),
-            Text(_step, style: const TextStyle(color: PColors.slate)),
+            Text(_step, style: TextStyle(color: PColors.slate)),
             const SizedBox(height: 6),
-            const Text('Keep the app open. Network fees are on Potfolio.', style: TextStyle(fontSize: 12, color: PColors.slate)),
+            Text('Keep the app open. Network fees are on Potfolio.', style: TextStyle(fontSize: 12, color: PColors.slate)),
           ],
           if (_error != null) Text(_error!, style: const TextStyle(height: 1.4)),
           if (_result != null) ...[
@@ -250,7 +250,7 @@ class _TradeSheetState extends State<_TradeSheet> {
         const SizedBox(height: 6),
         Text(
           widget.buy ? 'USDC in your wallet: ${money(s.usdc ?? 0)}' : 'You hold ${fmtUnits(heldU)} ${st.symbol}',
-          style: const TextStyle(color: PColors.slate),
+          style: TextStyle(color: PColors.slate),
         ),
         const SizedBox(height: 16),
         if (widget.buy) ...[
@@ -324,7 +324,7 @@ class _TradeSheetState extends State<_TradeSheet> {
               : Text(q == null ? 'Review' : (widget.buy ? 'Confirm buy' : 'Confirm sell')),
         ),
         const SizedBox(height: 8),
-        const Text('Prices move. You’ll get at least the amount shown or the trade won’t go through. Not financial advice.',
+        Text('Prices move. You’ll get at least the amount shown or the trade won’t go through. Not financial advice.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
       ]),
     );
@@ -333,7 +333,7 @@ class _TradeSheetState extends State<_TradeSheet> {
   Widget _line(String k, String v) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(children: [
-          Expanded(child: Text(k, style: const TextStyle(color: PColors.slate))),
+          Expanded(child: Text(k, style: TextStyle(color: PColors.slate))),
           Text(v, style: const TextStyle(fontWeight: FontWeight.w700)),
         ]),
       );

@@ -53,10 +53,10 @@ class _MarketsScreenState extends State<MarketsScreen> {
                   label: Text('${m.flag}  ${m.label}'),
                   selected: _m == m,
                   onSelected: (_) => _pick(m),
-                  selectedColor: PColors.navy,
+                  selectedColor: PColors.ink,
                   labelStyle: TextStyle(color: _m == m ? Colors.white : PColors.navy, fontWeight: FontWeight.w600),
                   showCheckmark: false,
-                  side: const BorderSide(color: PColors.line),
+                  side: BorderSide(color: PColors.line),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
                 ),
               ),
@@ -67,7 +67,7 @@ class _MarketsScreenState extends State<MarketsScreen> {
                 selected: _watchOnly,
                 onSelected: (v) => setState(() => _watchOnly = v),
                 showCheckmark: false,
-                side: const BorderSide(color: PColors.line),
+                side: BorderSide(color: PColors.line),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(99)),
               ),
             ),
@@ -76,7 +76,7 @@ class _MarketsScreenState extends State<MarketsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           child: _m == Market.us
-              ? const _Banner(Icons.verified, PColors.blueTint, PColors.blue, 'Verified stocks are tokenized on Base and can go in your pots. Prices are Chainlink reference values.')
+              ? _Banner(Icons.verified, PColors.blueTint, PColors.blue, 'Verified stocks are tokenized on Base and can go in your pots. Prices are Chainlink reference values.')
               : _Banner(Icons.visibility_outlined, PColors.mist, PColors.slate, '${_m.label} stocks are watch-only for now. Prices are delayed and need a data key on the server.'),
         ),
         Expanded(
@@ -87,13 +87,13 @@ class _MarketsScreenState extends State<MarketsScreen> {
               var list = snap.data ?? [];
               if (_q.isNotEmpty) list = list.where((x) => x.name.toLowerCase().contains(_q) || x.symbol.toLowerCase().contains(_q)).toList();
               if (_watchOnly) list = list.where((x) => s.watchlist.contains(x.symbol)).toList();
-              if (list.isEmpty) return const Center(child: Text('Nothing here yet.', style: TextStyle(color: PColors.slate)));
+              if (list.isEmpty) return Center(child: Text('Nothing here yet.', style: TextStyle(color: PColors.slate)));
               return RefreshIndicator(
                 onRefresh: () async => setState(() => _f = s.stocks.list(_m, refresh: true)),
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   itemCount: list.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1, color: PColors.line),
+                  separatorBuilder: (_, __) => Divider(height: 1, color: PColors.line),
                   itemBuilder: (_, i) => StockTile(
                     stock: list[i],
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => StockDetailScreen(stock: list[i]))),
@@ -120,7 +120,7 @@ class _Banner extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(icon, size: 18, color: fg),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13, height: 1.4, color: PColors.navy))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 13, height: 1.4, color: PColors.navy))),
         ]),
       );
 }

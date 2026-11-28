@@ -62,7 +62,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                     label: Text(f.$2),
                     selected: _filter == f.$1,
                     showCheckmark: false,
-                    selectedColor: PColors.navy,
+                    selectedColor: PColors.ink,
                     labelStyle: TextStyle(color: _filter == f.$1 ? Colors.white : PColors.navy, fontWeight: FontWeight.w600),
                     onSelected: (_) => setState(() => _filter = f.$1),
                   ),
@@ -78,17 +78,17 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   Container(
                     width: 72,
                     height: 72,
-                    decoration: const BoxDecoration(color: PColors.blueTint, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: PColors.blueTint, shape: BoxShape.circle),
                     child: const Icon(Icons.receipt_long_rounded, color: PColors.blue, size: 32),
                   ),
                   const SizedBox(height: 14),
                   Text('Nothing here yet', style: display(20, weight: FontWeight.w700)),
                   const SizedBox(height: 6),
-                  const Text('Buys, sells, sends and cash outs will show up here.', textAlign: TextAlign.center, style: TextStyle(color: PColors.slate)),
+                  Text('Buys, sells, sends and cash outs will show up here.', textAlign: TextAlign.center, style: TextStyle(color: PColors.slate)),
                 ]),
               ),
             for (final g in groups.entries) ...[
-              Padding(padding: const EdgeInsets.fromLTRB(2, 18, 0, 6), child: Text(g.key, style: const TextStyle(color: PColors.slate, fontWeight: FontWeight.w600))),
+              Padding(padding: const EdgeInsets.fromLTRB(2, 18, 0, 6), child: Text(g.key, style: TextStyle(color: PColors.slate, fontWeight: FontWeight.w600))),
               for (final a in g.value) _Row(a: a),
             ],
           ]),
@@ -137,7 +137,7 @@ class _Row extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(a.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: 2),
-              Text('${a.subtitle} · ${DateFormat('h:mm a').format(a.at)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: PColors.slate)),
+              Text('${a.subtitle} · ${DateFormat('h:mm a').format(a.at)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: PColors.slate)),
               if (a.status != 'done')
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
@@ -152,7 +152,7 @@ class _Row extends StatelessWidget {
           const SizedBox(width: 8),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('${pos ? '+' : '-'}${money(a.usd.abs())}', style: TextStyle(fontWeight: FontWeight.w800, color: pos ? PColors.gain : PColors.navy)),
-            if (a.detail != null) Text(a.detail!, style: const TextStyle(fontSize: 12, color: PColors.slate)),
+            if (a.detail != null) Text(a.detail!, style: TextStyle(fontSize: 12, color: PColors.slate)),
           ]),
         ]),
       ),

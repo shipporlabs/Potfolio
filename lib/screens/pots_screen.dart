@@ -29,7 +29,7 @@ class PotsScreen extends StatelessWidget {
                   const SizedBox(height: 24),
                   Text('No pots yet', style: display(26)),
                   const SizedBox(height: 8),
-                  const Text('A pot is a mix of stocks for one goal. The Guardian builds it and explains every pick.',
+                  Text('A pot is a mix of stocks for one goal. The Guardian builds it and explains every pick.',
                       textAlign: TextAlign.center, style: TextStyle(color: PColors.slate, height: 1.5)),
                   const SizedBox(height: 24),
                   SizedBox(width: 280, child: FilledButton.icon(onPressed: create, icon: const Icon(Icons.auto_awesome_rounded), label: const Text('Create a pot'))),
@@ -40,7 +40,7 @@ class PotsScreen extends StatelessWidget {
               onRefresh: s.refreshPots,
               child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 96), children: [
                 PCard(
-                  color: PColors.navy,
+                  color: PColors.ink,
                   child: Row(children: [
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -26,10 +26,30 @@ class ProfileScreen extends StatelessWidget {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(u?.name.isNotEmpty == true ? u!.name : 'Investor', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-                Text(u?.email ?? '', style: const TextStyle(color: PColors.slate)),
+                Text(u?.email ?? '', style: TextStyle(color: PColors.slate)),
               ]),
             ),
-            if (s.auth.isDemo) const Tag('Demo', bg: PColors.clayTint, fg: PColors.clay),
+            if (s.auth.isDemo) Tag('Demo', bg: PColors.clayTint, fg: PColors.clay),
+          ]),
+        ),
+        const SizedBox(height: 16),
+        PCard(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Appearance', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'system', label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
+                  ButtonSegment(value: 'light', label: Text('Light'), icon: Icon(Icons.light_mode_rounded)),
+                  ButtonSegment(value: 'dark', label: Text('Dark'), icon: Icon(Icons.dark_mode_rounded)),
+                ],
+                selected: {s.themeMode},
+                showSelectedIcon: false,
+                onSelectionChanged: (v) => s.setThemeMode(v.first),
+              ),
+            ),
           ]),
         ),
         const SizedBox(height: 16),
@@ -43,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
           ]),
         ),
         const SizedBox(height: 16),
-        const PCard(
+        PCard(
           color: PColors.cream,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Our promises', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
@@ -61,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 20),
         const Center(child: Lockup(markSize: 26)),
         const SizedBox(height: 8),
-        const Text('Potfolio is an educational tool, not financial advice or an offer to buy or sell securities. Tokenized stocks are available to eligible users outside the US.',
+        Text('Potfolio is an educational tool, not financial advice or an offer to buy or sell securities. Tokenized stocks are available to eligible users outside the US.',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate, height: 1.5)),
       ]),
     );
@@ -76,6 +96,6 @@ class _Item extends StatelessWidget {
   Widget build(BuildContext context) => ListTile(
         leading: Icon(icon, color: PColors.navy),
         title: Text(k, style: const TextStyle(fontWeight: FontWeight.w600)),
-        trailing: Text(v, style: const TextStyle(color: PColors.slate)),
+        trailing: Text(v, style: TextStyle(color: PColors.slate)),
       );
 }

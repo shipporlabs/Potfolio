@@ -28,7 +28,7 @@ class StockLogo extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: PColors.line)),
+      decoration: BoxDecoration(color: PColors.surface, shape: BoxShape.circle, border: Border.all(color: PColors.line)),
       padding: EdgeInsets.all(size * 0.2),
       child: ClipOval(
         child: url.isEmpty
@@ -94,7 +94,7 @@ class StockTile extends StatelessWidget {
                 ],
               ]),
               const SizedBox(height: 2),
-              Text('${stock.symbol} · ${stock.exchange}', style: const TextStyle(fontSize: 12, color: PColors.slate)),
+              Text('${stock.symbol} · ${stock.exchange}', style: TextStyle(fontSize: 12, color: PColors.slate)),
             ]),
           ),
           trailing ??
@@ -105,7 +105,7 @@ class StockTile extends StatelessWidget {
                 if (ch != null)
                   Text(pct(ch), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: ch >= 0 ? PColors.gain : PColors.loss))
                 else
-                  Text(stock.investable ? 'On Base' : 'Watch', style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                  Text(stock.investable ? 'On Base' : 'Watch', style: TextStyle(fontSize: 12, color: PColors.slate)),
               ]),
         ]),
       ),

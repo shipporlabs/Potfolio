@@ -37,7 +37,7 @@ class StockDetailScreen extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(stock.name, style: display(22, weight: FontWeight.w700)),
-              Text('${stock.symbol} · ${stock.exchange} · ${stock.market.label}', style: const TextStyle(color: PColors.slate)),
+              Text('${stock.symbol} · ${stock.exchange} · ${stock.market.label}', style: TextStyle(color: PColors.slate)),
             ]),
           ),
         ]),
@@ -55,7 +55,7 @@ class StockDetailScreen extends StatelessWidget {
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(text, style: display(36)),
               if (stock.price == null && last != null)
-                const Text('Last close', style: TextStyle(color: PColors.slate, fontSize: 13)),
+                Text('Last close', style: TextStyle(color: PColors.slate, fontSize: 13)),
             ]);
           },
         ),
@@ -65,7 +65,7 @@ class StockDetailScreen extends StatelessWidget {
             Text('${pct(stock.changePct!)} today', style: TextStyle(fontWeight: FontWeight.w600, color: stock.changePct! >= 0 ? PColors.gain : PColors.loss)),
           if (stock.priceAt != null) ...[
             const SizedBox(width: 8),
-            Text('as of ${DateFormat('d MMM, HH:mm').format(stock.priceAt!.toLocal())}', style: const TextStyle(color: PColors.slate, fontSize: 13)),
+            Text('as of ${DateFormat('d MMM, HH:mm').format(stock.priceAt!.toLocal())}', style: TextStyle(color: PColors.slate, fontSize: 13)),
           ],
         ]),
         const SizedBox(height: 16),
@@ -77,9 +77,9 @@ class StockDetailScreen extends StatelessWidget {
               return Container(
                 height: 160,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: PColors.line)),
+                decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: PColors.line)),
                 child: Text(snap.connectionState == ConnectionState.waiting ? 'Loading chart…' : (snap.data?.message ?? 'No chart for this stock yet.'),
-                    style: const TextStyle(color: PColors.slate)),
+                    style: TextStyle(color: PColors.slate)),
               );
             }
             final up = pts.last >= pts.first;
@@ -131,7 +131,7 @@ class StockDetailScreen extends StatelessWidget {
                       const Icon(Icons.account_balance_wallet_outlined, color: PColors.blue),
                       const SizedBox(width: 12),
                       Expanded(child: Text('You hold ${fmtUnits(u)} ${stock.symbol}', style: const TextStyle(fontWeight: FontWeight.w700))),
-                      if (stock.price != null) Text('≈ ${money(u * stock.price!)}', style: const TextStyle(color: PColors.slate)),
+                      if (stock.price != null) Text('≈ ${money(u * stock.price!)}', style: TextStyle(color: PColors.slate)),
                     ]),
                   ),
                 if (held > BigInt.zero) const SizedBox(height: 12),
@@ -150,7 +150,7 @@ class StockDetailScreen extends StatelessWidget {
                         onPressed: () => showTradeSheet(context, stock, buy: false),
                         icon: const Icon(Icons.remove_rounded),
                         label: const Text('Sell'),
-                        style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                        style: OutlinedButton.styleFrom(backgroundColor: PColors.surface),
                       ),
                     ),
                   ],
@@ -184,7 +184,7 @@ class StockDetailScreen extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        const Text(disclaimer, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
+        Text(disclaimer, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
       ]),
     );
   }
@@ -197,7 +197,7 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(children: [
-          Text(k, style: const TextStyle(color: PColors.slate)),
+          Text(k, style: TextStyle(color: PColors.slate)),
           const SizedBox(width: 16),
           Expanded(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600))),
         ]),

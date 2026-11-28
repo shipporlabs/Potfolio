@@ -63,7 +63,7 @@ class _AuthScreenState extends State<AuthScreen> {
       }
       // Web and tablets: brand story on the left, form on the right.
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: PColors.surface,
         body: Row(children: [
           const Expanded(flex: 11, child: _BrandPanel()),
           Expanded(
@@ -84,7 +84,7 @@ class _AuthScreenState extends State<AuthScreen> {
         key: _form,
         child: AutofillGroup(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (!wide) const Align(alignment: Alignment.centerLeft, child: Lockup(markSize: 34, background: PColors.cream)),
+            if (!wide) Align(alignment: Alignment.centerLeft, child: Lockup(markSize: 34, background: PColors.cream)),
             SizedBox(height: wide ? 0 : 28),
             SegmentedButton<bool>(
               segments: const [
@@ -105,7 +105,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   Text(_signUp ? 'Create your account' : 'Welcome back', style: display(wide ? 34 : 30)),
                   const SizedBox(height: 8),
                   Text(_signUp ? 'Pick a goal, get a plan. No investing experience needed.' : 'Log in to check on your goals.',
-                      style: const TextStyle(fontSize: 16, color: PColors.slate)),
+                      style: TextStyle(fontSize: 16, color: PColors.slate)),
                 ],
               ),
             ),
@@ -114,7 +114,7 @@ class _AuthScreenState extends State<AuthScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(12)),
-                child: const Text('Demo mode: Firebase isn’t connected yet, so your account stays on this device.',
+                child: Text('Demo mode: Firebase isn’t connected yet, so your account stays on this device.',
                     style: TextStyle(fontSize: 13, color: PColors.navy)),
               ),
             ],
@@ -123,10 +123,10 @@ class _AuthScreenState extends State<AuthScreen> {
               onPressed: _busy ? null : () => _run(s.auth.signInWithGoogle),
               icon: const Text('G', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: PColors.blue)),
               label: Text(_signUp ? 'Sign up with Google' : 'Continue with Google'),
-              style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+              style: OutlinedButton.styleFrom(backgroundColor: PColors.surface),
             ),
             const SizedBox(height: 18),
-            const Row(children: [
+            Row(children: [
               Expanded(child: Divider(color: PColors.line)),
               Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('or with email', style: TextStyle(color: PColors.slate))),
               Expanded(child: Divider(color: PColors.line)),
@@ -195,7 +195,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   : Text(_signUp ? 'Create account' : 'Log in'),
             ),
             const SizedBox(height: 16),
-            const Text('By continuing you agree that Potfolio is an educational tool, not financial advice.',
+            Text('By continuing you agree that Potfolio is an educational tool, not financial advice.',
                 textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
           ]),
         ),
@@ -212,10 +212,10 @@ class _BrandPanel extends StatelessWidget {
   const _BrandPanel();
   @override
   Widget build(BuildContext context) => Container(
-        color: PColors.navy,
+        color: PColors.ink,
         padding: const EdgeInsets.fromLTRB(56, 40, 56, 40),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Lockup(markSize: 34, textColor: Colors.white, palette: MarkPalette.onNavy, background: PColors.navy),
+          Lockup(markSize: 34, textColor: Colors.white, palette: MarkPalette.onNavy, background: PColors.ink),
           const Spacer(),
           Text('Build a', style: display(54, color: Colors.white)),
           const Wordmark(word: 'portfolio,', fontSize: 54, color: Colors.white, palette: MarkPalette.onNavy),
@@ -256,7 +256,7 @@ class _DemoGoalState extends State<_DemoGoal> with SingleTickerProviderStateMixi
       constraints: const BoxConstraints(maxWidth: 420),
       child: Container(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(22)),
         child: AnimatedBuilder(
           animation: _c,
           builder: (context, _) {
@@ -276,7 +276,7 @@ class _DemoGoalState extends State<_DemoGoal> with SingleTickerProviderStateMixi
                     child: LinearProgressIndicator(value: saved / 400, minHeight: 8, backgroundColor: PColors.line, color: v >= 1 ? PColors.gain : PColors.blue),
                   ),
                   const SizedBox(height: 6),
-                  Text(v >= 1 ? 'Target reached' : 'Add \$15 every week', style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                  Text(v >= 1 ? 'Target reached' : 'Add \$15 every week', style: TextStyle(fontSize: 12, color: PColors.slate)),
                 ]),
               ),
             ]);

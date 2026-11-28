@@ -304,7 +304,7 @@ class _CreatePotScreenState extends State<CreatePotScreen> {
 
   // ── Step 1: templates ─────────────────────────────────────────────
   List<Widget> _templateStep() => [
-        const Text('Pick a goal. You can change the amount and date next.', style: TextStyle(color: PColors.slate)),
+        Text('Pick a goal. You can change the amount and date next.', style: TextStyle(color: PColors.slate)),
         const SizedBox(height: 16),
         LayoutBuilder(builder: (context, c) {
           final cols = c.maxWidth >= 560 ? 3 : 2;
@@ -440,7 +440,7 @@ class _CreatePotScreenState extends State<CreatePotScreen> {
           ChoiceChip(label: Text(g.label), selected: _goal == g, showCheckmark: false, onSelected: (_) => setState(() => _goal = g)),
       ]),
       const SizedBox(height: 8),
-      Text(_goal.blurb, style: const TextStyle(fontSize: 13, color: PColors.slate)),
+      Text(_goal.blurb, style: TextStyle(fontSize: 13, color: PColors.slate)),
       for (final n in _horizonNotes()) Padding(padding: const EdgeInsets.only(top: 12), child: GuardianNote(n)),
     ];
   }
@@ -450,11 +450,11 @@ class _CreatePotScreenState extends State<CreatePotScreen> {
     if (_busy || _proposal == null) {
       return [
         const SizedBox(height: 40),
-        const Center(child: PotfolioMark(size: 72, background: PColors.mist)),
+        Center(child: PotfolioMark(size: 72, background: PColors.mist)),
         const SizedBox(height: 20),
         const Center(child: CircularProgressIndicator()),
         const SizedBox(height: 16),
-        const Center(child: Text('The Guardian is building your mix…', style: TextStyle(color: PColors.slate))),
+        Center(child: Text('The Guardian is building your mix…', style: TextStyle(color: PColors.slate))),
       ];
     }
     return [
@@ -482,7 +482,7 @@ class _CreatePotScreenState extends State<CreatePotScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(_allocs[i].name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    Text(_allocs[i].reason, style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                    Text(_allocs[i].reason, style: TextStyle(fontSize: 12, color: PColors.slate)),
                   ]),
                 ),
                 Text('${_allocs[i].weight.round()}%', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
@@ -507,7 +507,7 @@ class _CreatePotScreenState extends State<CreatePotScreen> {
   // ── Step 4: review ────────────────────────────────────────────────
   List<Widget> _reviewStep() => [
         PCard(
-          color: PColors.navy,
+          color: PColors.ink,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Expanded(child: Text(_potName, style: display(22, color: Colors.white, weight: FontWeight.w700))),
@@ -537,7 +537,7 @@ class _CreatePotScreenState extends State<CreatePotScreen> {
                   Text('${_allocs[i].weight.round()}%', style: const TextStyle(fontWeight: FontWeight.w700)),
                   if (_start > 0) ...[
                     const SizedBox(width: 12),
-                    SizedBox(width: 72, child: Text(money(_start * _allocs[i].weight / 100), textAlign: TextAlign.right, style: const TextStyle(color: PColors.slate))),
+                    SizedBox(width: 72, child: Text(money(_start * _allocs[i].weight / 100), textAlign: TextAlign.right, style: TextStyle(color: PColors.slate))),
                   ],
                 ]),
               ),
@@ -546,10 +546,10 @@ class _CreatePotScreenState extends State<CreatePotScreen> {
         const SizedBox(height: 12),
         for (final r in _risks.take(2)) Padding(padding: const EdgeInsets.only(bottom: 8), child: GuardianNote(r)),
         const SizedBox(height: 4),
-        const Text('The plan counts only what you add. Market gains are a bonus on top and losses can happen, so the Guardian will tell you if you fall behind.',
+        Text('The plan counts only what you add. Market gains are a bonus on top and losses can happen, so the Guardian will tell you if you fall behind.',
             style: TextStyle(fontSize: 13, color: PColors.slate, height: 1.45)),
         const SizedBox(height: 8),
-        const Text(disclaimer, style: TextStyle(fontSize: 12, color: PColors.slate)),
+        Text(disclaimer, style: TextStyle(fontSize: 12, color: PColors.slate)),
       ];
 }
 
@@ -567,7 +567,7 @@ class _TemplateCard extends StatelessWidget {
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutBack,
       child: Material(
-        color: Colors.white,
+        color: PColors.surface,
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
@@ -588,7 +588,7 @@ class _TemplateCard extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t.title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
-                  Text(t.blurb, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: PColors.slate, height: 1.35)),
+                  Text(t.blurb, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: PColors.slate, height: 1.35)),
                   const SizedBox(height: 6),
                   Text(t.isCustom ? 'You decide' : '${money(t.target).replaceAll('.00', '')} · $m mo',
                       style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: PColors.blue)),
@@ -637,7 +637,7 @@ class _PlanPreview extends StatelessWidget {
             Text('Add ${money(perPeriod)} every ${frequency.per}', style: display(20, weight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text('${start > 0 ? '${money(start)} now, then' : 'Nothing now, then'} $n ${frequency.label.toLowerCase()} deposits, reaches ${money(target)} by ${DateFormat('d MMM yyyy').format(date)}. The plan counts only what you add; any market gain is extra.',
-                style: const TextStyle(fontSize: 13, color: PColors.slate, height: 1.4)),
+                style: TextStyle(fontSize: 13, color: PColors.slate, height: 1.4)),
           ]),
         ),
       ]),

@@ -9,7 +9,7 @@ import '../theme.dart';
 class MarkPalette {
   final Color a, b, c, e, k;
   const MarkPalette(this.a, this.b, this.c, this.e, this.k);
-  static const light = MarkPalette(PColors.blue, PColors.midBlue, PColors.sky, PColors.clay, PColors.navy);
+  static MarkPalette get light => MarkPalette(PColors.blue, PColors.midBlue, PColors.sky, PColors.clay, PColors.navy);
   static const onNavy = MarkPalette(Color(0xFF3D7BFF), Color(0xFF6F9BFF), Color(0xFFA8C2FF), Color(0xFFF08A5D), Colors.white);
   static const onBlue = MarkPalette(Colors.white, Color(0xFFCCDCFF), PColors.sky, Color(0xFFFFB48F), Colors.white);
 }
@@ -18,15 +18,15 @@ class MarkPalette {
 /// Drawn on a 120x120 grid, matching the brand artwork.
 class PotfolioMark extends StatelessWidget {
   final double size;
-  final MarkPalette palette;
-  final Color background;
-  const PotfolioMark({super.key, this.size = 40, this.palette = MarkPalette.light, this.background = Colors.white});
+  final MarkPalette? palette;
+  final Color? background;
+  const PotfolioMark({super.key, this.size = 40, this.palette, this.background});
 
   @override
   Widget build(BuildContext context) => Semantics(
         label: 'Potfolio',
         image: true,
-        child: CustomPaint(size: Size.square(size), painter: _MarkPainter(palette, background)),
+        child: CustomPaint(size: Size.square(size), painter: _MarkPainter(palette ?? MarkPalette.light, background ?? PColors.surface)),
       );
 }
 
@@ -71,10 +71,10 @@ class _MarkPainter extends CustomPainter {
 /// A four-slice donut used as the "o" in the wordmark.
 class DonutO extends StatelessWidget {
   final double size;
-  final MarkPalette palette;
-  const DonutO({super.key, required this.size, this.palette = MarkPalette.light});
+  final MarkPalette? palette;
+  const DonutO({super.key, required this.size, this.palette});
   @override
-  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _DonutPainter(palette));
+  Widget build(BuildContext context) => CustomPaint(size: Size.square(size), painter: _DonutPainter(palette ?? MarkPalette.light));
 }
 
 class _DonutPainter extends CustomPainter {
@@ -106,15 +106,15 @@ class _DonutPainter extends CustomPainter {
 /// "p◐tfolio" wordmark, or any word with its first "o" replaced by the donut.
 class Wordmark extends StatelessWidget {
   final double fontSize;
-  final Color color;
-  final MarkPalette palette;
+  final Color? color;
+  final MarkPalette? palette;
   final String word;
-  const Wordmark({super.key, this.fontSize = 24, this.color = PColors.navy, this.palette = MarkPalette.light, this.word = 'potfolio'});
+  const Wordmark({super.key, this.fontSize = 24, this.color, this.palette, this.word = 'potfolio'});
 
   @override
   Widget build(BuildContext context) {
     final i = word.indexOf('o');
-    final style = GoogleFonts.interTight(fontSize: fontSize, fontWeight: FontWeight.w800, color: color, letterSpacing: -fontSize * 0.045, height: 1);
+    final style = GoogleFonts.interTight(fontSize: fontSize, fontWeight: FontWeight.w800, color: color ?? PColors.navy, letterSpacing: -fontSize * 0.045, height: 1);
     if (i < 0) return Text(word, style: style);
     return Semantics(
       label: word,
@@ -125,7 +125,7 @@ class Wordmark extends StatelessWidget {
           alignment: PlaceholderAlignment.middle,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: fontSize * 0.02),
-            child: DonutO(size: fontSize * 0.62, palette: palette),
+            child: DonutO(size: fontSize * 0.62, palette: palette ?? MarkPalette.light),
           ),
         ),
         TextSpan(text: word.substring(i + 1)),
@@ -136,10 +136,10 @@ class Wordmark extends StatelessWidget {
 
 class Lockup extends StatelessWidget {
   final double markSize;
-  final Color textColor;
-  final MarkPalette palette;
-  final Color background;
-  const Lockup({super.key, this.markSize = 32, this.textColor = PColors.navy, this.palette = MarkPalette.light, this.background = PColors.mist});
+  final Color? textColor;
+  final MarkPalette? palette;
+  final Color? background;
+  const Lockup({super.key, this.markSize = 32, this.textColor, this.palette, this.background});
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         PotfolioMark(size: markSize, palette: palette, background: background),
@@ -213,14 +213,14 @@ class _PotDonutPainter extends CustomPainter {
 /// Small rounded label.
 class Tag extends StatelessWidget {
   final String text;
-  final Color bg;
-  final Color fg;
-  const Tag(this.text, {super.key, this.bg = PColors.mist, this.fg = PColors.slate});
+  final Color? bg;
+  final Color? fg;
+  const Tag(this.text, {super.key, this.bg, this.fg});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg)),
+        decoration: BoxDecoration(color: bg ?? PColors.mist, borderRadius: BorderRadius.circular(99)),
+        child: Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: fg ?? PColors.slate)),
       );
 }
 
@@ -228,12 +228,12 @@ class Tag extends StatelessWidget {
 class PCard extends StatelessWidget {
   final Widget child;
   final EdgeInsets padding;
-  final Color color;
+  final Color? color;
   final VoidCallback? onTap;
-  const PCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.color = Colors.white, this.onTap});
+  const PCard({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.color, this.onTap});
   @override
   Widget build(BuildContext context) => Material(
-        color: color,
+        color: color ?? PColors.surface,
         borderRadius: BorderRadius.circular(22),
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
@@ -263,7 +263,7 @@ class GuardianNote extends StatelessWidget {
             child: Text.rich(TextSpan(children: [
               TextSpan(text: '$title: ', style: const TextStyle(fontWeight: FontWeight.w700)),
               TextSpan(text: text),
-            ]), style: const TextStyle(fontSize: 14, height: 1.45, color: PColors.navy)),
+            ]), style: TextStyle(fontSize: 14, height: 1.45, color: PColors.navy)),
           ),
         ]),
       );

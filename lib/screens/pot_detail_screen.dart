@@ -86,7 +86,7 @@ class PotDetailScreen extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: const Color(0xFFE8F8EF), borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: PColors.gain.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(16)),
                 child: Row(children: [
                   const Icon(Icons.check_circle_rounded, color: PColors.gain),
                   const SizedBox(width: 10),
@@ -113,12 +113,12 @@ class PotDetailScreen extends StatelessWidget {
                 const SizedBox(width: 18),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Value today (estimate)', style: TextStyle(color: PColors.slate, fontSize: 13)),
+                    Text('Value today (estimate)', style: TextStyle(color: PColors.slate, fontSize: 13)),
                     Text(money(v), style: display(28)),
                     const SizedBox(height: 4),
                     Text('${pct(ch)} from the market', style: TextStyle(fontWeight: FontWeight.w600, color: ch >= 0 ? PColors.gain : PColors.loss)),
                     const SizedBox(height: 6),
-                    Text('You put in ${money(p.invested)} · ${p.goal.label} mix', style: const TextStyle(color: PColors.slate, fontSize: 13)),
+                    Text('You put in ${money(p.invested)} · ${p.goal.label} mix', style: TextStyle(color: PColors.slate, fontSize: 13)),
                   ]),
                 ),
               ]),
@@ -138,7 +138,7 @@ class PotDetailScreen extends StatelessWidget {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(p.allocations[i].name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                          Text(p.allocations[i].reason, style: const TextStyle(fontSize: 12, color: PColors.slate)),
+                          Text(p.allocations[i].reason, style: TextStyle(fontSize: 12, color: PColors.slate)),
                         ]),
                       ),
                       Container(width: 8, height: 8, decoration: BoxDecoration(color: PColors.chart[i % PColors.chart.length], borderRadius: BorderRadius.circular(2))),
@@ -177,10 +177,10 @@ class PotDetailScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Row(children: [
-                      const Icon(Icons.flag_outlined, size: 18, color: PColors.slate),
+                      Icon(Icons.flag_outlined, size: 18, color: PColors.slate),
                       const SizedBox(width: 10),
-                      Expanded(child: Text('Started ${DateFormat('d MMM yyyy').format(p.createdAt)}', style: const TextStyle(color: PColors.slate))),
-                      Text(money(p.amount), style: const TextStyle(color: PColors.slate)),
+                      Expanded(child: Text('Started ${DateFormat('d MMM yyyy').format(p.createdAt)}', style: TextStyle(color: PColors.slate))),
+                      Text(money(p.amount), style: TextStyle(color: PColors.slate)),
                     ]),
                   ),
                 ]),
@@ -202,7 +202,7 @@ class PotDetailScreen extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 16),
-            const Text('Value is an estimate from reference prices on the day you started and today. $disclaimer', style: TextStyle(fontSize: 12, color: PColors.slate)),
+            Text('Value is an estimate from reference prices on the day you started and today. $disclaimer', style: TextStyle(fontSize: 12, color: PColors.slate)),
           ]),
         ),
       ),
@@ -253,7 +253,7 @@ class _TargetCard extends StatelessWidget {
                     ? ('${money(-plan.delta)} behind', PColors.clay)
                     : ('On track', PColors.gain);
     return PCard(
-      color: PColors.navy,
+      color: PColors.ink,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text('Target · ${DateFormat('d MMM yyyy').format(plan.targetDate)}', style: const TextStyle(color: Color(0xFFA8B6D4), fontSize: 13))),
@@ -296,7 +296,7 @@ class _TargetCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: PColors.navy),
+              style: FilledButton.styleFrom(backgroundColor: PColors.surface, foregroundColor: PColors.navy),
               onPressed: () => showAddDeposit(context, pot),
               icon: const Icon(Icons.add_rounded),
               label: Text('Add ${money(plan.perPeriod)} this ${pot.frequency.per}'),
@@ -345,7 +345,7 @@ Future<void> showAddDeposit(BuildContext context, Pot pot) async {
             planned > 0
                 ? 'Your plan needs ${money(planned)} this ${pot.frequency.per}, but you have nothing free to save. Add money by card or bank, then move it into ${pot.name}.'
                 : 'You have nothing free to save. Add money by card or bank, then move it into ${pot.name}.',
-            style: const TextStyle(color: PColors.slate, height: 1.4),
+            style: TextStyle(color: PColors.slate, height: 1.4),
           ),
           const SizedBox(height: 18),
           SizedBox(
@@ -376,7 +376,7 @@ Future<void> showAddDeposit(BuildContext context, Pot pot) async {
         const SizedBox(height: 6),
         Text(
           '${money(free)} free to save.${plan == null ? '' : ' Your plan says ${money(planned)} this ${pot.frequency.per}.'}',
-          style: const TextStyle(color: PColors.slate),
+          style: TextStyle(color: PColors.slate),
         ),
         const SizedBox(height: 16),
         TextField(

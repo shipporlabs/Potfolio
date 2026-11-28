@@ -137,7 +137,7 @@ class _AmbitionScreenState extends State<AmbitionScreen> {
                 ),
                 if (_kind == AmbitionKind.income)
                   Text('To draw ${money(_value)} a month at a 4% yearly withdrawal, you need about ${money(a.targetToday)} invested.',
-                      style: const TextStyle(fontSize: 13, color: PColors.slate, height: 1.4)),
+                      style: TextStyle(fontSize: 13, color: PColors.slate, height: 1.4)),
               ]),
             ),
             const SizedBox(height: 18),
@@ -190,7 +190,7 @@ class _AmbitionScreenState extends State<AmbitionScreen> {
                   monthly <= 0
                       ? 'Your starting amount could get there on its own at ${(sc.annual * 100).round()}% a year.'
                       : 'Put in ${money(path.last.$2)} over $_years years. At ${(sc.annual * 100).round()}% a year it could grow to ${money(path.last.$1)}.',
-                  style: const TextStyle(fontSize: 13, color: PColors.slate, height: 1.4),
+                  style: TextStyle(fontSize: 13, color: PColors.slate, height: 1.4),
                 ),
               ]),
             ),
@@ -230,7 +230,7 @@ class _AmbitionScreenState extends State<AmbitionScreen> {
               label: const Text('Build my strategy with the Guardian'),
             ),
             const SizedBox(height: 8),
-            const Text(disclaimer, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
+            Text(disclaimer, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: PColors.slate)),
           ]),
         ),
       ),
@@ -246,7 +246,7 @@ class _ScenarioCard extends StatelessWidget {
   const _ScenarioCard({required this.sc, required this.monthly, required this.selected, required this.onTap});
   @override
   Widget build(BuildContext context) => Material(
-        color: selected ? PColors.navy : Colors.white,
+        color: selected ? PColors.ink : PColors.surface,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -254,7 +254,7 @@ class _ScenarioCard extends StatelessWidget {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: selected ? PColors.navy : PColors.line)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: selected ? PColors.ink : PColors.line)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(sc.name, style: TextStyle(fontWeight: FontWeight.w700, color: selected ? Colors.white : PColors.navy)),
               Text('${(sc.annual * 100).round()}% a year', style: TextStyle(fontSize: 12, color: selected ? const Color(0xFFA8B6D4) : PColors.slate)),
@@ -279,6 +279,6 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(fontSize: 12, color: PColors.slate)),
+        Text(label, style: TextStyle(fontSize: 12, color: PColors.slate)),
       ]);
 }

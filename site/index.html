@@ -23,8 +23,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('pf-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
-:root{--navy:#0A1A3A;--blue:#0052FF;--mid:#4D86FF;--sky:#99B9FF;--clay:#D9653B;--sun:#FFC94A;--cream:#FBF6EE;--mist:#F3F6FC;--line:#E8E2D6;--slate:#5B6475;--gain:#0B8A5C}
+:root{--ink:#0A1A3A;--surface:#fff;--navy:#0A1A3A;--blue:#0052FF;--mid:#4D86FF;--sky:#99B9FF;--clay:#D9653B;--sun:#FFC94A;--cream:#FBF6EE;--mist:#F3F6FC;--line:#E8E2D6;--slate:#5B6475;--gain:#0B8A5C}
+:root[data-theme=dark]{--navy:#E8ECF6;--cream:#070B16;--mist:#151D30;--line:#222C44;--slate:#98A2B8;--surface:#0F1626;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--navy:#E8ECF6;--cream:#070B16;--mist:#151D30;--line:#222C44;--slate:#98A2B8;--surface:#0F1626;color-scheme:dark}}
+body,.nav .bar,.tk,.panel,.partners,.faq details,.mock,.chip{transition:background-color .35s ease,color .35s ease}
+.theme-t{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:var(--mist);color:var(--navy);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.theme-t:hover{transform:rotate(-20deg) scale(1.06)}
+.theme-t svg{width:20px;height:20px}
+.theme-t .moon{display:none}
+:root[data-theme=dark] .theme-t .sun{display:none}:root[data-theme=dark] .theme-t .moon{display:block}
+.lockup img{transition:none}
+:root[data-theme=dark] .lockup img{content:url(/assets/mark-dark.svg)}
+/* bright brand fills keep light-mode ink text in both themes */
+.band .in,.sp:nth-child(4),.sp:nth-child(5),.fcard:nth-of-type(4){--navy:#0A1A3A;--slate:#4A5468;--line:#E8E2D6;--surface:#fff;--mist:#F3F6FC;--cream:#FBF6EE;color:var(--ink)}
+:root[data-theme=dark] .partners,:root[data-theme=dark] .tk span.l{background:#EEF1F8}
+.navr{display:flex;align-items:center;gap:8px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--navy);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -40,14 +55,14 @@ img{display:block;max-width:100%}
 .btn .pi{width:22px;height:22px}
 .btn small{display:block;font-size:11px;font-weight:600;opacity:.75;line-height:1;text-align:left}
 .btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 24px rgba(0,82,255,.28)}
-.btn-navy{background:var(--navy);color:#fff}
-.btn-white{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.btn-navy{background:var(--navy);color:var(--cream)}
+.btn-white{background:var(--surface);color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
 .btn-navy[data-apk] .pi{color:#3DDC84}
 
 /* nav */
 .nav{position:fixed;top:14px;left:0;right:0;z-index:50}
 .nav .in{max-width:1180px;margin:0 auto;padding:0 14px}
-.nav .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-radius:20px;padding:10px 10px 10px 18px;box-shadow:0 8px 30px rgba(10,26,58,.08)}
+.nav .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--surface);border-radius:20px;padding:10px 10px 10px 18px;box-shadow:0 8px 30px rgba(10,26,58,.08)}
 .lockup{display:flex;align-items:center;gap:10px;text-decoration:none}
 .lockup img{width:34px;height:34px}
 .word{font-family:'Inter Tight',sans-serif;font-weight:900;letter-spacing:-.05em;font-size:26px;line-height:1;white-space:nowrap}
@@ -61,10 +76,10 @@ img{display:block;max-width:100%}
 .blocks{display:flex;flex-direction:column;gap:12px}
 .blk{display:flex;align-items:center;justify-content:center;border-radius:22px;min-height:clamp(78px,11vw,150px);padding:0 18px;opacity:0;transform:translateY(30px) scale(.98);animation:up .7s cubic-bezier(.2,.8,.2,1) forwards}
 .blk .d{font-size:clamp(46px,9.4vw,132px);text-align:center}
-.blk:nth-child(1){background:var(--navy);color:#fff;animation-delay:.05s}
+.blk:nth-child(1){background:var(--ink);color:#fff;animation-delay:.05s}
 .blk:nth-child(2){background:var(--blue);color:#fff;animation-delay:.15s}
-.blk:nth-child(3){background:var(--sky);color:var(--navy);animation-delay:.25s}
-.blk:nth-child(4){background:var(--sun);color:var(--navy);animation-delay:.35s}
+.blk:nth-child(3){background:var(--sky);color:var(--ink);animation-delay:.25s}
+.blk:nth-child(4){background:var(--sun);color:var(--ink);animation-delay:.35s}
 .row2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:stretch}
 .row2 .side{background:var(--clay);color:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;padding:0 clamp(16px,3vw,44px)}
 .row2 .side .d{font-size:clamp(46px,9.4vw,132px)}
@@ -72,7 +87,7 @@ img{display:block;max-width:100%}
 .hero-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;margin-top:30px}
 .hero-foot .lead{max-width:520px;color:var(--navy);opacity:.8}
 .ctas{display:flex;flex-wrap:wrap;gap:10px}
-.ios-note{display:none;margin-top:14px;background:#fff;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.55;max-width:560px;box-shadow:inset 0 0 0 1px var(--line)}
+.ios-note{display:none;margin-top:14px;background:var(--surface);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.55;max-width:560px;box-shadow:inset 0 0 0 1px var(--line)}
 .ios-note.show{display:block}
 
 /* ticker */
@@ -80,14 +95,14 @@ img{display:block;max-width:100%}
 .ticker p{margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
 .track{display:flex;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .belt{display:flex;gap:10px;padding-right:10px;flex-shrink:0;animation:belt 38s linear infinite}
-.tk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 16px 10px 10px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
+.tk{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:16px;padding:10px 16px 10px 10px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
 .tk span.l{width:34px;height:34px;border-radius:10px;background:var(--mist);display:flex;align-items:center;justify-content:center}
 .tk span.l img{width:22px;height:22px}
 .tk b{font-size:15px}
 .tk i{font-style:normal;font-size:13px;font-weight:700;color:var(--gain)}
 @keyframes belt{to{transform:translateX(-100%)}}
 .scroll-cue{display:flex;justify-content:center;margin-top:34px}
-.scroll-cue a{display:inline-flex;gap:8px;align-items:center;background:#fff;border-radius:999px;padding:10px 18px;font-weight:800;font-size:13px;letter-spacing:.12em;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
+.scroll-cue a{display:inline-flex;gap:8px;align-items:center;background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:800;font-size:13px;letter-spacing:.12em;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
 .scroll-cue a span{animation:bob 1.4s ease-in-out infinite;display:inline-block}
 @keyframes bob{50%{transform:translateY(4px)}}
 
@@ -96,13 +111,13 @@ img{display:block;max-width:100%}
 .deck-head{margin-bottom:28px}
 .fcard{position:sticky;border-radius:34px;min-height:min(78vh,620px);padding:clamp(26px,4vw,56px);display:grid;grid-template-columns:1.05fr 1fr;gap:36px;align-items:center;margin-bottom:26px;box-shadow:0 -10px 40px rgba(10,26,58,.10);overflow:hidden}
 .fcard:nth-of-type(1){top:96px;background:var(--blue);color:#fff}
-.fcard:nth-of-type(2){top:112px;background:var(--navy);color:#fff}
+.fcard:nth-of-type(2){top:112px;background:var(--ink);color:#fff}
 .fcard:nth-of-type(3){top:128px;background:var(--clay);color:#fff}
-.fcard:nth-of-type(4){top:144px;background:var(--sky);color:var(--navy)}
+.fcard:nth-of-type(4){top:144px;background:var(--sky);color:var(--ink)}
 .fcard .num{font-family:'Inter Tight',Inter,sans-serif;font-weight:900;font-size:15px;letter-spacing:.14em;opacity:.7}
 .fcard h3{font-size:clamp(44px,6.4vw,92px);text-transform:uppercase;margin:16px 0 18px}
 .fcard p{margin:0;font-size:18px;line-height:1.55;opacity:.9;max-width:460px}
-.mock{background:#fff;color:var(--navy);border-radius:26px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.18);transform:rotate(2deg)}
+.mock{background:var(--surface);color:var(--navy);border-radius:26px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.18);transform:rotate(2deg)}
 .fcard:nth-of-type(even) .mock{transform:rotate(-2deg)}
 .mock .k{font-size:12px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.1em}
 .pbar{height:12px;border-radius:12px;background:var(--mist);overflow:hidden}
@@ -117,12 +132,12 @@ img{display:block;max-width:100%}
 /* calculator */
 #take{padding:90px 0}
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.panel{background:#fff;border-radius:30px;padding:28px}
-.panel.dark{background:var(--navy);color:#fff}
+.panel{background:var(--surface);border-radius:30px;padding:28px}
+.panel.dark{background:var(--ink);color:#fff}
 .chip{height:40px;padding:0 16px;border:0;border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;background:var(--cream);color:var(--navy)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .sc{border-radius:20px;padding:16px;background:rgba(255,255,255,.08)}
-.sc.on{background:var(--sun);color:var(--navy)}
+.sc.on{background:var(--sun);color:var(--ink)}
 
 /* band */
 .band{padding:24px 0 80px}
@@ -130,7 +145,7 @@ img{display:block;max-width:100%}
 .band h2{font-size:clamp(40px,5.6vw,80px)}
 .pts{display:flex;flex-direction:column;gap:12px}
 .pt{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.55);border-radius:20px;padding:16px 18px}
-.pt .ic{width:42px;height:42px;border-radius:14px;background:var(--navy);color:var(--sun);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pt .ic{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--sun);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
 .pt b{display:block;font-size:17px;margin-bottom:2px}
 .pt span{font-size:14px;line-height:1.45}
 
@@ -139,7 +154,7 @@ img{display:block;max-width:100%}
 .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 20px 18px;scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .sp{scroll-snap-align:start;flex:0 0 min(78vw,330px);min-height:420px;border-radius:30px;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
-.sp:nth-child(1){background:var(--navy);color:#fff}
+.sp:nth-child(1){background:var(--ink);color:#fff}
 .sp:nth-child(2){background:var(--clay);color:#fff}
 .sp:nth-child(3){background:var(--blue);color:#fff}
 .sp:nth-child(4){background:var(--sky)}
@@ -149,16 +164,16 @@ img{display:block;max-width:100%}
 .sp p{margin:0;font-size:15px;line-height:1.5;opacity:.9}
 
 /* partners + faq + cta */
-.partners{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(28px,6vw,72px);background:#fff;border-radius:30px;padding:30px}
+.partners{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(28px,6vw,72px);background:var(--surface);border-radius:30px;padding:30px}
 .faq{padding:90px 0}
-.faq details{background:#fff;border-radius:22px;padding:0 24px;margin-bottom:12px}
+.faq details{background:var(--surface);border-radius:22px;padding:0 24px;margin-bottom:12px}
 summary{list-style:none;cursor:pointer;padding:22px 0;font-size:19px;font-weight:800;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
 summary::after{content:'+';width:30px;height:30px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;transition:transform .25s}
 details[open] summary::after{transform:rotate(45deg);background:var(--sun)}
 details p{margin:0 0 22px;font-size:17px;line-height:1.6;color:var(--slate)}
 .cta{padding:0 0 60px}
-.cta .in{background:var(--navy);color:#fff;border-radius:38px;padding:clamp(34px,6vw,80px);text-align:center;position:relative;overflow:hidden}
+.cta .in{background:var(--ink);color:#fff;border-radius:38px;padding:clamp(34px,6vw,80px);text-align:center;position:relative;overflow:hidden}
 .cta h2{font-size:clamp(46px,7vw,104px)}
 .cta .ring{position:absolute;width:420px;height:420px;opacity:.10;right:-120px;top:-140px}
 footer{padding:20px 0 50px}
@@ -180,14 +195,20 @@ footer{padding:20px 0 50px}
 <header class="nav"><div class="in"><div class="bar">
   <a class="lockup" href="/" aria-label="Potfolio home"><img src="/assets/mark.svg" alt=""><span class="word">p<span class="donut" data-donut></span>tfolio</span></a>
   <nav class="navlinks" aria-label="Sections"><a href="#features">Features</a><a href="#take">What will it take?</a><a href="#safety">Safety</a><a href="#start">Get started</a><a href="#faq">FAQ</a></nav>
-  <a class="btn btn-navy" style="height:44px;padding:0 20px;font-size:15px" href="/app/">Try it out</a>
+  <div class="navr">
+    <button class="theme-t" id="themeT" type="button" aria-label="Switch light or dark mode">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
+    </button>
+    <a class="btn btn-navy" style="height:44px;padding:0 20px;font-size:15px" href="/app/">Try it out</a>
+  </div>
 </div></div></header>
 
 <section class="hero"><div class="wrap">
   <div class="blocks">
     <div class="blk"><span class="d">Your ambition</span></div>
     <div class="blk"><span class="d">deserves an</span></div>
-    <div class="row2 blk" style="background:none;padding:0"><div class="blk" style="background:var(--sky);color:var(--navy);animation-delay:.25s;margin:0"><span class="d">investment</span></div><div class="side"><span class="d">↗</span></div></div>
+    <div class="row2 blk" style="background:none;padding:0"><div class="blk" style="background:var(--sky);color:var(--ink);animation-delay:.25s;margin:0"><span class="d">investment</span></div><div class="side"><span class="d">↗</span></div></div>
     <div class="blk"><span class="d">strategy.</span></div>
   </div>
   <div class="hero-foot">
@@ -219,7 +240,7 @@ footer{padding:20px 0 50px}
       <div style="color:var(--slate);font-weight:600">in 10 years · starting with $500 · today’s money</div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px">
         <div style="background:var(--mist);border-radius:16px;padding:12px"><b>Steady</b><div class="small">5% a year</div><div class="d" style="font-size:24px;margin-top:8px">$860</div></div>
-        <div style="background:var(--navy);color:#fff;border-radius:16px;padding:12px"><b>Balanced</b><div class="small" style="color:#A8B6D4">7% a year</div><div class="d" style="font-size:24px;margin-top:8px">$771</div></div>
+        <div style="background:var(--ink);color:#fff;border-radius:16px;padding:12px"><b>Balanced</b><div class="small" style="color:#A8B6D4">7% a year</div><div class="d" style="font-size:24px;margin-top:8px">$771</div></div>
         <div style="background:var(--mist);border-radius:16px;padding:12px"><b>Growth</b><div class="small">9% a year</div><div class="d" style="font-size:24px;margin-top:8px">$688</div></div>
       </div>
       <p class="small" style="margin:14px 0 0">Assumptions, not forecasts.</p>
@@ -252,7 +273,7 @@ footer{padding:20px 0 50px}
 
   <article class="fcard">
     <div><span class="num">04</span><h3 class="d">Share your pots</h3><p>Send your goal and mix to friends as an image or a link. Amounts stay hidden unless you choose to show them.</p></div>
-    <div class="mock" style="background:var(--navy);color:#fff">
+    <div class="mock" style="background:var(--ink);color:#fff">
       <div style="display:flex;justify-content:space-between;align-items:center"><span class="word" style="font-size:22px">p<span class="donut" data-donut></span>tfolio</span><span class="small" style="color:#C9D6F2">Build wealth</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px"><div><div class="d" style="font-size:38px">Japa fund</div><div style="color:#C9D6F2;margin-top:6px">Goal for Jun 2028</div></div><img src="/assets/goals/goal_japa.svg" alt="" style="width:110px"></div>
       <div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span class="d" style="font-size:48px">48%</span><span style="color:#C9D6F2;font-size:14px">of the way there<br>saving monthly</span></div>
@@ -341,6 +362,14 @@ footer{padding:20px 0 50px}
 </div></footer>
 
 <script>
+(function(){
+  var root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),meta=document.querySelector('meta[name=theme-color]');
+  function isDark(){return root.dataset.theme?root.dataset.theme==='dark':mq.matches}
+  function sync(){root.dataset.theme=isDark()?'dark':'light';if(meta)meta.content=isDark()?'#070B16':'#FBF6EE';}
+  sync();
+  mq.addEventListener&&mq.addEventListener('change',function(){try{if(!localStorage.getItem('pf-theme')){delete root.dataset.theme;sync();}}catch(e){}});
+  document.getElementById('themeT').addEventListener('click',function(){var n=isDark()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('pf-theme',n)}catch(e){};sync();});
+})();
 (function(){
   var DONUT='<svg viewBox="0 0 120 120" width="100%" height="100%"><g transform="rotate(-90 60 60)" fill="none" stroke-width="20"><circle cx="60" cy="60" r="40" stroke="#0052FF" stroke-dasharray="95.5 251.3"/><circle cx="60" cy="60" r="40" stroke="#4D86FF" stroke-dasharray="57.8 251.3" stroke-dashoffset="-100.5"/><circle cx="60" cy="60" r="40" stroke="#D9653B" stroke-dasharray="45.3 251.3" stroke-dashoffset="-163.3"/><circle cx="60" cy="60" r="40" stroke="#99B9FF" stroke-dasharray="32.7 251.3" stroke-dashoffset="-213.6"/></g></svg>';
   document.querySelectorAll('[data-donut],[data-ring]').forEach(function(e){e.innerHTML=DONUT});

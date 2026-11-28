@@ -73,11 +73,11 @@ class _WalletScreenState extends State<WalletScreen> {
             color: PColors.cream,
             padding: const EdgeInsets.all(24),
             child: Column(children: [
-              const PotfolioMark(size: 72, background: PColors.cream),
+              PotfolioMark(size: 72, background: PColors.cream),
               const SizedBox(height: 16),
               Text('Your own Base wallet', style: display(24), textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              const Text('Created on this device in a second. Use it to receive USDC and hold tokenized stocks. Only you hold the key.',
+              Text('Created on this device in a second. Use it to receive USDC and hold tokenized stocks. Only you hold the key.',
                   textAlign: TextAlign.center, style: TextStyle(color: PColors.slate, height: 1.5)),
               const SizedBox(height: 20),
               FilledButton(
@@ -89,14 +89,14 @@ class _WalletScreenState extends State<WalletScreen> {
         ] else ...[
           Container(
             padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(color: PColors.navy, borderRadius: BorderRadius.circular(26)),
+            decoration: BoxDecoration(color: PColors.ink, borderRadius: BorderRadius.circular(26)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                const PotfolioMark(size: 28, palette: MarkPalette.onNavy, background: PColors.navy),
+                PotfolioMark(size: 28, palette: MarkPalette.onNavy, background: PColors.ink),
                 const SizedBox(width: 10),
                 Text(AppConfig.networkName, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
                 const Spacer(),
-                Tag('USDC', bg: Colors.white.withValues(alpha: 0.12), fg: Colors.white),
+                Tag('USDC', bg: PColors.surface.withValues(alpha: 0.12), fg: Colors.white),
               ]),
               const SizedBox(height: 18),
               const Text('Balance', style: TextStyle(color: Color(0xFFA8B6D4), fontSize: 13)),
@@ -122,7 +122,7 @@ class _WalletScreenState extends State<WalletScreen> {
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SendScreen())),
                 icon: const Icon(Icons.north_east_rounded),
                 label: const Text('Send / cash out'),
-                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                style: OutlinedButton.styleFrom(backgroundColor: PColors.surface),
               ),
             ),
           ]),
@@ -134,7 +134,7 @@ class _WalletScreenState extends State<WalletScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: PColors.line)),
-                child: QrImageView(data: a, size: 200, eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.navy), dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.navy)),
+                child: QrImageView(data: a, size: 200, eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.square, color: PColors.ink), dataModuleStyle: QrDataModuleStyle(dataModuleShape: QrDataModuleShape.circle, color: PColors.ink)),
               ),
               const SizedBox(height: 14),
               SelectableText(a, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
@@ -166,7 +166,7 @@ class _WalletScreenState extends State<WalletScreen> {
           const SizedBox(height: 14),
           PCard(
             onTap: _backup,
-            child: const Row(children: [
+            child: Row(children: [
               Icon(Icons.key_rounded, color: PColors.navy),
               SizedBox(width: 12),
               Expanded(child: Text('Back up your wallet', style: TextStyle(fontWeight: FontWeight.w600))),
