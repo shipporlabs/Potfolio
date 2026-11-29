@@ -1,2 +1,2 @@
-/app    /app/            301
-/app/*  /app/index.html  200
+# Shared pot pages: /p/<id> is served by /p/index.html (the app at /app/ uses # URLs, so it needs no rules).
+/p/*  /p/index.html  200

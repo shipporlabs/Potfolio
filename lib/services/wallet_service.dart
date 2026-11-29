@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:pointycastle/export.dart' show AEADParameters, AESEngine, GCMBlockCipher, KeyParameter;
 import 'package:web3dart/crypto.dart' show bytesToHex, hexToBytes;
 import 'package:web3dart/web3dart.dart';
 
@@ -32,6 +34,32 @@ class WalletService {
 
   /// Shown only after an explicit warning, for backup.
   Future<String?> exportPrivateKey() async => _store.read(key: _key);
+
+  /// Puts [hex] on this device as the active wallet. The wallet it replaces is
+  /// kept in a local list (and in the account backup), never thrown away.
+  Future<String> importKey(String hex) async {
+    final clean = hex.trim().toLowerCase().startsWith('0x') ? hex.trim() : '0x${hex.trim()}';
+    if (!RegExp(r'^0x[0-9a-fA-F]{64}$').hasMatch(clean)) throw const FormatException('That isn’t a valid private key.');
+    final next = EthPrivateKey.fromHex(clean);
+    final cur = await _store.read(key: _key);
+    if (cur != null && cur.isNotEmpty && cur.toLowerCase() != clean.toLowerCase()) {
+      final old = await _store.read(key: _oldKey);
+      final list = old == null ? <String>[] : List<String>.from(jsonDecode(old) as List);
+      if (!list.contains(cur)) list.add(cur);
+      await _store.write(key: _oldKey, value: jsonEncode(list));
+    }
+    await _store.write(key: _key, value: clean);
+    _cred = next;
+    return next.address.hexEip55;
+  }
+
+  /// Wallets that used to be active on this device (private keys, hex).
+  Future<List<String>> previousKeys() async {
+    final old = await _store.read(key: _oldKey);
+    return old == null ? const [] : List<String>.from(jsonDecode(old) as List);
+  }
+
+  static const _oldKey = 'potfolio_wallet_old_v1';
 
   Future<void> forget() async {
     await _store.delete(key: _key);
@@ -146,5 +174,23 @@ class WalletService {
       }
     }
     throw last ?? StateError('The network is busy. Try again in a moment.');
+  }
+}
+
+/// AES-256-GCM for the account backup. The key comes from the Worker; the
+/// private key is encrypted here so it never travels in the clear.
+class WalletCrypto {
+  static Map<String, String> encrypt(List<int> key, String privateKeyHex) {
+    final iv = Uint8List.fromList(List<int>.generate(12, (_) => Random.secure().nextInt(256)));
+    final ct = _gcm(true, key, iv, Uint8List.fromList(utf8.encode(privateKeyHex)));
+    return {'iv': base64Encode(iv), 'ct': base64Encode(ct)};
+  }
+
+  static String decrypt(List<int> key, String iv, String ct) =>
+      utf8.decode(_gcm(false, key, base64Decode(iv), base64Decode(ct)));
+
+  static Uint8List _gcm(bool forEncryption, List<int> key, Uint8List iv, Uint8List data) {
+    final c = GCMBlockCipher(AESEngine())..init(forEncryption, AEADParameters(KeyParameter(Uint8List.fromList(key)), 128, iv, Uint8List(0)));
+    return c.process(data);
   }
 }

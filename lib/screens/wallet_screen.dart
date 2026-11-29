@@ -59,6 +59,66 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
+  Future<void> _import() async {
+    final ctl = TextEditingController();
+    final hex = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Use an existing wallet'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('Paste the private key of a Base wallet you own. It’s encrypted and saved to your account so it follows you to other devices.'),
+          const SizedBox(height: 12),
+          TextField(controller: ctl, autofocus: true, obscureText: true, decoration: const InputDecoration(labelText: 'Private key (0x…)')),
+        ]),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(c, ctl.text.trim()), child: const Text('Use this wallet')),
+        ],
+      ),
+    );
+    ctl.dispose();
+    if (hex == null || hex.isEmpty || !mounted) return;
+    final s = context.read<AppState>();
+    final msg = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await s.importWallet(hex);
+      msg.showSnackBar(const SnackBar(content: Text('Wallet added')));
+    } catch (e) {
+      msg.showSnackBar(SnackBar(content: Text(e is FormatException ? e.message : 'Couldn’t add that wallet: $e')));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _switch(String addr) async {
+    final s = context.read<AppState>();
+    final msg = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Switch wallet?'),
+        content: Text('Potfolio will use ${_short(addr)} on this device. Your current wallet stays saved to your account and you can switch back any time.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Switch')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    setState(() => _busy = true);
+    try {
+      await s.switchWallet(addr);
+      msg.showSnackBar(SnackBar(content: Text('Now using ${_short(addr)}')));
+    } catch (e) {
+      msg.showSnackBar(SnackBar(content: Text('Couldn’t switch: $e')));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  static String _short(String a) => '${a.substring(0, 6)}…${a.substring(a.length - 4)}';
+
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
@@ -77,13 +137,15 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(height: 16),
               Text('Your own Base wallet', style: display(24), textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              Text('Created on this device in a second. Use it to receive USDC and hold tokenized stocks. Only you hold the key.',
+              Text('Ready in a second. Use it to receive USDC and hold tokenized stocks. It’s encrypted and saved to your account, so it follows you to any device.',
                   textAlign: TextAlign.center, style: TextStyle(color: PColors.slate, height: 1.5)),
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: _busy ? null : _create,
                 child: _busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white)) : const Text('Create my wallet'),
               ),
+              const SizedBox(height: 6),
+              TextButton(onPressed: _busy ? null : _import, child: const Text('I already have a wallet')),
             ]),
           ),
         ] else ...[
@@ -165,11 +227,72 @@ class _WalletScreenState extends State<WalletScreen> {
           GuardianNote('Only send USDC on ${AppConfig.networkName} to this address. Other tokens or networks can be lost.', title: 'Heads up'),
           const SizedBox(height: 14),
           PCard(
+            child: Row(children: [
+              Icon(
+                s.walletBackedUp == true ? Icons.cloud_done_rounded : Icons.cloud_off_rounded,
+                color: s.walletBackedUp == true ? PColors.gain : PColors.clay,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.walletBackedUp == true ? 'Saved to your account' : 'Not saved to your account yet',
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(
+                    s.walletBackedUp == true
+                        ? 'Sign in on any device or browser and this wallet comes with you.'
+                        : 'Check your connection, then tap retry. Until then this wallet lives only in this browser.',
+                    style: TextStyle(color: PColors.slate, fontSize: 13),
+                  ),
+                ]),
+              ),
+              if (s.walletBackedUp != true) TextButton(onPressed: s.syncWalletBackup, child: const Text('Retry')),
+            ]),
+          ),
+          if (s.otherWallets.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text('Other wallets on your account', style: display(17, weight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            for (final w in s.otherWallets)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: PCard(
+                  child: Row(children: [
+                    Icon(Icons.account_balance_wallet_outlined, color: PColors.slate),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(_short(w), style: const TextStyle(fontFamily: 'monospace', fontWeight: FontWeight.w700)),
+                        FutureBuilder<double?>(
+                          future: s.wallet.usdcBalance(w),
+                          builder: (_, snap) => Text(
+                            snap.hasData ? '${money(snap.data!)} USDC' : 'Checking balance…',
+                            style: TextStyle(color: PColors.slate, fontSize: 13),
+                          ),
+                        ),
+                      ]),
+                    ),
+                    TextButton(onPressed: _busy ? null : () => _switch(w), child: const Text('Switch')),
+                  ]),
+                ),
+              ),
+          ],
+          const SizedBox(height: 14),
+          PCard(
             onTap: _backup,
             child: Row(children: [
               Icon(Icons.key_rounded, color: PColors.navy),
               const SizedBox(width: 12),
-              const Expanded(child: Text('Back up your wallet', style: TextStyle(fontWeight: FontWeight.w600))),
+              const Expanded(child: Text('Show private key', style: TextStyle(fontWeight: FontWeight.w600))),
+              const Icon(Icons.chevron_right_rounded),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          PCard(
+            onTap: _busy ? null : _import,
+            child: Row(children: [
+              Icon(Icons.download_rounded, color: PColors.navy),
+              const SizedBox(width: 12),
+              const Expanded(child: Text('Use another wallet (import key)', style: TextStyle(fontWeight: FontWeight.w600))),
               const Icon(Icons.chevron_right_rounded),
             ]),
           ),

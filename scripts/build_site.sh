@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the website into dist/ for Firebase Hosting:
+# Builds the website into dist/ for Cloudflare Pages (HOST=cloudflare, default) or Firebase Hosting (HOST=firebase):
 #   /       landing page (site/)
 #   /app/   Flutter web app
 #   /p/<id> public page for a shared pot
@@ -16,7 +16,8 @@ cd "$(dirname "$0")/.."
 
 WORKER_URL="${WORKER_URL:-https://potfolio-api.purpose-money-api.workers.dev}"
 BASE_NETWORK="${BASE_NETWORK:-mainnet}"
-SITE_URL="${SITE_URL:-https://usepotfolio.web.app}"
+SITE_URL="${SITE_URL:-https://potfolio.xyz}"
+HOST="${HOST:-cloudflare}"
 APK_URL="${APK_URL-https://github.com/shipporlabs/potfolio-releases/releases/latest/download/potfolio.apk}"
 
 flutter pub get
@@ -24,7 +25,9 @@ flutter build web --release --base-href /app/ --dart-define=WORKER_URL="$WORKER_
 
 rm -rf dist && mkdir -p dist/app
 cp -r site/. dist/
-rm -rf dist/download dist/_redirects dist/_headers
+rm -rf dist/download
+# _redirects/_headers are Cloudflare Pages files; Firebase uses firebase.json instead.
+if [ "$HOST" = firebase ]; then rm -f dist/_redirects dist/_headers; fi
 find dist -name '*.apk' -delete
 cp -r build/web/. dist/app/
 
@@ -37,4 +40,4 @@ if [ -n "$APK_URL" ]; then
 else
   echo "APK_URL is empty. The Android button will show 'Coming soon'."
 fi
-echo "Site ready in dist/ (WORKER_URL=$WORKER_URL, BASE_NETWORK=$BASE_NETWORK, SITE_URL=$SITE_URL)"
+echo "Site ready in dist/ for $HOST (WORKER_URL=$WORKER_URL, BASE_NETWORK=$BASE_NETWORK, SITE_URL=$SITE_URL)"

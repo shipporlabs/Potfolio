@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:web3dart/web3dart.dart' show EthPrivateKey;
 
 import '../config.dart';
 import '../models.dart';
@@ -90,6 +91,7 @@ class AppState extends ChangeNotifier {
       return;
     }
     address = await wallet.address();
+    await syncWalletBackup();
     await refreshPots();
     await _loadActivity();
     refreshBalances();
@@ -97,8 +99,105 @@ class AppState extends ChangeNotifier {
     stocks.list(Market.us).then((_) => notifyListeners());
   }
 
+  /// Wallets saved to this account but not active on this device (lowercase addresses).
+  List<String> otherWallets = [];
+
+  /// true once this device's wallet is confirmed in the account backup; null = unknown.
+  bool? walletBackedUp;
+  Map<String, Map> _backups = {};
+  List<int>? _backupKey;
+
+  /// Keeps the wallet in step with the account: restores it on a new device or
+  /// domain, and backs up any wallet that isn't saved yet. Never deletes one.
+  Future<void> syncWalletBackup() async {
+    if (!AppConfig.hasWorker || user == null) return;
+    try {
+      final token = await auth.idToken();
+      if (token == null) return;
+      final r = Map<String, dynamic>.from(await api.get('/wallet/backup', token: token) as Map);
+      final key = base64Decode('${r['key']}');
+      _backupKey = key;
+      _backups = {for (final w in (r['wallets'] as List? ?? const [])) '${(w as Map)['address']}'.toLowerCase(): w};
+      final primary = (r['primary'] as String?)?.toLowerCase();
+
+      if (address == null && _backups.isNotEmpty) {
+        final pick = _backups[primary] ?? _backups.values.first;
+        address = await wallet.importKey(WalletCrypto.decrypt(key, '${pick['iv']}', '${pick['ct']}'));
+      }
+      // Back up the active wallet and any older ones still on this device.
+      final active = await wallet.exportPrivateKey();
+      final keys = <String>[
+        if (active != null && active.isNotEmpty) active,
+        ...await wallet.previousKeys(),
+      ];
+      for (final hex in keys) {
+        final addr = EthPrivateKey.fromHex(hex).address.hexEip55.toLowerCase();
+        if (_backups.containsKey(addr)) continue;
+        final enc = WalletCrypto.encrypt(key, hex);
+        await api.post('/wallet/backup', {'address': addr, ...enc}, token: token);
+        _backups[addr] = {'address': addr, ...enc};
+      }
+      final me = address?.toLowerCase();
+      walletBackedUp = me != null && _backups.containsKey(me);
+      otherWallets = _backups.keys.where((a) => a != me).toList();
+    } catch (e) {
+      debugPrint('wallet backup: $e');
+      walletBackedUp = false;
+    }
+    notifyListeners();
+  }
+
+  /// Makes another wallet saved to this account the active one on this device.
+  Future<void> switchWallet(String addr) async {
+    final w = _backups[addr.toLowerCase()];
+    final key = _backupKey;
+    if (w == null || key == null) throw StateError('That wallet isn’t saved to your account.');
+    address = await wallet.importKey(WalletCrypto.decrypt(key, '${w['iv']}', '${w['ct']}'));
+    final token = await auth.idToken();
+    try {
+      await api.post('/wallet/backup', {'address': addr.toLowerCase(), 'iv': w['iv'], 'ct': w['ct'], 'makePrimary': true}, token: token);
+    } catch (_) {}
+    await _afterWalletChange();
+  }
+
+  /// Uses a wallet from a private key the user pastes in.
+  Future<void> importWallet(String hex) async {
+    address = await wallet.importKey(hex);
+    await syncWalletBackup();
+    final token = await auth.idToken();
+    final me = address!.toLowerCase();
+    final w = _backups[me];
+    if (w != null) {
+      try {
+        await api.post('/wallet/backup', {'address': me, 'iv': w['iv'], 'ct': w['ct'], 'makePrimary': true}, token: token);
+      } catch (_) {}
+    }
+    await _afterWalletChange();
+  }
+
+  Future<void> _afterWalletChange() async {
+    holdings = {};
+    usdc = null;
+    final u = user;
+    if (u != null) {
+      try {
+        await pots.saveProfile(u.uid, {'walletAddress': address});
+      } catch (_) {}
+    }
+    await syncWalletBackup();
+    refreshBalances();
+    refreshHoldings();
+  }
+
   Future<void> createWallet() async {
+    // A wallet saved to this account always wins over making a new one.
+    await syncWalletBackup();
+    if (address != null) {
+      refreshBalances();
+      return;
+    }
     address = await wallet.create();
+    await syncWalletBackup();
     final u = user;
     if (u != null) {
       try {
