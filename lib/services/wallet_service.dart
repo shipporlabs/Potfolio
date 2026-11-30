@@ -33,13 +33,20 @@ class WalletService {
   }
 
   /// Shown only after an explicit warning, for backup.
-  Future<String?> exportPrivateKey() async => _store.read(key: _key);
+  Future<String?> exportPrivateKey() async {
+    final k = await _store.read(key: _key);
+    if (k == null || k.isEmpty) return null;
+    try {
+      return normalizeKey(k);
+    } catch (_) {
+      return k;
+    }
+  }
 
   /// Puts [hex] on this device as the active wallet. The wallet it replaces is
   /// kept in a local list (and in the account backup), never thrown away.
   Future<String> importKey(String hex) async {
-    final clean = hex.trim().toLowerCase().startsWith('0x') ? hex.trim() : '0x${hex.trim()}';
-    if (!RegExp(r'^0x[0-9a-fA-F]{64}$').hasMatch(clean)) throw const FormatException('That isn’t a valid private key.');
+    final clean = normalizeKey(hex);
     final next = EthPrivateKey.fromHex(clean);
     final cur = await _store.read(key: _key);
     if (cur != null && cur.isNotEmpty && cur.toLowerCase() != clean.toLowerCase()) {
@@ -60,6 +67,23 @@ class WalletService {
   }
 
   static const _oldKey = 'potfolio_wallet_old_v1';
+
+  /// Accepts a key as people actually paste it: with or without 0x, with spaces,
+  /// quotes or line breaks, and the 66-character form (leading 00) that older
+  /// Potfolio builds saved. Returns 0x + 64 hex characters.
+  static String normalizeKey(String raw) {
+    var h = raw.replaceAll(RegExp(r'''[\s"'`]'''), '');
+    if (h.startsWith('0x') || h.startsWith('0X')) h = h.substring(2);
+    if (h.length == 66 && h.startsWith('00')) h = h.substring(2);
+    if (RegExp(r'^[0-9a-fA-F]{40}$').hasMatch(h)) {
+      throw const FormatException('That’s a wallet address, not a private key. The private key is 64 characters long.');
+    }
+    if (!RegExp(r'^[0-9a-fA-F]{64}$').hasMatch(h)) {
+      throw FormatException('That isn’t a valid private key. It should be 64 letters and numbers (0-9, a-f); you pasted ${h.length}.');
+    }
+    if (RegExp(r'^0+$').hasMatch(h)) throw const FormatException('That isn’t a valid private key.');
+    return '0x${h.toLowerCase()}';
+  }
 
   Future<void> forget() async {
     await _store.delete(key: _key);
