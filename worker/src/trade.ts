@@ -228,6 +228,15 @@ async function zeroxQuote(side: string, token: string, sellToken: string, buyTok
   };
 }
 
+/** GAS_WALLET_KEY as pasted: tolerate a missing 0x, quotes, spaces and the 66-char (leading 00) form. */
+function gasKey(raw: string): `0x${string}` {
+  let h = raw.replace(/[\s"'`]/g, '');
+  if (/^0x/i.test(h)) h = h.slice(2);
+  if (h.length === 66 && h.startsWith('00')) h = h.slice(2);
+  if (!/^[0-9a-fA-F]{64}$/.test(h)) throw new TradeError(503, 'Network fees aren’t set up correctly yet (GAS_WALLET_KEY is not a valid private key).');
+  return `0x${h.toLowerCase()}`;
+}
+
 export async function gasTopup(uid: string, body: any, env: TradeEnv) {
   if (!env.GAS_WALLET_KEY) throw new TradeError(503, 'Network fees aren’t covered yet.');
   const address = String(body?.address ?? '');
@@ -235,9 +244,11 @@ export async function gasTopup(uid: string, body: any, env: TradeEnv) {
   const addr = getAddress(address);
 
   // A user's first wallet is locked to their account, so one account can't fund many wallets.
+  // Wallets saved to the account's backup (switched or restored) count as the user's own.
   const bound = await env.KV.get(`gas:wallet:${uid}`);
-  if (bound && bound !== addr) throw new TradeError(403, 'This account is linked to a different wallet.');
-  if (!bound) await env.KV.put(`gas:wallet:${uid}`, addr);
+  const inBackup = await env.KV.get(`wallet:bk:${uid}:${addr.toLowerCase()}`);
+  if (bound && bound !== addr && !inBackup) throw new TradeError(403, 'This account is linked to a different wallet.');
+  if (!bound || inBackup) await env.KV.put(`gas:wallet:${uid}`, addr);
 
   const client = createPublicClient({ chain: base, transport: transport(env) });
   const bal = await client.getBalance({ address: addr });
@@ -250,8 +261,13 @@ export async function gasTopup(uid: string, body: any, env: TradeEnv) {
   const today = Number((await env.KV.get(day)) ?? '0');
   if (today >= DAILY) throw new TradeError(429, 'Free network fees are paused for today. Try again tomorrow.');
 
-  const account = privateKeyToAccount(env.GAS_WALLET_KEY.trim() as `0x${string}`);
+  const account = privateKeyToAccount(gasKey(env.GAS_WALLET_KEY));
   const wallet = createWalletClient({ account, chain: base, transport: transport(env) });
+  const gasBal = await client.getBalance({ address: account.address });
+  if (gasBal < TOPUP_ETH * 2n) {
+    console.log('gas wallet low', account.address, gasBal.toString());
+    throw new TradeError(503, 'Free network fees are paused right now. Add a little ETH on Base to your wallet to send, or try again later.');
+  }
   const hash = await wallet.sendTransaction({ to: addr, value: TOPUP_ETH });
   await env.KV.put(userKey, String(used + 1), { expirationTtl: 60 * 60 * 24 * 30 });
   await env.KV.put(day, String(today + 1), { expirationTtl: 60 * 60 * 48 });

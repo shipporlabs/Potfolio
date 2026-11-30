@@ -31,7 +31,10 @@ async function pc(env: OfframpEnv, path: string, init?: RequestInit) {
   });
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok || (j?.status && j.status !== 'success')) {
-    throw new OfframpError(r.status >= 500 ? 502 : 400, j?.message ? String(j.message) : 'The payout service didn’t respond. Try again.');
+    const msg = j?.message ? String(j.message) : '';
+    // Until the business check with the payout partner is done, orders are refused.
+    if (/kyb|verification/i.test(msg)) throw new OfframpError(503, 'Cash out to bank is coming soon. You can still send to a crypto wallet.');
+    throw new OfframpError(r.status >= 500 ? 502 : 400, msg || 'The payout service didn’t respond. Try again.');
   }
   return j?.data;
 }

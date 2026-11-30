@@ -95,7 +95,7 @@ class _TradeProgressState<T> extends State<_TradeProgress<T>> {
     return PopScope(
       canPop: finished,
       child: AlertDialog(
-        title: Text(_error != null ? 'Trade stopped' : (_result != null ? 'Done' : widget.title)),
+        title: Text(_error != null ? 'That didn’t go through' : (_result != null ? 'Done' : widget.title)),
         content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (!finished) ...[
             const LinearProgressIndicator(),
