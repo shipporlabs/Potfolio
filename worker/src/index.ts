@@ -16,6 +16,7 @@
  *  GET  /trade/quote                     0x quote to buy/sell a tokenized stock with USDC (Base mainnet)
  *  POST /gas/topup           (auth)      tiny ETH top-up so USDC-only wallets can pay network fees
  *  /offramp/*                            cash out USDC to bank / mobile money via Paycrest (see offramp.ts)
+ *  GET  /clubs, /clubs/players?club_id=  football club valuations (Mirai, read-only)
  *  GET|POST /wallet/backup                encrypted wallet backups per account (see wallet_backup.ts)
  */
 import { verifyFirebaseToken } from './auth';
@@ -23,10 +24,11 @@ import { lightFetch, lightPublic } from './light';
 import { getStocks, getHistory } from './stocks';
 import { runGuardian } from './guardian';
 import { tradeQuote, tradeDiag, gasTopup, TradeError, type TradeEnv } from './trade';
+import { getClubs, getPlayers, ClubError, type ClubsEnv } from './clubs';
 import { getBackups, putBackup, BackupError, type BackupEnv } from './wallet_backup';
 import { institutions, verify, rate as offrampRate, createOrder, orderStatus, OfframpError, type OfframpEnv } from './offramp';
 
-export interface Env extends TradeEnv, OfframpEnv, BackupEnv {
+export interface Env extends TradeEnv, OfframpEnv, BackupEnv, ClubsEnv {
   AI: Ai;
   KV: KVNamespace;
   FIREBASE_PROJECT_ID: string;
@@ -244,6 +246,10 @@ export default {
       } else if (req.method === 'POST' && p === '/gas/topup') {
         const uid = await requireUser(req, env);
         res = json(await gasTopup(uid, await req.json(), env));
+      } else if (req.method === 'GET' && p === '/clubs') {
+        res = json(await getClubs(env, ctx), 200, { 'cache-control': 'public, max-age=5' });
+      } else if (req.method === 'GET' && p === '/clubs/players') {
+        res = json(await getPlayers(url.searchParams.get('club_id') ?? '', env, ctx), 200, { 'cache-control': 'public, max-age=30' });
       } else if (req.method === 'GET' && p === '/wallet/backup') {
         const uid = await requireUser(req, env);
         res = json(await getBackups(uid, env), 200, { 'cache-control': 'no-store' });
@@ -271,7 +277,7 @@ export default {
       Object.entries(c).forEach(([k, v]) => res.headers.set(k, v));
       return res;
     } catch (e) {
-      const status = e instanceof HttpError || e instanceof TradeError || e instanceof OfframpError || e instanceof BackupError ? e.status : 500;
+      const status = e instanceof HttpError || e instanceof TradeError || e instanceof OfframpError || e instanceof BackupError || e instanceof ClubError ? e.status : 500;
       const message = e instanceof Error ? e.message : 'Server error';
       return json({ error: message }, status, c);
     }

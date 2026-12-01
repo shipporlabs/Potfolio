@@ -5,6 +5,10 @@ import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/stock_widgets.dart';
+import '../services/api.dart';
+import '../services/clubs_service.dart';
+import '../config.dart';
+import 'clubs_screen.dart';
 import 'stock_detail_screen.dart';
 
 /// Markets: search, market switcher, featured "on Base" cards, sector filters
@@ -33,6 +37,7 @@ class _MarketsScreenState extends State<MarketsScreen> {
   bool _watchOnly = false;
   late Future<List<Stock>> _f;
   final _search = TextEditingController();
+  final _clubs = ClubsService(WorkerApi());
 
   @override
   void initState() {
@@ -109,6 +114,10 @@ class _MarketsScreenState extends State<MarketsScreen> {
                         ),
                         const SizedBox(height: 14),
                         _MarketSwitch(value: _m, onChanged: _pick),
+                        if (AppConfig.hasWorker) ...[
+                          const SizedBox(height: 14),
+                          _ClubsBanner(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ClubsScreen(service: _clubs)))),
+                        ],
                       ]),
                     ),
                     if (snap.connectionState == ConnectionState.waiting && all.isEmpty)
@@ -392,6 +401,33 @@ class _StockRow extends StatelessWidget {
               child: Text(pill, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: pillFg)),
             ),
           ]),
+        ]),
+      ),
+    );
+  }
+}
+
+class _ClubsBanner extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ClubsBanner({required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: PColors.line)),
+        child: Row(children: [
+          Container(width: 46, height: 46, decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.sports_soccer_rounded, color: PColors.blue)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Football clubs', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text('Live club valuations and player ratings', style: TextStyle(color: PColors.slate, fontSize: 13)),
+            ]),
+          ),
+          Icon(Icons.chevron_right_rounded, color: PColors.slate),
         ]),
       ),
     );
