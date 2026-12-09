@@ -197,6 +197,7 @@ class ClubDetailScreen extends StatefulWidget {
 class _ClubDetailScreenState extends State<ClubDetailScreen> {
   bool _week = true;
   late Future<List<ClubPlayer>> _players = widget.service.players(widget.club.id);
+  late final Future<ClubMedia> _media = ClubMedia.of(widget.club.name, players: true);
 
   @override
   Widget build(BuildContext context) {
@@ -254,7 +255,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(children: [
-                          PlayerAvatar(name: p.name, color: c.color, size: 42),
+                          FutureBuilder<ClubMedia>(future: _media, builder: (_, m) => PlayerAvatar(name: p.name, color: c.color, size: 42, photoUrl: m.data?.photoFor(p.name))),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

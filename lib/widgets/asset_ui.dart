@@ -38,14 +38,14 @@ class CoinIcon extends StatelessWidget {
   Widget build(BuildContext context) => StockLogo(url: url, fallback: symbol, size: size);
 }
 
-/// A club crest drawn in the club's colour with its code. We draw our own crest, so
-/// no club badge artwork is copied.
+/// A club badge. Shows the real badge when the Worker has one (TheSportsDB), and otherwise a crest we
+/// draw in the club's colour with its code.
 class ClubCrest extends StatelessWidget {
   final Club club;
   final double size;
   const ClubCrest(this.club, {super.key, this.size = 44});
-  @override
-  Widget build(BuildContext context) {
+
+  Widget _drawn() {
     final dark = ThemeData.estimateBrightnessForColor(club.color) == Brightness.dark;
     return Container(
       width: size,
@@ -60,6 +60,24 @@ class ClubCrest extends StatelessWidget {
           style: TextStyle(color: dark ? Colors.white : PColors.ink, fontWeight: FontWeight.w900, fontSize: size * 0.28, letterSpacing: 0.2)),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<ClubMedia>(
+      future: ClubMedia.of(club.name),
+      builder: (context, snap) {
+        final url = snap.data?.badge;
+        if (url == null) return _drawn();
+        return Container(
+          width: size,
+          height: size,
+          padding: EdgeInsets.all(size * 0.1),
+          decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: PColors.line)),
+          child: Image.network(url, fit: BoxFit.contain, cacheWidth: (size * 3).round(), gaplessPlayback: true, errorBuilder: (_, __, ___) => _drawn()),
+        );
+      },
+    );
+  }
 }
 
 /// Player avatar: initials on the club colour. Player photos are not used.
@@ -67,9 +85,26 @@ class PlayerAvatar extends StatelessWidget {
   final String name;
   final Color color;
   final double size;
-  const PlayerAvatar({super.key, required this.name, required this.color, this.size = 44});
+  final String? photoUrl;
+  const PlayerAvatar({super.key, required this.name, required this.color, this.size = 44, this.photoUrl});
   @override
   Widget build(BuildContext context) {
+    final initials = _initials(context);
+    final u = photoUrl;
+    if (u == null) return initials;
+    return ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: ColoredBox(
+          color: color.withValues(alpha: 0.25),
+          child: Image.network(u, fit: BoxFit.cover, alignment: Alignment.topCenter, cacheWidth: (size * 3).round(), gaplessPlayback: true, errorBuilder: (_, __, ___) => initials),
+        ),
+      ),
+    );
+  }
+
+  Widget _initials(BuildContext context) {
     final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
     final ini = parts.isEmpty ? '?' : (parts.length == 1 ? parts.first[0] : '${parts.first[0]}${parts.last[0]}').toUpperCase();
     final dark = ThemeData.estimateBrightnessForColor(color) == Brightness.dark;

@@ -18,6 +18,7 @@
  *  POST /gas/topup           (auth)      tiny ETH top-up so USDC-only wallets can pay network fees
  *  /offramp/*                            cash out USDC to bank / mobile money via Paycrest (see offramp.ts)
  *  GET  /clubs, /clubs/players?club_id=  football club valuations (Mirai, read-only)
+ *  GET  /clubs/media, /clubs/img          club badges and player photos (TheSportsDB, secret THESPORTSDB_KEY)
  *  GET  /crypto/markets, /crypto/chart   CoinGecko prices and charts (secret COINGECKO_API_KEY)
  *  GET  /traders, /traders/trades        top on-chain traders of a token and a wallet's recent trades (CoinGecko)
  *  GET|POST /wallet/backup                encrypted wallet backups per account (see wallet_backup.ts)
@@ -30,10 +31,11 @@ import { runInsights } from './insights';
 import { tradeQuote, tradeDiag, gasTopup, TradeError, type TradeEnv } from './trade';
 import { cryptoMarkets, cryptoChart, topTraders, walletTrades, CgError, type CgEnv } from './coingecko';
 import { getClubs, getPlayers, ClubError, type ClubsEnv } from './clubs';
+import { clubMedia, clubImage, SdbError, type SdbEnv } from './sportsdb';
 import { getBackups, putBackup, BackupError, type BackupEnv } from './wallet_backup';
 import { institutions, verify, rate as offrampRate, createOrder, orderStatus, OfframpError, type OfframpEnv } from './offramp';
 
-export interface Env extends TradeEnv, OfframpEnv, BackupEnv, ClubsEnv, CgEnv {
+export interface Env extends TradeEnv, OfframpEnv, BackupEnv, ClubsEnv, CgEnv, SdbEnv {
   AI: Ai;
   KV: KVNamespace;
   FIREBASE_PROJECT_ID: string;
@@ -257,6 +259,10 @@ export default {
         res = json(await getClubs(env, ctx), 200, { 'cache-control': 'public, max-age=5' });
       } else if (req.method === 'GET' && p === '/clubs/players') {
         res = json(await getPlayers(url.searchParams.get('club_id') ?? '', env, ctx), 200, { 'cache-control': 'public, max-age=30' });
+      } else if (req.method === 'GET' && p === '/clubs/media') {
+        res = json(await clubMedia(url.searchParams.get('name') ?? '', url.searchParams.get('players') === '1', url.origin, env, ctx), 200, { 'cache-control': 'public, max-age=3600' });
+      } else if (req.method === 'GET' && p === '/clubs/img') {
+        res = await clubImage(url.searchParams.get('u') ?? '');
       } else if (req.method === 'GET' && p === '/crypto/markets') {
         res = json(await cryptoMarkets(url.searchParams.get('ids') ?? '', env, ctx), 200, { 'cache-control': 'public, max-age=60' });
       } else if (req.method === 'GET' && p === '/crypto/chart') {
@@ -292,7 +298,7 @@ export default {
       Object.entries(c).forEach(([k, v]) => res.headers.set(k, v));
       return res;
     } catch (e) {
-      const status = e instanceof HttpError || e instanceof TradeError || e instanceof OfframpError || e instanceof BackupError || e instanceof ClubError || e instanceof CgError ? e.status : 500;
+      const status = e instanceof HttpError || e instanceof TradeError || e instanceof OfframpError || e instanceof BackupError || e instanceof ClubError || e instanceof CgError || e instanceof SdbError ? e.status : 500;
       const message = e instanceof Error ? e.message : 'Server error';
       return json({ error: message }, status, c);
     }

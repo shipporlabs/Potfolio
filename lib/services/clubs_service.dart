@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config.dart';
 import 'api.dart';
 
 /// A football club and its live valuation score (from the Worker's /clubs, which reads Mirai).
@@ -60,5 +61,48 @@ class ClubsService {
         .whereType<Map>()
         .map((p) => ClubPlayer((p['name'] ?? '').toString(), (p['position'] ?? '').toString(), (p['rating'] as num).toDouble()))
         .toList();
+  }
+}
+
+/// Badge and player photos for one club, from the Worker (TheSportsDB). Empty when the Worker has no
+/// image key yet, in which case the app keeps its drawn crests and initials.
+class ClubMedia {
+  final String? badge;
+  final Map<String, String> photos; // normalised player name -> image url
+  const ClubMedia(this.badge, this.photos);
+  static const empty = ClubMedia(null, {});
+
+  static String norm(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z ]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  String? photoFor(String name) {
+    final n = norm(name);
+    final exact = photos[n];
+    if (exact != null) return exact;
+    // Fall back to a unique surname match ("K. Havertz" vs "Kai Havertz").
+    final last = n.split(' ').last;
+    final hits = photos.entries.where((e) => e.key.split(' ').last == last).toList();
+    return hits.length == 1 ? hits.first.value : null;
+  }
+
+  static final Map<String, Future<ClubMedia>> _cache = {};
+
+  /// Cached per club for the life of the app. Never throws.
+  static Future<ClubMedia> of(String club, {bool players = false}) {
+    if (!AppConfig.hasWorker) return Future.value(empty);
+    return _cache.putIfAbsent('$club|$players', () async {
+      try {
+        final j = await WorkerApi().get('/clubs/media', query: {'name': club, if (players) 'players': '1'});
+        final ps = <String, String>{};
+        for (final p in ((j['players'] as List?) ?? []).whereType<Map>()) {
+          final n = norm('${p['name']}');
+          final u = p['photo'];
+          if (n.isNotEmpty && u is String) ps[n] = u;
+        }
+        final b = j['badge'];
+        return ClubMedia(b is String ? b : null, ps);
+      } catch (_) {
+        return empty;
+      }
+    });
   }
 }
