@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../services/api.dart';
 import '../services/clubs_service.dart';
 import '../theme.dart';
+import '../widgets/asset_ui.dart';
 
 final _fmt = NumberFormat('#,##0.0');
 
@@ -106,16 +107,7 @@ class _Badge extends StatelessWidget {
   final double size;
   const _Badge(this.club, {this.size = 46});
   @override
-  Widget build(BuildContext context) {
-    final lum = club.color.computeLuminance();
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: club.color, shape: BoxShape.circle),
-      child: Text(club.code, style: TextStyle(color: lum > 0.55 ? Colors.black87 : Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.27)),
-    );
-  }
+  Widget build(BuildContext context) => ClubCrest(club, size: size);
 }
 
 class _Change extends StatelessWidget {
@@ -262,9 +254,14 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(children: [
-                          Container(width: 44, padding: const EdgeInsets.symmetric(vertical: 4), alignment: Alignment.center, decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(8)), child: Text(p.position, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: PColors.blue))),
+                          PlayerAvatar(name: p.name, color: c.color, size: 42),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5))),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5)),
+                              Text(p.position, style: TextStyle(fontSize: 12.5, color: PColors.slate)),
+                            ]),
+                          ),
                           Text(p.rating.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                         ]),
                       ),

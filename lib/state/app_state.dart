@@ -451,6 +451,71 @@ class AppState extends ChangeNotifier {
     return hash;
   }
 
+  /// Stocks held in the wallet, with the number of shares and their value.
+  List<({Stock stock, double qty, double value})> get heldStocks {
+    final prices = stocks.priceMap();
+    final out = <({Stock stock, double qty, double value})>[];
+    for (final st in stocks.cached(Market.us)) {
+      final h = holdings[st.contract];
+      if (h == null || h <= BigInt.zero) continue;
+      final qty = h.toDouble() / math.pow(10, st.decimals);
+      out.add((stock: st, qty: qty, value: qty * (prices[st.symbol] ?? st.price ?? 0)));
+    }
+    out.sort((a, b) => b.value.compareTo(a.value));
+    return out;
+  }
+
+  /// Gifts shares to another Base wallet. The shares are transferred out of the user's own
+  /// wallet, so the stocks they bought are reduced by exactly what is gifted.
+  Future<String> giftStock(Stock st, double usd, String to, {void Function(String)? onStep, String? note}) async {
+    if (!isAddress(to)) throw TradeFailed('That isn’t a valid Base wallet address.');
+    if (to.toLowerCase() == address?.toLowerCase()) throw TradeFailed('That’s your own wallet.');
+    final c = st.contract;
+    if (c == null || c.isEmpty) throw TradeFailed('${st.symbol} can’t be gifted yet.');
+    await refreshHoldings();
+    final have = holdings[c] ?? BigInt.zero;
+    final price = stocks.priceMap()[st.symbol] ?? st.price ?? 0;
+    if (have <= BigInt.zero) throw TradeFailed('You don’t hold any ${st.symbol}.');
+    if (price <= 0) throw TradeFailed('No price for ${st.symbol} right now. Try again in a moment.');
+    final haveQty = have.toDouble() / math.pow(10, st.decimals);
+    final wantQty = usd / price;
+    if (wantQty > haveQty * 1.0000001) throw TradeFailed('You hold ${_m(haveQty * price)} of ${st.symbol}.');
+    // Gift everything when the amount is within a rounding step of the whole holding.
+    BigInt units;
+    if (wantQty >= haveQty * 0.9995) {
+      units = have;
+    } else {
+      final scale = st.decimals >= 6 ? 6 : st.decimals;
+      units = BigInt.from((wantQty * math.pow(10, scale)).floor()) * BigInt.from(10).pow(st.decimals - scale);
+    }
+    if (units <= BigInt.zero) throw TradeFailed('That amount is too small to gift.');
+    if (units > have) units = have;
+    final qty = units.toDouble() / math.pow(10, st.decimals);
+    onStep?.call('Checking network fees');
+    await trade.ensureGas(address!);
+    onStep?.call('Sending ${qty.toStringAsFixed(4)} ${st.symbol}');
+    final hash = await wallet.transfer(c, to.trim(), units);
+    onStep?.call('Confirming on Base');
+    final ok = await wallet.waitFor(hash);
+    final short = '${to.substring(0, 6)}…${to.substring(to.length - 4)}';
+    await recordActivity(ActivityItem(
+      id: hash,
+      kind: 'gift',
+      title: 'Gifted ${st.symbol}',
+      subtitle: 'To $short',
+      usd: -(qty * price),
+      detail: '-${qty.toStringAsFixed(4)} ${st.symbol}',
+      hash: hash,
+      status: ok ? 'done' : 'failed',
+      ref: note,
+      at: DateTime.now(),
+    ));
+    await refreshHoldings();
+    await refreshBalances();
+    if (!ok) throw TradeFailed('The gift didn’t go through. Your shares are still in your wallet.');
+    return hash;
+  }
+
   /// Cash out: create a payout order, then send the USDC to its deposit address.
   Future<String> cashOut({
     required double amount,

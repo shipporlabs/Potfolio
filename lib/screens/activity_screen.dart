@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../config.dart';
 import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import 'receipt_screen.dart';
 import '../widgets/stock_widgets.dart';
 
 /// Everything that moved: buys, sells, sends and cash outs, grouped by day.
@@ -107,6 +106,7 @@ class _Row extends StatelessWidget {
         'sell' => (Icons.north_east_rounded, PColors.clay),
         'cashout' => (Icons.account_balance_rounded, PColors.navy),
         'receive' => (Icons.south_west_rounded, PColors.gain),
+        'gift' => (Icons.card_giftcard_rounded, PColors.clay),
         _ => (Icons.north_east_rounded, PColors.navy),
       };
 
@@ -116,7 +116,7 @@ class _Row extends StatelessWidget {
     final pos = a.usd >= 0;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
-      onTap: a.hash == null ? null : () => launchUrl(Uri.parse('${AppConfig.explorer}/tx/${a.hash}'), mode: LaunchMode.externalApplication),
+      onTap: () => ReceiptScreen.open(context, a),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(children: [

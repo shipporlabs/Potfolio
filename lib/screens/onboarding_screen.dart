@@ -1,89 +1,122 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
 import '../theme.dart';
-import '../widgets/brand.dart';
+import '../widgets/hi.dart';
 
-class _Page {
-  final String art, eyebrow, title, body;
-  final Color bg;
-  const _Page(this.art, this.eyebrow, this.title, this.body, this.bg);
-}
-
-List<_Page> get _pages => [
-  _Page('assets/illustrations/onboard_goal.svg', 'Start with a goal', 'Build a portfolio,\nnot a guess.',
-      'Tell us what the money is for: wealth, tech growth, income or the long term. We take it from there.', PColors.cream),
-  _Page('assets/illustrations/onboard_guardian.svg', 'Meet the Guardian', 'Every pick,\nexplained.',
-      'Our AI Guardian proposes a mix of stocks, tells you why each one belongs and flags the risk before you commit.', PColors.dark ? const Color(0xFF131E3A) : const Color(0xFFEFF4FF)),
-  _Page('assets/illustrations/onboard_base.svg', 'Yours, onchain', 'Saved on Base.\nOwned by you.',
-      'Get your own wallet in seconds. Your pots are yours to verify, and you approve every step.', PColors.dark ? const Color(0xFF2A1D17) : const Color(0xFFFFF3EC)),
-];
-
+/// Four-step welcome: who we are, the AI that builds a portfolio, one place for stocks,
+/// crypto and football, and sending, gifting and cashing out.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerProviderStateMixin {
   final _c = PageController();
+  late final AnimationController _float = AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
   int _i = 0;
+  static const _n = 4;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _float.dispose();
+    super.dispose();
+  }
+
+  void _finish() => context.read<AppState>().finishOnboarding();
 
   void _next() {
-    if (_i < _pages.length - 1) {
+    if (_i < _n - 1) {
       _c.nextPage(duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
     } else {
-      context.read<AppState>().finishOnboarding();
+      _finish();
     }
   }
 
+  void _back() => _c.previousPage(duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+
   @override
   Widget build(BuildContext context) {
-    final p = _pages[_i];
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 400),
-      color: p.bg,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
+    final sky = PColors.dark ? [const Color(0xFF101B38), PColors.mist] : [const Color(0xFFDDEBFF), const Color(0xFFF8FAFF)];
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: sky)),
+        child: SafeArea(
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Column(children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
-                  child: Row(children: [
-                    Lockup(markSize: 28, background: p.bg),
-                    const Spacer(),
-                    if (_i < _pages.length - 1)
-                      TextButton(onPressed: () => context.read<AppState>().finishOnboarding(), child: const Text('Skip')),
-                  ]),
-                ),
-                Expanded(
-                  child: PageView.builder(
-                    controller: _c,
-                    itemCount: _pages.length,
-                    onPageChanged: (i) => setState(() => _i = i),
-                    itemBuilder: (_, i) => _PageBody(_pages[i]),
+                SizedBox(
+                  height: 56,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(children: [
+                      AnimatedOpacity(
+                        opacity: _i == 0 ? 0 : 1,
+                        duration: const Duration(milliseconds: 200),
+                        child: RoundGlass(icon: Hi.back, onTap: _i == 0 ? null : _back),
+                      ),
+                      const Spacer(),
+                      if (_i < _n - 1) TextButton(onPressed: _finish, child: Text('Skip', style: TextStyle(color: PColors.navy, fontWeight: FontWeight.w700))),
+                    ]),
                   ),
                 ),
+                Expanded(
+                  child: PageView(
+                    controller: _c,
+                    onPageChanged: (i) => setState(() => _i = i),
+                    children: [
+                      _Welcome(anim: _float),
+                      const _AiPage(),
+                      const _OnePlacePage(),
+                      const _MovePage(),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  decoration: BoxDecoration(color: PColors.surface.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(20)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    for (var k = 0; k < _n; k++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        width: k == _i ? 18 : 7,
+                        height: 7,
+                        decoration: BoxDecoration(color: k == _i ? PColors.navy : PColors.navy.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
+                      ),
+                  ]),
+                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: Column(children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      for (var k = 0; k < _pages.length; k++)
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: k == _i ? 24 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(color: k == _i ? PColors.blue : PColors.navy.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+                  child: Row(children: [
+                    if (_i > 0) ...[
+                      SizedBox(
+                        width: 100,
+                        height: 58,
+                        child: OutlinedButton(
+                          onPressed: _back,
+                          style: OutlinedButton.styleFrom(backgroundColor: PColors.surface, foregroundColor: PColors.navy, side: BorderSide.none, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29))),
+                          child: const Text('Back', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                         ),
-                    ]),
-                    const SizedBox(height: 20),
-                    FilledButton(onPressed: _next, child: Text(_i == _pages.length - 1 ? 'Get started' : 'Next')),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: SizedBox(
+                        height: 58,
+                        child: FilledButton(
+                          onPressed: _next,
+                          style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(29))),
+                          child: Text(_i == 0 ? 'Get started' : (_i == _n - 1 ? 'Open Potfolio' : 'Next')),
+                        ),
+                      ),
+                    ),
                   ]),
                 ),
               ]),
@@ -95,33 +128,223 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _PageBody extends StatelessWidget {
-  final _Page p;
-  const _PageBody(this.p);
+/// Round frosted button.
+class RoundGlass extends StatelessWidget {
+  final dynamic icon;
+  final VoidCallback? onTap;
+  const RoundGlass({super.key, required this.icon, this.onTap});
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, c) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: c.maxHeight),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Center(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.92, end: 1),
-                  duration: const Duration(milliseconds: 600),
-                  curve: Curves.easeOutBack,
-                  builder: (_, v, child) => Transform.scale(scale: v, child: child),
-                  child: SvgPicture.asset(p.art, height: (c.maxHeight * 0.45).clamp(180.0, 320.0).toDouble(), semanticsLabel: p.eyebrow),
+  Widget build(BuildContext context) => Material(
+        color: PColors.surface.withValues(alpha: 0.7),
+        shape: CircleBorder(side: BorderSide(color: PColors.line)),
+        child: InkWell(customBorder: const CircleBorder(), onTap: onTap, child: SizedBox(width: 44, height: 44, child: Center(child: HIcon(icon, size: 20)))),
+      );
+}
+
+class _Title extends StatelessWidget {
+  final String title, body;
+  const _Title(this.title, this.body);
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 26),
+        child: Column(children: [
+          Text(title, textAlign: TextAlign.center, style: display(32)),
+          const SizedBox(height: 12),
+          Text(body, textAlign: TextAlign.center, style: TextStyle(fontSize: 16.5, height: 1.45, color: PColors.slate)),
+        ]),
+      );
+}
+
+/// A small original character: a soft blob with eyes. Drawn in code, so no artwork is copied.
+class _Blob extends StatelessWidget {
+  final Color color;
+  final double size;
+  final BorderRadius radius;
+  final Widget? accessory;
+  const _Blob({required this.color, required this.size, required this.radius, this.accessory});
+  @override
+  Widget build(BuildContext context) {
+    final eye = Container(width: size * 0.07, height: size * 0.11, decoration: BoxDecoration(color: PColors.ink, borderRadius: BorderRadius.circular(size)));
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+        Container(
+          decoration: BoxDecoration(color: color, borderRadius: radius, boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: size * 0.3, offset: Offset(0, size * 0.12))]),
+        ),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [eye, SizedBox(width: size * 0.16), eye]),
+        if (accessory != null) accessory!,
+      ]),
+    );
+  }
+}
+
+class _Welcome extends StatelessWidget {
+  final Animation<double> anim;
+  const _Welcome({required this.anim});
+
+  Widget _bob(double phase, double amp, Widget child) => AnimatedBuilder(
+        animation: anim,
+        builder: (_, c) => Transform.translate(offset: Offset(0, math.sin((anim.value + phase) * 2 * math.pi) * amp), child: c),
+        child: child,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      Text('potfolio', style: display(34, color: PColors.navy)),
+      Expanded(
+        child: LayoutBuilder(builder: (context, c) {
+          final w = c.maxWidth, h = c.maxHeight;
+          Widget at(double x, double y, Widget child) => Positioned(left: w * x, top: h * y, child: child);
+          return Stack(children: [
+            at(0.06, 0.18, _bob(0.0, 8, _Blob(color: const Color(0xFFEA4C9B), size: 92, radius: BorderRadius.circular(40)))),
+            at(0.66, 0.08, _bob(0.3, 7, _Blob(color: PColors.blue, size: 84, radius: BorderRadius.circular(34)))),
+            at(0.34, 0.38, _bob(0.15, 10, _Blob(color: const Color(0xFF2EA8F5), size: 128, radius: BorderRadius.circular(60)))),
+            at(0.04, 0.66, _bob(0.55, 8, _Blob(color: const Color(0xFFF07A2C), size: 70, radius: const BorderRadius.only(topLeft: Radius.circular(35), topRight: Radius.circular(35), bottomLeft: Radius.circular(35), bottomRight: Radius.circular(12))))),
+            at(0.66, 0.62, _bob(0.8, 9, _Blob(color: const Color(0xFFF5C518), size: 96, radius: BorderRadius.circular(26)))),
+          ]);
+        }),
+      ),
+      const _Title('Your ambition deserves an investment strategy.', 'Potfolio gives you and your AI one place to invest, send, gift and cash out.'),
+      const SizedBox(height: 18),
+    ]);
+  }
+}
+
+class _FloatCard extends StatelessWidget {
+  final Widget child;
+  final double angle;
+  const _FloatCard({required this.child, this.angle = 0});
+  @override
+  Widget build(BuildContext context) => Transform.rotate(
+        angle: angle,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(22), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 10))]),
+          child: child,
+        ),
+      );
+}
+
+Widget _miniLine(Color c) => SizedBox(width: 64, height: 26, child: CustomPaint(painter: _LinePainter(c)));
+
+class _LinePainter extends CustomPainter {
+  final Color c;
+  _LinePainter(this.c);
+  @override
+  void paint(Canvas canvas, Size s) {
+    const pts = [0.7, 0.4, 0.6, 0.3, 0.5, 0.2, 0.35, 0.1];
+    final p = Path();
+    for (var i = 0; i < pts.length; i++) {
+      final x = s.width * i / (pts.length - 1), y = s.height * pts[i];
+      i == 0 ? p.moveTo(x, y) : p.lineTo(x, y);
+    }
+    canvas.drawPath(p, Paint()..color = c..style = PaintingStyle.stroke..strokeWidth = 2..strokeJoin = StrokeJoin.round..strokeCap = StrokeCap.round);
+  }
+
+  @override
+  bool shouldRepaint(_LinePainter o) => false;
+}
+
+Widget _tickerRow(String name, String sub, String price, String ch, Color tint, String letter) => Row(children: [
+      CircleAvatar(radius: 20, backgroundColor: tint, child: Text(letter, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name, style: const TextStyle(fontWeight: FontWeight.w800)), Text(sub, style: TextStyle(fontSize: 12.5, color: PColors.slate))])),
+      _miniLine(PColors.gain),
+      const SizedBox(width: 10),
+      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(price, style: const TextStyle(fontWeight: FontWeight.w800)), Text(ch, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: PColors.gain))]),
+    ]);
+
+class _AiPage extends StatelessWidget {
+  const _AiPage();
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        child: Column(children: [
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Column(children: [
+              _FloatCard(angle: -0.02, child: Column(children: [
+                _tickerRow('Apple', '0.42 AAPL', '\$400.00', '+2.4%', const Color(0xFF1D1D1F), 'A'),
+                const SizedBox(height: 12),
+                _tickerRow('Solana', '3.1 SOL', '\$150.00', '+1.1%', const Color(0xFF9945FF), 'S'),
+              ])),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Transform.translate(
+                  offset: const Offset(0, -10),
+                  child: _FloatCard(angle: 0.025, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    HIcon(Hi.bank, color: PColors.blue),
+                    const SizedBox(height: 8),
+                    Text('Long-term', style: TextStyle(color: PColors.blue, fontWeight: FontWeight.w700, fontSize: 18)),
+                    Text('\$1,250.00', style: display(28)),
+                  ])),
                 ),
               ),
-              const SizedBox(height: 28),
-              Text(p.eyebrow.toUpperCase(), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: PColors.blue)),
-              const SizedBox(height: 10),
-              Text(p.title, style: display(36)),
-              const SizedBox(height: 12),
-              Text(p.body, style: TextStyle(fontSize: 16, height: 1.55, color: PColors.slate)),
             ]),
           ),
-        ),
+          const SizedBox(height: 18),
+          const _Title('Let your AI build and manage a portfolio', 'Long-term goals keep going for as long as you need them.'),
+          const SizedBox(height: 18),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: _FloatCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [HIcon(Hi.sparkles, size: 18, color: PColors.blue), const SizedBox(width: 8), Text('You to the Guardian', style: TextStyle(color: PColors.slate, fontSize: 13))]),
+              const SizedBox(height: 10),
+              const Text('“I want to start investing for the long term. Work out an approach that suits me, build my portfolio, and explain every pick.”', style: TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w500)),
+            ])),
+          ),
+        ]),
+      );
+}
+
+class _OnePlacePage extends StatelessWidget {
+  const _OnePlacePage();
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        child: Column(children: [
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: _FloatCard(angle: -0.015, child: Column(children: [
+              _tickerRow('Tesla', 'Stock · Base', '\$212.40', '+1.8%', const Color(0xFFE31937), 'T'),
+              const SizedBox(height: 12),
+              _tickerRow('Bitcoin', 'Crypto', '\$98,120', '+0.9%', const Color(0xFFF7931A), 'B'),
+              const SizedBox(height: 12),
+              _tickerRow('Arsenal', 'Football', '71.4', '+2.3%', const Color(0xFFD62828), 'AR'),
+            ])),
+          ),
+          const SizedBox(height: 26),
+          const _Title('Stocks, crypto and football in one wallet', 'Receive SOL and USDC, follow top traders, and watch clubs and their players, all in one app.'),
+        ]),
+      );
+}
+
+class _MovePage extends StatelessWidget {
+  const _MovePage();
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        child: Column(children: [
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: _FloatCard(angle: 0.015, child: Column(children: [
+              Container(width: 64, height: 64, decoration: BoxDecoration(shape: BoxShape.circle, color: PColors.gain.withValues(alpha: 0.14)), child: Center(child: HIcon(Hi.tick, color: PColors.gain, size: 32))),
+              const SizedBox(height: 10),
+              Text('Gift sent.', style: display(24)),
+              const SizedBox(height: 4),
+              Text('0.25 AAPL landed in 3 seconds', style: TextStyle(color: PColors.slate)),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(16)),
+                child: Row(children: [HIcon(Hi.bank, color: PColors.blue), const SizedBox(width: 10), const Expanded(child: Text('Need cash? Cash out to a bank in a few taps.', style: TextStyle(fontWeight: FontWeight.w600)))]),
+              ),
+            ])),
+          ),
+          const SizedBox(height: 26),
+          const _Title('Send, gift and cash out', 'Gift shares you own, send to any wallet, and turn USDC into cash. You approve every step.'),
+        ]),
       );
 }

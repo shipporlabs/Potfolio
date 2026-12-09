@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 
 import '../theme.dart';
 import '../widgets/brand.dart';
+import '../widgets/hi.dart';
 import 'activity_screen.dart';
 import 'home_screen.dart';
-import 'markets_screen.dart';
+import 'markets_hub.dart';
 import 'pots_screen.dart';
 
 class Shell extends StatefulWidget {
@@ -21,17 +22,17 @@ class _ShellState extends State<Shell> {
   int _i = 0;
   void go(int i) => setState(() => _i = i);
 
-  static const _dest = [
-    (Icons.grid_view_outlined, Icons.grid_view_rounded, 'Home'),
-    (Icons.insights_outlined, Icons.insights_rounded, 'Markets'),
-    (Icons.donut_small_outlined, Icons.donut_large_rounded, 'Pots'),
-    (Icons.receipt_long_outlined, Icons.receipt_long_rounded, 'Activity'),
+  static final _dest = <(dynamic, String)>[
+    (Hi.home, 'Home'),
+    (Hi.candles, 'Markets'),
+    (Hi.pie, 'Pots'),
+    (Hi.receipt, 'Activity'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    const pages = [HomeScreen(), MarketsScreen(), PotsScreen(), ActivityScreen()];
+    const pages = [HomeScreen(), MarketsHub(), PotsScreen(), ActivityScreen()];
     final body = IndexedStack(index: _i, children: pages);
     if (wide) {
       return Scaffold(
@@ -43,7 +44,7 @@ class _ShellState extends State<Shell> {
             labelType: NavigationRailLabelType.all,
             indicatorColor: PColors.blueTint,
             leading: const Padding(padding: EdgeInsets.symmetric(vertical: 20), child: PotfolioMark(size: 36)),
-            destinations: [for (final d in _dest) NavigationRailDestination(icon: Icon(d.$1), selectedIcon: Icon(d.$2, color: PColors.blue), label: Text(d.$3))],
+            destinations: [for (final d in _dest) NavigationRailDestination(icon: HIcon(d.$1), selectedIcon: HIcon(d.$1, color: PColors.blue), label: Text(d.$2))],
           ),
           VerticalDivider(width: 1, color: PColors.line),
           Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: body))),
@@ -64,7 +65,7 @@ class _ShellState extends State<Shell> {
 /// fills in with a springy pop and the label slides up.
 class _NavBar extends StatelessWidget {
   final int index;
-  final List<(IconData, IconData, String)> items;
+  final List<(dynamic, String)> items;
   final ValueChanged<int> onTap;
   const _NavBar({required this.index, required this.items, required this.onTap});
 
@@ -109,11 +110,11 @@ class _NavBar extends StatelessWidget {
                     child: Semantics(
                       button: true,
                       selected: i == index,
-                      label: items[i].$3,
+                      label: items[i].$2,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onTap(i),
-                        child: _NavItem(icon: items[i].$1, selectedIcon: items[i].$2, label: items[i].$3, selected: i == index),
+                        child: _NavItem(icon: items[i].$1, label: items[i].$2, selected: i == index),
                       ),
                     ),
                   ),
@@ -127,10 +128,10 @@ class _NavBar extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  final IconData icon, selectedIcon;
+  final dynamic icon;
   final String label;
   final bool selected;
-  const _NavItem({required this.icon, required this.selectedIcon, required this.label, required this.selected});
+  const _NavItem({required this.icon, required this.label, required this.selected});
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +149,7 @@ class _NavItem extends StatelessWidget {
         ),
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 180),
-          child: Icon(selected ? selectedIcon : icon, key: ValueKey(selected), size: 23, color: selected ? Colors.white : PColors.slate),
+          child: HIcon(icon, key: ValueKey(selected), size: 24, color: selected ? Colors.white : PColors.slate),
         ),
       ),
       AnimatedSize(

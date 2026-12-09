@@ -12,17 +12,18 @@ import '../state/app_state.dart';
 import '../targets.dart';
 import '../theme.dart';
 import '../widgets/brand.dart';
+import '../widgets/hi.dart';
 import '../widgets/motion.dart';
 import '../widgets/stock_widgets.dart';
 import 'add_money_screen.dart';
 import 'ambition_screen.dart';
 import 'copy_screen.dart';
 import 'create_pot_screen.dart';
-import 'gift_screen.dart';
 import 'insights_screen.dart';
 import 'pot_detail_screen.dart';
 import 'profile_screen.dart';
-import 'send_screen.dart';
+import 'receive_screen.dart';
+import 'transfer_screen.dart';
 import 'share_pot_sheet.dart';
 import 'shell.dart';
 import 'stock_detail_screen.dart';
@@ -226,11 +227,11 @@ class _Actions extends StatelessWidget {
   const _Actions();
   @override
   Widget build(BuildContext context) {
-    final items = <(IconData, String, Widget)>[
-      (Icons.add_rounded, 'Add', const AddMoneyScreen()),
-      (Icons.north_east_rounded, 'Send', const SendScreen()),
-      (Icons.card_giftcard_rounded, 'Gift', const GiftScreen()),
-      (Icons.south_west_rounded, 'Receive', const WalletScreen()),
+    final items = <(dynamic, String, Widget)>[
+      (Hi.add, 'Add', const AddMoneyScreen()),
+      (Hi.up, 'Send', const TransferScreen()),
+      (Hi.gift, 'Gift', const TransferScreen(gift: true)),
+      (Hi.down, 'Receive', const ReceiveScreen()),
     ];
     return Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
       for (var i = 0; i < items.length; i++)
@@ -254,7 +255,7 @@ class _Actions extends StatelessWidget {
                       border: Border.all(color: PColors.line),
                       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: PColors.dark ? 0.3 : 0.05), blurRadius: 14, offset: const Offset(0, 6))],
                     ),
-                    child: Icon(items[i].$1, color: PColors.navy),
+                    child: Center(child: HIcon(items[i].$1, color: PColors.navy, size: 24)),
                   ),
                   const SizedBox(height: 8),
                   Text(items[i].$2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
