@@ -7,6 +7,7 @@
  *  GET  /logo/s?sym=&d=&m=               best logo for a ticker (several sources, cached)
  *  POST /share               (auth)      save a public read-only pot snapshot, returns { id }
  *  GET  /share/:id                       read a shared pot snapshot
+ *  POST /insights                        educational AI answers about stocks and the person's mix (no advice)
  *  POST /guardian                        AI allocation via Workers AI, validated
  *  POST /checkout/sessions   (auth)      create a Light checkout session (signed)
  *  GET  /checkout/view/:secret           proxy Light public checkout view
@@ -25,6 +26,7 @@ import { verifyFirebaseToken } from './auth';
 import { lightFetch, lightPublic } from './light';
 import { getStocks, getHistory } from './stocks';
 import { runGuardian } from './guardian';
+import { runInsights } from './insights';
 import { tradeQuote, tradeDiag, gasTopup, TradeError, type TradeEnv } from './trade';
 import { cryptoMarkets, cryptoChart, topTraders, walletTrades, CgError, type CgEnv } from './coingecko';
 import { getClubs, getPlayers, ClubError, type ClubsEnv } from './clubs';
@@ -216,6 +218,8 @@ export default {
         if (!raw) throw new HttpError(404, 'This pot isn’t shared any more.');
         const { owner, ...pub } = JSON.parse(raw);
         res = json(pub, 200, { 'cache-control': 'public, max-age=60' });
+      } else if (req.method === 'POST' && p === '/insights') {
+        res = json(await runInsights(await req.json(), env));
       } else if (req.method === 'POST' && p === '/guardian') {
         res = json(await runGuardian(await req.json(), env));
       } else if (req.method === 'POST' && p === '/checkout/sessions') {
