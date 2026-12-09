@@ -9,6 +9,8 @@ import '../services/api.dart';
 import '../services/clubs_service.dart';
 import '../config.dart';
 import 'clubs_screen.dart';
+import 'copy_screen.dart';
+import '../services/copy_service.dart';
 import 'stock_detail_screen.dart';
 
 /// Markets: search, market switcher, featured "on Base" cards, sector filters
@@ -38,6 +40,7 @@ class _MarketsScreenState extends State<MarketsScreen> {
   late Future<List<Stock>> _f;
   final _search = TextEditingController();
   final _clubs = ClubsService(WorkerApi());
+  final _copy = CopyService(WorkerApi());
 
   @override
   void initState() {
@@ -117,6 +120,8 @@ class _MarketsScreenState extends State<MarketsScreen> {
                         if (AppConfig.hasWorker) ...[
                           const SizedBox(height: 14),
                           _ClubsBanner(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ClubsScreen(service: _clubs)))),
+                          const SizedBox(height: 10),
+                          _CopyBanner(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CopyScreen(service: _copy)))),
                         ],
                       ]),
                     ),
@@ -425,6 +430,33 @@ class _ClubsBanner extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Football clubs', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
               Text('Live club valuations and player ratings', style: TextStyle(color: PColors.slate, fontSize: 13)),
+            ]),
+          ),
+          Icon(Icons.chevron_right_rounded, color: PColors.slate),
+        ]),
+      ),
+    );
+  }
+}
+
+class _CopyBanner extends StatelessWidget {
+  final VoidCallback onTap;
+  const _CopyBanner({required this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(22),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: PColors.line)),
+        child: Row(children: [
+          Container(width: 46, height: 46, decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.groups_rounded, color: PColors.blue)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Copy trading', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text('Follow top on-chain traders on Solana and Base', style: TextStyle(color: PColors.slate, fontSize: 13)),
             ]),
           ),
           Icon(Icons.chevron_right_rounded, color: PColors.slate),
