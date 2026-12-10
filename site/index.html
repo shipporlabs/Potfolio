@@ -68,14 +68,6 @@ img{display:block;max-width:100%}
 .ios-note{display:none;margin:16px auto 0;background:#fff;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.55;max-width:520px;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
 .ios-note.show{display:block}
 
-/* floating characters (original shapes) */
-.bl{position:absolute;z-index:1;animation:fl 7s ease-in-out infinite}
-.bl svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 18px rgba(10,26,58,.16))}
-.b1{left:3%;top:210px;width:92px;animation-delay:-1s}
-.b2{right:4%;top:200px;width:104px;animation-delay:-3s}
-.b3{left:9%;top:470px;width:70px;animation-delay:-2s}
-.b4{right:9%;top:500px;width:86px;animation-delay:-4s}
-@keyframes fl{50%{transform:translateY(-16px) rotate(3deg)}}
 
 /* phones */
 .stage{position:relative;z-index:2;display:flex;justify-content:center;align-items:flex-end;gap:0;margin-top:56px;height:640px}
@@ -126,11 +118,6 @@ img{display:block;max-width:100%}
 .kv div:first-child{border-top:0}.kv span{color:#6B7896}.kv b{font-weight:700}
 .cbtn{margin-top:14px;height:44px;border-radius:22px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
 /* floating cards on the hero */
-.fc{position:absolute;z-index:6;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 18px 40px rgba(10,26,58,.18);display:flex;align-items:center;gap:12px;font-size:13px;animation:fl 6s ease-in-out infinite}
-.fc b{display:block;font-size:14px}.fc em{font-style:normal;font-size:11px;color:#6B7896}
-.fc .ok{width:36px;height:36px;border-radius:50%;background:#E3F6EA;color:var(--gain);display:flex;align-items:center;justify-content:center;font-weight:800}
-.fc1{left:calc(50% - 520px);top:140px;animation-delay:-2s}
-.fc2{right:calc(50% - 520px);top:280px}
 .sample{margin:64px 0 0;padding-bottom:24px;text-align:center;font-size:12px;color:var(--slate)}
 
 /* sections */
@@ -163,14 +150,6 @@ img{display:block;max-width:100%}
 .mini b{display:block}.mini em{font-style:normal;font-size:11px;color:#6B7896}
 .coinrow{display:flex;gap:-6px;margin-top:auto;padding-top:20px}
 .coinrow i{font-style:normal;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Inter,sans-serif;margin-right:-8px;box-shadow:0 0 0 3px var(--ice)}
-/* ticker */
-.ticker{padding:10px 0 0}
-.track{display:flex;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
-.belt{display:flex;gap:10px;padding-right:10px;flex-shrink:0;animation:belt 40s linear infinite}
-.tk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 18px 10px 10px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:15px}
-.tk span{width:34px;height:34px;border-radius:10px;background:var(--mist);display:flex;align-items:center;justify-content:center}
-.tk img{width:22px;height:22px}
-@keyframes belt{to{transform:translateX(-100%)}}
 /* safety */
 .safe{background:var(--ink);color:#fff;border-radius:40px;padding:clamp(30px,5vw,64px);display:grid;grid-template-columns:1fr 1.1fr;gap:36px;align-items:center}
 .safe h2{font-size:clamp(36px,4.8vw,60px)}
@@ -201,20 +180,18 @@ footer{padding:12px 0 44px}
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
 
-@media (max-width:1240px){.fc{display:none}.b1,.b2{width:70px}.b3,.b4{display:none}}
 @media (max-width:900px){
   .links{display:none}
   .hero{padding-top:120px}
   .ph-l,.ph-r{display:none}
   .stage{height:600px;margin-top:64px}
   .sample{margin-top:24px}
-  .bl{display:none}
-  .steps{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr}
   .bento{grid-template-columns:1fr}
   .t1,.t2,.t3,.t4,.t5{grid-column:auto}
   .safe{grid-template-columns:1fr}
 }
-@media (prefers-reduced-motion:reduce){.bl,.fc,.belt{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -226,10 +203,6 @@ footer{padding:12px 0 44px}
 </div></header>
 
 <section class="hero">
-  <div class="bl b1" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 8c20 0 42 14 42 38 0 26-18 46-42 46S8 72 8 46C8 22 30 8 50 8z" fill="#4D86FF"/><circle cx="38" cy="50" r="5" fill="#0A1A3A"/><circle cx="62" cy="50" r="5" fill="#0A1A3A"/></svg></div>
-  <div class="bl b2" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 6c9 0 12 8 20 24 10 20 24 22 24 42 0 14-10 22-44 22S6 86 6 72c0-20 14-22 24-42C38 14 41 6 50 6z" fill="#FFC94A"/><circle cx="38" cy="62" r="11" fill="#fff" stroke="#0A1A3A" stroke-width="4"/><circle cx="62" cy="62" r="11" fill="#fff" stroke="#0A1A3A" stroke-width="4"/><circle cx="40" cy="62" r="4" fill="#0A1A3A"/><circle cx="64" cy="62" r="4" fill="#0A1A3A"/></svg></div>
-  <div class="bl b3" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4C62 24 90 40 90 66c0 18-18 30-40 30S10 84 10 66C10 40 38 24 50 4z" fill="#D9653B"/><rect x="34" y="52" width="9" height="18" rx="4.5" fill="#0A1A3A"/><rect x="58" y="52" width="9" height="18" rx="4.5" fill="#0A1A3A"/></svg></div>
-  <div class="bl b4" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#99B9FF"/><circle cx="36" cy="46" r="5" fill="#0A1A3A"/><circle cx="64" cy="46" r="5" fill="#0A1A3A"/><path d="M36 66c8 8 20 8 28 0" stroke="#0A1A3A" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div>
 
   <div class="wrap hero-in">
     <span class="pill"><i></i>Private testing is open</span>
@@ -244,8 +217,6 @@ footer{padding:12px 0 44px}
   </div>
 
   <div class="wrap" style="position:relative">
-    <div class="fc fc1" aria-hidden="true"><span class="ok">✓</span><div><b>Gift sent</b><em>0.12 Tesla share to Ada</em></div></div>
-    <div class="fc fc2" aria-hidden="true"><span class="ok" style="background:#E6EFFF;color:#0052FF">↓</span><div><b>+$250.00 received</b><em>USDC · Just now</em></div></div>
     <div class="stage">
       <!-- discover -->
       <div class="phone ph-l" aria-hidden="true"><span class="notch"></span><div class="scr disc">
@@ -289,10 +260,6 @@ footer{padding:12px 0 44px}
     <p class="sample">Sample screens. Prices shown are examples.</p>
   </div>
 </section>
-
-<section class="sec" style="padding-top:60px;padding-bottom:30px"><div class="wrap ticker reveal">
-  <div class="track"><div class="belt" id="belt"></div><div class="belt" aria-hidden="true" id="belt2"></div></div>
-</div></section>
 
 <section class="sec" id="how"><div class="wrap">
   <div class="head reveal"><p class="eyebrow">How it works</p><h2 class="d">From sign-up to invested in three steps.</h2></div>
@@ -364,9 +331,6 @@ footer{padding:12px 0 44px}
 (function(){
   var DONUT='<svg viewBox="0 0 120 120" width="100%" height="100%"><g transform="rotate(-90 60 60)" fill="none" stroke-width="20"><circle cx="60" cy="60" r="40" stroke="#0052FF" stroke-dasharray="95.5 251.3"/><circle cx="60" cy="60" r="40" stroke="#4D86FF" stroke-dasharray="57.8 251.3" stroke-dashoffset="-100.5"/><circle cx="60" cy="60" r="40" stroke="#D9653B" stroke-dasharray="45.3 251.3" stroke-dashoffset="-163.3"/><circle cx="60" cy="60" r="40" stroke="#99B9FF" stroke-dasharray="32.7 251.3" stroke-dashoffset="-213.6"/></g></svg>';
   document.querySelectorAll('[data-donut],[data-ring]').forEach(function(e){e.innerHTML=DONUT});
-  var T=[['apple','AAPLc'],['nvidia','NVDAc'],['google','GOOGLc'],['tesla','TSLAc'],['meta','METAc'],['coinbase','COINc'],['netflix','NFLXc'],['visa','Vc'],['cocacola','KOc'],['amd','AMDc'],['shopify','SHOPc'],['uber','UBERc']];
-  var h=T.map(function(t){return '<div class="tk"><span><img src="/assets/logos/logo-'+t[0]+'.svg" alt=""></span>'+t[1]+'</div>'}).join('');
-  document.getElementById('belt').innerHTML=h;document.getElementById('belt2').innerHTML=h;
   var ib=document.querySelector('[data-ios]'),note=document.querySelector('[data-ios-note]');
   if(ib&&note)ib.addEventListener('click',function(){note.classList.add('show');note.scrollIntoView({behavior:'smooth',block:'center'})});
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
