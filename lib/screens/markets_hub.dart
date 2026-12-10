@@ -127,6 +127,16 @@ class _CryptoTabState extends State<CryptoTab> {
         )));
   }
 
+  Widget _row(_Coin c) => AssetRow(
+        leading: CoinIcon(url: c.image, symbol: c.symbol, size: 44),
+        title: c.name,
+        subtitle: c.symbol,
+        price: _price(c.price),
+        change: c.change,
+        trailingExtra: MiniSpark(c.spark, color: c.change >= 0 ? PColors.gain : PColors.loss),
+        onTap: () => _open(c),
+      );
+
   @override
   Widget build(BuildContext context) {
     final usdc = context.watch<AppState>().usdc;

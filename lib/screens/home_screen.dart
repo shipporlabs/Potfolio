@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../models.dart';
 import '../state/app_state.dart';
+import '../targets.dart';
 import '../theme.dart';
 import '../widgets/asset_ui.dart';
 import '../widgets/brand.dart';

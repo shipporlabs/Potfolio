@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'asset_ui.dart';
 import 'hi.dart';
-import 'pill_button.dart';
 
 /// One detail layout for a stock, a coin or a football club: header, big price,
 /// chart with range pills, your holding, a few facts, and pill actions at the bottom.
