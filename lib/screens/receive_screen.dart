@@ -10,6 +10,7 @@ import '../services/solana_wallet.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/amount_pad.dart';
+import '../widgets/asset_ui.dart';
 import '../widgets/hi.dart';
 import '../widgets/stock_widgets.dart';
 import 'wallet_screen.dart';
