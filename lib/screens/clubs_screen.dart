@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import '../services/api.dart';
 import '../services/clubs_service.dart';
 import '../theme.dart';
+import '../widgets/asset_detail.dart';
 import '../widgets/asset_ui.dart';
+import '../widgets/pill_button.dart';
 
 final _fmt = NumberFormat('#,##0.0');
 
@@ -204,77 +206,59 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
     final c = widget.club;
     final series = (_week && c.spark7d.length >= 2) ? c.spark7d : c.spark;
     final change = series.length >= 2 && series.first != 0 ? (series.last - series.first) / series.first * 100 : c.change24h;
-    final col = change >= 0 ? PColors.gain : PColors.loss;
-    return Scaffold(
-      appBar: AppBar(title: Text(c.short)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
-              Row(children: [
-                _Badge(c, size: 56),
-                const SizedBox(width: 14),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(c.name, style: display(24)),
-                  Text(c.league, style: TextStyle(color: PColors.slate)),
-                ])),
-              ]),
-              const SizedBox(height: 18),
-              Text('Valuation', style: TextStyle(color: PColors.slate, fontWeight: FontWeight.w600)),
-              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                Text(_fmt.format(c.value), style: display(44)),
-                const SizedBox(width: 10),
-                Padding(padding: const EdgeInsets.only(bottom: 8), child: _Change(change)),
-              ]),
-              const SizedBox(height: 14),
-              Container(
-                height: 200,
-                padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-                decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
-                child: series.length < 2 ? Center(child: Text('Not enough history yet', style: TextStyle(color: PColors.slate))) : CustomPaint(size: Size.infinite, painter: _SparkPainter(series, col, fill: true)),
-              ),
-              const SizedBox(height: 10),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                ChoiceChip(label: const Text('24 hours'), selected: !_week, onSelected: (_) => setState(() => _week = false)),
-                const SizedBox(width: 8),
-                ChoiceChip(label: const Text('7 days'), selected: _week, onSelected: (_) => setState(() => _week = true)),
-              ]),
-              const SizedBox(height: 22),
-              Text('Top players', style: display(19, weight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text('Ratings out of 100, compared within each position.', style: TextStyle(color: PColors.slate, fontSize: 13)),
-              const SizedBox(height: 8),
-              FutureBuilder<List<ClubPlayer>>(
-                future: _players,
-                builder: (context, snap) {
-                  if (snap.connectionState == ConnectionState.waiting) return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
-                  if (snap.hasError || (snap.data ?? []).isEmpty) return Padding(padding: const EdgeInsets.all(16), child: Text('Player ratings aren’t available right now.', style: TextStyle(color: PColors.slate)));
-                  return Column(children: [
-                    for (final p in snap.data!.take(10))
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(children: [
-                          FutureBuilder<ClubMedia>(future: _media, builder: (_, m) => PlayerAvatar(name: p.name, color: c.color, size: 42, photoUrl: m.data?.photoFor(p.name))),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5)),
-                              Text(p.position, style: TextStyle(fontSize: 12.5, color: PColors.slate)),
-                            ]),
-                          ),
-                          Text(p.rating.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                        ]),
-                      ),
-                  ]);
-                },
-              ),
-              const SizedBox(height: 20),
-              Text('Valuations come from Mirai and update every few seconds. They are for information only, not investment advice.', style: TextStyle(color: PColors.slate, fontSize: 12.5, height: 1.4)),
-            ]),
-          ),
+    return AssetDetailView(
+      leading: _Badge(c, size: 48),
+      title: c.name,
+      subtitle: c.league.isEmpty ? 'Football club' : c.league,
+      priceText: _fmt.format(c.value),
+      priceNote: 'valuation score',
+      change: change,
+      changeLabel: _week ? '7 days' : '24h',
+      series: series,
+      emptyChart: 'Not enough history yet',
+      ranges: const ['24h', '7d'],
+      rangeIndex: _week ? 1 : 0,
+      onRange: (i) => setState(() => _week = i == 1),
+      facts: [
+        ('League', c.league.isEmpty ? '—' : c.league),
+        ('Code', c.code.isEmpty ? c.short : c.code.toUpperCase()),
+        ('Trading', 'Not available'),
+      ],
+      body: [
+        const SizedBox(height: 22),
+        Text('Top players', style: display(19, weight: FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text('Ratings out of 100, compared within each position.', style: TextStyle(color: PColors.slate, fontSize: 13)),
+        const SizedBox(height: 8),
+        FutureBuilder<List<ClubPlayer>>(
+          future: _players,
+          builder: (context, snap) {
+            if (snap.connectionState == ConnectionState.waiting) return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+            if (snap.hasError || (snap.data ?? []).isEmpty) return Padding(padding: const EdgeInsets.all(16), child: Text('Player ratings aren’t available right now.', style: TextStyle(color: PColors.slate)));
+            return Column(children: [
+              for (final p in snap.data!.take(10))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(children: [
+                    FutureBuilder<ClubMedia>(future: _media, builder: (_, m) => PlayerAvatar(name: p.name, color: c.color, size: 42, photoUrl: m.data?.photoFor(p.name))),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15.5)),
+                        Text(p.position, style: TextStyle(fontSize: 12.5, color: PColors.slate)),
+                      ]),
+                    ),
+                    Text(p.rating.toStringAsFixed(1), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  ]),
+                ),
+            ]);
+          },
         ),
-      ),
+      ],
+      footnote: 'Valuations come from Mirai and update every few seconds. A score that moves with results and player ratings, not a share price. You can’t buy it here. For information only.',
+      actions: [
+        PillButton('Trading coming soon', style: PillStyle.outline, onTap: null),
+      ],
     );
   }
 }

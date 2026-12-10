@@ -8,8 +8,10 @@ import '../config.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/hi.dart';
+import '../widgets/pill_button.dart';
 import '../widgets/stock_widgets.dart';
 import 'send_screen.dart';
+import 'transfer_screen.dart';
 
 /// Receipt for any activity item: send, gift, cash out, buy, sell or receive.
 /// Also the place to turn USDC into cash (cash out).
@@ -100,7 +102,7 @@ class ReceiptScreen extends StatelessWidget {
               const SizedBox(height: 22),
               Container(
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
-                decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: PColors.line)),
+                decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(32), border: Border.all(color: PColors.line)),
                 child: Column(children: [
                   Row(children: [
                     Text('potfolio receipt', style: TextStyle(color: PColors.blue, fontWeight: FontWeight.w800)),
@@ -151,20 +153,33 @@ class ReceiptScreen extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
-              Row(children: [
-                if (item.hash != null)
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => launchUrl(Uri.parse('${AppConfig.explorer}/tx/${item.hash}'), mode: LaunchMode.externalApplication),
-                      icon: HIcon(Hi.link, size: 18),
-                      label: const Text('Basescan'),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-                    ),
+              if (item.kind == 'send' || item.kind == 'gift') ...[
+                const SizedBox(height: 12),
+                InkWell(
+                  borderRadius: BorderRadius.circular(99),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TransferScreen(gift: item.kind == 'gift'))),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                    decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: PColors.line)),
+                    child: Row(children: [
+                      HIcon(Hi.swap, size: 20, color: PColors.blue),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(item.kind == 'gift' ? 'Repeat this gift' : 'Repeat this payment', style: const TextStyle(fontWeight: FontWeight.w700))),
+                      Icon(Icons.chevron_right_rounded, color: PColors.slate),
+                    ]),
                   ),
-                if (item.hash != null) const SizedBox(width: 10),
-                Expanded(child: FilledButton(onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst), child: const Text('Done'))),
-              ]),
+                ),
+              ],
+              const SizedBox(height: 18),
+              PillButton('Share receipt', style: PillStyle.outline, icon: Hi.share, onTap: () => Share.share(_text)),
+              const SizedBox(height: 10),
+              PillButton('Done', onTap: () => Navigator.of(context).popUntil((r) => r.isFirst)),
+              if (item.hash != null)
+                TextButton.icon(
+                  onPressed: () => launchUrl(Uri.parse('${AppConfig.explorer}/tx/${item.hash}'), mode: LaunchMode.externalApplication),
+                  icon: HIcon(Hi.link, size: 16, color: PColors.slate),
+                  label: Text('View on Basescan', style: TextStyle(color: PColors.slate)),
+                ),
               if (item.hash != null)
                 TextButton.icon(
                   onPressed: () async {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
@@ -6,7 +7,9 @@ import '../services/api.dart';
 import '../services/clubs_service.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/asset_detail.dart';
 import '../widgets/asset_ui.dart';
+import '../widgets/pill_button.dart';
 import '../widgets/hi.dart';
 import '../widgets/stock_widgets.dart';
 import 'clubs_screen.dart';
@@ -16,17 +19,34 @@ import 'receive_screen.dart';
 /// The Markets tab: stocks, crypto and football in one place, drawn with the same rows and icons.
 class MarketsHub extends StatefulWidget {
   const MarketsHub({super.key});
+
+  /// Set before switching to the Markets tab to open on Stocks (0), Crypto (1) or Football (2).
+  static final ValueNotifier<int> tab = ValueNotifier<int>(0);
   @override
   State<MarketsHub> createState() => _MarketsHubState();
 }
 
 class _MarketsHubState extends State<MarketsHub> {
-  int _i = 0;
-  static const _tabs = [('Stocks', 'candles'), ('Crypto', 'coins'), ('Football', 'football')];
+  int _i = MarketsHub.tab.value;
+
+  void _sync() {
+    if (mounted && _i != MarketsHub.tab.value) setState(() => _i = MarketsHub.tab.value);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    MarketsHub.tab.addListener(_sync);
+  }
+
+  @override
+  void dispose() {
+    MarketsHub.tab.removeListener(_sync);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final icons = [Hi.candles, Hi.coins, Hi.football];
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -35,30 +55,18 @@ class _MarketsHubState extends State<MarketsHub> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: PColors.line)),
-                  child: Row(children: [
-                    for (var k = 0; k < _tabs.length; k++)
-                      Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () => setState(() => _i = k),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOutCubic,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(color: _i == k ? PColors.blue : Colors.transparent, borderRadius: BorderRadius.circular(14)),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                              HIcon(icons[k], size: 18, color: _i == k ? Colors.white : PColors.slate),
-                              const SizedBox(width: 6),
-                              Text(_tabs[k].$1, style: TextStyle(fontWeight: FontWeight.w700, color: _i == k ? Colors.white : PColors.slate)),
-                            ]),
-                          ),
-                        ),
-                      ),
-                  ]),
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: PillTabs(
+                    labels: const ['Stocks', 'Crypto', 'Football'],
+                    icons: [Hi.candles, Hi.coins, Hi.football],
+                    index: _i,
+                    onChanged: (k) {
+                      MarketsHub.tab.value = k;
+                      setState(() => _i = k);
+                    },
+                  ),
                 ),
               ),
             ),
@@ -108,47 +116,16 @@ class _CryptoTabState extends State<CryptoTab> {
   String _price(double p) => p >= 1 ? money(p) : '\$${p.toStringAsPrecision(3)}';
 
   void _open(_Coin c) {
-    showModalBottomSheet(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            CoinIcon(url: c.image, symbol: c.symbol, size: 56),
-            const SizedBox(height: 10),
-            Text(c.name, style: display(22)),
-            Text(c.symbol, style: TextStyle(color: PColors.slate)),
-            const SizedBox(height: 10),
-            Text(_price(c.price), style: display(36)),
-            ChangeChip(c.change),
-            const SizedBox(height: 14),
-            MiniSpark(c.spark, color: c.change >= 0 ? PColors.gain : PColors.loss, width: 260, height: 70),
-            const SizedBox(height: 14),
-            Text('7-day price. Buying and selling crypto in the app is not live yet. You can already receive SOL and USDC.', textAlign: TextAlign.center, style: TextStyle(color: PColors.slate, fontSize: 13, height: 1.4)),
-            const SizedBox(height: 14),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(context);
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceiveScreen()));
-              },
-              child: const Text('Receive SOL or USDC'),
-            ),
-          ]),
-        ),
-      ),
-    );
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CoinDetailScreen(
+          name: c.name,
+          symbol: c.symbol,
+          image: c.image,
+          price: _price(c.price),
+          change: c.change,
+          spark: c.spark,
+          cap: c.cap,
+        )));
   }
-
-  Widget _row(_Coin c) => AssetRow(
-        leading: CoinIcon(url: c.image, symbol: c.symbol, size: 44),
-        title: c.name,
-        subtitle: c.symbol,
-        price: _price(c.price),
-        change: c.change,
-        trailingExtra: MiniSpark(c.spark, color: c.change >= 0 ? PColors.gain : PColors.loss),
-        onTap: () => _open(c),
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -274,6 +251,44 @@ class _FootballTabState extends State<FootballTab> {
           },
         ),
       ),
+    );
+  }
+}
+
+
+/// A coin, drawn with the same detail layout as stocks and clubs. View-only: trading crypto isn't live.
+class CoinDetailScreen extends StatelessWidget {
+  final String name, symbol, image, price;
+  final double change;
+  final double? cap;
+  final List<double> spark;
+  const CoinDetailScreen({super.key, required this.name, required this.symbol, required this.image, required this.price, required this.change, required this.spark, this.cap});
+
+  @override
+  Widget build(BuildContext context) {
+    return AssetDetailView(
+      leading: CoinIcon(url: image, symbol: symbol, size: 48),
+      title: name,
+      subtitle: symbol.toUpperCase(),
+      priceText: price,
+      change: change,
+      changeLabel: '24h',
+      series: spark,
+      emptyChart: 'No chart yet',
+      facts: [
+        ('Symbol', symbol.toUpperCase()),
+        if (cap != null) ('Market cap', '\$${NumberFormat.compact().format(cap)}'),
+        ('Chart', 'Last 7 days'),
+        ('Trading', 'Not live yet'),
+      ],
+      body: [
+        const SizedBox(height: 14),
+        Text('Buying and selling crypto in the app isn’t live yet. You can already receive SOL and USDC.', style: TextStyle(color: PColors.slate, fontSize: 13, height: 1.4)),
+      ],
+      footnote: 'Prices from CoinGecko. For information only, not investment advice.',
+      actions: [
+        PillButton('Receive SOL or USDC', style: PillStyle.blue, icon: Hi.down, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceiveScreen()))),
+      ],
     );
   }
 }
