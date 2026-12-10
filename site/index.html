@@ -31,7 +31,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background
 a{color:inherit}
 img{display:block;max-width:100%}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-.d{font-family:'Inter Tight',Inter,sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1;margin:0}
+.d{text-wrap:balance;font-family:'Inter Tight',Inter,sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1;margin:0}
 .eyebrow{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
 .lead{margin:0;font-size:19px;line-height:1.55;color:var(--slate)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 28px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s,background .2s}
@@ -193,6 +193,33 @@ footer{padding:12px 0 44px}
   .safe{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* store badges */
+.stores{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 0}
+.store{position:relative;display:inline-flex;align-items:center;gap:12px;height:62px;padding:0 22px 0 18px;border-radius:20px;background:#0A1A3A;color:#fff;text-decoration:none;border:0;cursor:pointer;font-family:inherit;text-align:left;overflow:hidden;animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both;transition:transform .2s,background .2s}
+.store:nth-child(2){animation-delay:.12s}
+.store:hover{background:#000}.store:active{transform:scale(.97)}
+.store svg{width:28px;height:28px;flex:none;transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
+.store:hover svg{transform:scale(1.18) rotate(-6deg)}
+.store span{display:flex;flex-direction:column;font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.store small{font-size:11px;font-weight:500;letter-spacing:.02em;opacity:.8;margin-bottom:2px}
+.store::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:shine 4.5s ease-in-out infinite}
+.store:nth-child(2)::after{animation-delay:1.2s}
+.store em{position:absolute;top:8px;right:10px;font-style:normal;font-size:10px;font-weight:800;background:#FFC94A;color:#0A1A3A;padding:2px 7px;border-radius:99px;letter-spacing:.02em}
+.store.has-soon{padding-right:46px}
+@keyframes shine{0%,55%{left:-90px}100%{left:130%}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
+/* chains */
+.chains{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chain{display:flex;align-items:center;gap:22px;background:#F3F6FC;border-radius:28px;padding:30px}
+.chain .lg{width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;animation:bob 5s ease-in-out infinite}
+.chain:nth-child(2) .lg{background:#0B0B14;animation-delay:-2s}
+.chain .lg svg{width:50px;height:auto}
+.chain h3{margin:0 0 6px;font-family:'Inter Tight',sans-serif;font-size:28px;letter-spacing:-.03em}
+.chain p{margin:0;color:var(--slate);line-height:1.5}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media (max-width:760px){.chains{grid-template-columns:1fr}.chain{padding:22px;gap:16px}.chain .lg{width:68px;height:68px}}
+@media (prefers-reduced-motion:reduce){.store,.store::after,.chain .lg{animation:none}}
 </style>
 </head>
 <body>
@@ -212,6 +239,10 @@ footer{padding:12px 0 44px}
     <div class="ctas">
       <a class="btn btn-blue" href="/app/">Create free account</a>
       <a class="btn btn-ghost" href="/app/">Sign in</a>
+    </div>
+    <div class="stores">
+      <a class="store" href="/download/potfolio.apk" data-apk><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00A0FF" d="M3.6 2.3 13.4 12l-9.8 9.7c-.3-.2-.5-.6-.5-1V3.3c0-.4.2-.8.5-1z"/><path fill="#00E176" d="M16.6 8.8 5 2.2c-.5-.3-1-.2-1.4.1l9.8 9.7z"/><path fill="#FF3A44" d="M13.4 12 3.6 21.7c.4.4.9.4 1.4.1l11.6-6.6z"/><path fill="#FFD400" d="m16.6 8.8 3.8 2.2c.7.4.7 1.6 0 2l-3.8 2.2-3.2-3.2z"/></svg><span><small>Get it on</small>Google Play</span></a>
+      <button class="store" type="button" data-ios><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Coming soon to the</small>App Store</span></button>
     </div>
     <ul class="assure"><li>Free to start</li><li>You approve every move</li><li>Your keys, your money</li></ul>
     <div class="ios-note" data-ios-note>The iPhone app is coming to the App Store. Until then: open <b>potfolio.xyz/app</b> in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
@@ -261,6 +292,14 @@ footer{padding:12px 0 44px}
     <p class="sample">Sample screens. Prices shown are examples.</p>
   </div>
 </section>
+
+<section class="sec" id="chains" style="padding-top:60px;padding-bottom:10px"><div class="wrap">
+  <div class="head reveal" style="max-width:900px"><p class="eyebrow">Built on</p><h2 class="d">Two networks. One wallet.</h2></div>
+  <div class="chains reveal">
+    <div class="chain"><div class="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0052FF"/><circle cx="12" cy="12" r="7.4" fill="#fff"/><rect x="12" y="10" width="8" height="4" fill="#0052FF"/></svg></div><div><h3>Base</h3><p>Tokenized stocks and USDC. Fast, low fees, and Potfolio pays the network fee.</p></div></div>
+    <div class="chain"><div class="lg"><svg viewBox="0 0 28 22" aria-hidden="true"><defs><linearGradient id="sg" x1="24" y1="0" x2="4" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#9945FF"/><stop offset="1" stop-color="#14F195"/></linearGradient></defs><path fill="url(#sg)" d="M5 16h20.5c.4 0 .7.5.4.8L22.5 21H2c-.4 0-.7-.5-.4-.8zM5 .8 2 4.5c-.3.3 0 .8.4.8H23l3-3.7c.3-.3 0-.8-.4-.8zM5 8.4h20.5c.4 0 .7.5.4.8L22.5 13H2c-.4 0-.7-.5-.4-.8z"/></svg></div><div><h3>Solana</h3><p>Receive SOL and USDC to your own Solana wallet. Sending and swapping come later.</p></div></div>
+  </div>
+</div></section>
 
 <section class="sec" id="how"><div class="wrap">
   <div class="head reveal"><p class="eyebrow">How it works</p><h2 class="d">From sign-up to invested in three steps.</h2></div>
@@ -315,8 +354,11 @@ footer{padding:12px 0 44px}
   <p class="lead">Create your free account and make your first move in minutes.</p>
   <div class="ctas" style="margin-top:0">
     <a class="btn btn-white" href="/app/">Create free account</a>
-    <a class="btn btn-line" href="/download/potfolio.apk" data-apk>Get the Android app</a>
-    <button class="btn btn-line" type="button" data-ios>iPhone</button>
+    <a class="btn btn-line" href="/app/">Sign in</a>
+  </div>
+  <div class="stores">
+    <a class="store" style="background:#fff;color:#0A1A3A" href="/download/potfolio.apk" data-apk><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00A0FF" d="M3.6 2.3 13.4 12l-9.8 9.7c-.3-.2-.5-.6-.5-1V3.3c0-.4.2-.8.5-1z"/><path fill="#00E176" d="M16.6 8.8 5 2.2c-.5-.3-1-.2-1.4.1l9.8 9.7z"/><path fill="#FF3A44" d="M13.4 12 3.6 21.7c.4.4.9.4 1.4.1l11.6-6.6z"/><path fill="#FFD400" d="m16.6 8.8 3.8 2.2c.7.4.7 1.6 0 2l-3.8 2.2-3.2-3.2z"/></svg><span><small>Get it on</small>Google Play</span></a>
+    <button class="store" style="background:#fff;color:#0A1A3A" type="button" data-ios><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Coming soon to the</small>App Store</span></button>
   </div>
 </div></div></section>
 
