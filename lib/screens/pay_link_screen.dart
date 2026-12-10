@@ -124,7 +124,7 @@ class _PayLinkScreenState extends State<PayLinkScreen> {
         padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
         child: Column(children: [
-          Container(width: 52, height: 52, decoration: const BoxDecoration(color: PColors.blueTint, shape: BoxShape.circle), child: Center(child: HIcon(Hi.tickCircle, color: PColors.blue, size: 26))),
+          Container(width: 52, height: 52, decoration: BoxDecoration(color: PColors.blueTint, shape: BoxShape.circle), child: Center(child: HIcon(Hi.tickCircle, color: PColors.blue, size: 26))),
           const SizedBox(height: 14),
           Text('Your link is ready', style: display(24)),
           const SizedBox(height: 4),
