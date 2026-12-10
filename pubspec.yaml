@@ -28,7 +28,7 @@ dependencies:
   share_plus: ^10.1.4
   gal: ^2.3.0
   web: ^1.1.0
-  hugeicons: ^1.0.0
+  hugeicons: ^4.4.0
 
 dev_dependencies:
   flutter_test:
