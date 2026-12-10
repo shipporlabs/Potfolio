@@ -12,6 +12,7 @@ import '../widgets/hi.dart';
 import '../widgets/motion.dart';
 import '../widgets/stock_widgets.dart';
 import 'add_money_screen.dart';
+import 'ai_chat_screen.dart';
 import 'create_pot_screen.dart';
 import 'pot_detail_screen.dart';
 import 'profile_screen.dart';
@@ -33,6 +34,7 @@ class HomeScreen extends StatelessWidget {
     final change = invested > 0 ? (value - invested) / invested * 100 : 0.0;
     final name = (s.user?.firstName ?? '').trim();
     return Scaffold(
+      backgroundColor: PColors.mist,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -71,8 +73,14 @@ class HomeScreen extends StatelessWidget {
                 _HeroBalance(potsChange: change, hasPots: invested > 0),
                 const SizedBox(height: 26),
                 const _Actions(),
-                const SizedBox(height: 30),
-                const HomeAssets(),
+                const SizedBox(height: 22),
+                const _AskAiBar(),
+                const SizedBox(height: 22),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
+                  child: const HomeAssets(),
+                ),
                 const SizedBox(height: 26),
                 SectionTitle('Your pots', action: s.myPots.isEmpty ? null : 'See all', onAction: () => Shell.goTo(context, 2)),
                 if (s.myPots.isEmpty)
@@ -203,6 +211,54 @@ class _Actions extends StatelessWidget {
           ),
         ),
     ]);
+  }
+}
+
+/// "Ask Potfolio AI anything…": opens the chat. Typing here sends the first message.
+class _AskAiBar extends StatefulWidget {
+  const _AskAiBar();
+  @override
+  State<_AskAiBar> createState() => _AskAiBarState();
+}
+
+class _AskAiBarState extends State<_AskAiBar> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _go([String? text]) {
+    final t = (text ?? _c.text).trim();
+    _c.clear();
+    FocusScope.of(context).unfocus();
+    _push(context, AiChatScreen(start: t.isEmpty ? null : t));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(32)),
+      child: Row(children: [
+        HIcon(Hi.sparkles, color: PColors.blue, size: 22),
+        const SizedBox(width: 10),
+        Expanded(
+          child: TextField(
+            controller: _c,
+            textInputAction: TextInputAction.send,
+            onSubmitted: _go,
+            decoration: InputDecoration(border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, hintText: 'Ask Potfolio AI anything…', hintStyle: TextStyle(color: PColors.slate)),
+          ),
+        ),
+        GestureDetector(
+          onTap: _go,
+          child: Container(width: 44, height: 44, decoration: const BoxDecoration(color: PColors.blue, shape: BoxShape.circle), child: Center(child: HIcon(Hi.up, color: Colors.white, size: 21))),
+        ),
+      ]),
+    );
   }
 }
 

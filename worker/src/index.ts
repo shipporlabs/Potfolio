@@ -8,6 +8,7 @@
  *  POST /share               (auth)      save a public read-only pot snapshot, returns { id }
  *  GET  /share/:id                       read a shared pot snapshot
  *  POST /insights                        educational AI answers about stocks and the person's mix (no advice)
+ *  POST /ai/chat {messages}              Ask Potfolio AI (education only, signed-in users)
  *  POST /guardian                        AI allocation via Workers AI, validated
  *  POST /checkout/sessions   (auth)      create a Light checkout session (signed)
  *  GET  /checkout/view/:secret           proxy Light public checkout view
@@ -28,11 +29,12 @@ import { verifyFirebaseToken } from './auth';
 import { lightFetch, lightPublic } from './light';
 import { getStocks, getHistory } from './stocks';
 import { runGuardian } from './guardian';
+import { runChat } from './chat';
 import { runInsights } from './insights';
 import { tradeQuote, tradeDiag, gasTopup, TradeError, type TradeEnv } from './trade';
 import { cryptoMarkets, cryptoChart, topTraders, walletTrades, CgError, type CgEnv } from './coingecko';
 import { getClubs, getPlayers, ClubError, type ClubsEnv } from './clubs';
-import { ccEnabled, ccSandbox, fundingAddress, handleCcWebhook, CcError, type CcEnv } from './coincircuit';
+import { ccEnabled, ccSandbox, createCheckout, checkoutStatus, fundingAddress, handleCcWebhook, CcError, type CcEnv } from './coincircuit';
 import { solBalances, SolError, type SolEnv } from './solana';
 import { clubMedia, clubImage, SdbError, type SdbEnv } from './sportsdb';
 import { getBackups, putBackup, BackupError, type BackupEnv } from './wallet_backup';
@@ -270,6 +272,16 @@ export default {
         const uid = await requireUser(req, env);
         const { chain } = (await req.json()) as { chain?: string };
         res = json(await fundingAddress(uid, String(chain ?? ''), env), 200, { 'cache-control': 'no-store' });
+      } else if (req.method === 'POST' && p === '/coincircuit/checkout') {
+        const uid = await requireUser(req, env);
+        const { amountUsd, note } = (await req.json()) as { amountUsd?: number; note?: string };
+        res = json(await createCheckout(uid, Number(amountUsd), String(note ?? ''), env), 200, { 'cache-control': 'no-store' });
+      } else if (req.method === 'GET' && p.startsWith('/coincircuit/checkout/')) {
+        const uid = await requireUser(req, env);
+        res = json(await checkoutStatus(uid, p.split('/').pop() ?? '', env), 200, { 'cache-control': 'no-store' });
+      } else if (req.method === 'POST' && p === '/ai/chat') {
+        const uid = await requireUser(req, env);
+        res = json(await runChat(uid, await req.json(), env), 200, { 'cache-control': 'no-store' });
       } else if (req.method === 'POST' && p === '/coincircuit/webhook') {
         const raw = await req.text();
         if (!(await handleCcWebhook(req, raw, env))) throw new HttpError(401, 'Bad signature');

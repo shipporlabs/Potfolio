@@ -12,6 +12,7 @@ import '../theme.dart';
 import '../widgets/amount_pad.dart';
 import '../widgets/asset_ui.dart';
 import '../widgets/hi.dart';
+import '../widgets/pill_button.dart';
 import '../widgets/stock_widgets.dart';
 import 'wallet_screen.dart';
 
@@ -133,131 +134,92 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     final addr = _asset.isSolana ? st.solAddress : st.address;
     final canCreate = addr != null;
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0B),
-      body: Stack(children: [
-        // soft blue glow, top
-        Positioned(
-          top: -140,
-          left: -60,
-          right: -60,
-          child: Container(
-            height: 420,
-            decoration: const BoxDecoration(
-              gradient: RadialGradient(radius: 0.75, colors: [Color(0xFF3A5FB8), Color(0x000A0A0B)]),
-            ),
-          ),
-        ),
-        SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
-              child: Column(children: [
+      backgroundColor: PColors.mist,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Row(children: [
+                  RoundHi(Hi.back, onTap: () => Navigator.maybePop(context)),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: _pickAsset,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        CircleAvatar(radius: 14, backgroundColor: _asset.color, child: Text(_asset.title[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13))),
+                        const SizedBox(width: 8),
+                        Text('Receive ${_asset.title}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(width: 4),
+                        Text('· ${_asset.network}', style: TextStyle(color: PColors.slate, fontWeight: FontWeight.w500)),
+                        const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                      ]),
+                    ),
+                  ),
+                  const Spacer(),
+                  RoundHi(Hi.wallet, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen()))),
+                ]),
+              ),
+              const Spacer(),
+              Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 120),
+                  transitionBuilder: (w, a) => FadeTransition(opacity: a, child: w),
+                  child: Text('\$${_amt.isEmpty ? '0' : _amt}', key: ValueKey(_amt), style: display(64, color: _amt.isEmpty ? PColors.line : PColors.ink)),
+                ),
+                const BlinkCursor(color: PColors.blue, height: 56),
+              ]),
+              const SizedBox(height: 4),
+              Text(_approx, style: TextStyle(color: PColors.slate, fontSize: 15, fontWeight: FontWeight.w500)),
+              const Spacer(),
+              if (addr == null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen())),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(color: PColors.clayTint, borderRadius: BorderRadius.circular(18)),
+                      child: Row(children: [
+                        const Icon(Icons.account_balance_wallet_outlined, color: PColors.clay, size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(_asset.isSolana ? 'Create your Solana wallet first. Tap to set it up.' : 'Create your wallet first. Tap to set it up.', style: const TextStyle(fontSize: 13.5))),
+                      ]),
+                    ),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
                   child: Row(children: [
-                    RoundHi(Hi.back, onTap: () => Navigator.maybePop(context), bg: const Color(0xFF1B1B1E), fg: Colors.white, size: 42),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: _pickAsset,
-                      child: Container(
-                        padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-                        decoration: BoxDecoration(color: const Color(0xFF1B1B1E), borderRadius: BorderRadius.circular(30)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          CircleAvatar(radius: 14, backgroundColor: _asset.color, child: Text(_asset.title[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13))),
-                          const SizedBox(width: 8),
-                          Text('Request ${_asset.title}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                          const SizedBox(width: 4),
-                          Text('· ${_asset.network}', style: const TextStyle(color: Color(0xFF8E94A3), fontWeight: FontWeight.w500)),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 18),
-                        ]),
+                    HIcon(Hi.note, color: PColors.slate, size: 20),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _note,
+                        maxLength: 60,
+                        decoration: InputDecoration(border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false, counterText: '', hintText: 'Add a note, like “Dinner on Friday”', hintStyle: TextStyle(color: PColors.slate)),
                       ),
                     ),
-                    const Spacer(),
-                    RoundHi(Hi.wallet, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen())), bg: const Color(0xFF1B1B1E), fg: Colors.white, size: 42),
                   ]),
                 ),
-                const Spacer(),
-                Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 120),
-                    transitionBuilder: (w, a) => FadeTransition(opacity: a, child: w),
-                    child: Text('\$${_amt.isEmpty ? '0' : _amt}', key: ValueKey(_amt), style: TextStyle(color: _amt.isEmpty ? const Color(0xFF5B6070) : Colors.white, fontSize: 64, fontWeight: FontWeight.w500, letterSpacing: -2)),
-                  ),
-                  const BlinkCursor(color: Color(0xFF6C8CFF), height: 56),
-                ]),
-                const SizedBox(height: 4),
-                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(_approx, style: const TextStyle(color: Color(0xFF9096A5), fontSize: 15)),
-                  const SizedBox(width: 6),
-                  const Icon(Icons.swap_horiz_rounded, size: 16, color: Color(0xFF9096A5)),
-                ]),
-                const Spacer(),
-                if (addr == null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: GestureDetector(
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const WalletScreen())),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: const Color(0xFF1B1B1E), borderRadius: BorderRadius.circular(16)),
-                        child: Row(children: [
-                          const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF9096A5), size: 20),
-                          const SizedBox(width: 10),
-                          Expanded(child: Text(_asset.isSolana ? 'Create your Solana wallet first. Tap to set it up.' : 'Create your wallet first. Tap to set it up.', style: const TextStyle(color: Color(0xFFC3C7D2), fontSize: 13.5))),
-                        ]),
-                      ),
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(color: const Color(0xFF1B1B1E), borderRadius: BorderRadius.circular(16)),
-                    child: Row(children: [
-                      HIcon(Hi.note, color: const Color(0xFF9096A5), size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: TextField(
-                          controller: _note,
-                          maxLength: 60,
-                          style: const TextStyle(color: Colors.white),
-                          decoration: const InputDecoration(border: InputBorder.none, counterText: '', hintText: 'Add a note, like “Dinner on Friday”', hintStyle: TextStyle(color: Color(0xFF7D8393))),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Padding(padding: const EdgeInsets.symmetric(horizontal: 28), child: AmountPad(color: Colors.white, height: 52, onKey: (k) => setState(() => _amt = applyAmountKey(_amt, k)))),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-                  child: SizedBox(
-                    height: 56,
-                    width: double.infinity,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(28),
-                        gradient: canCreate ? const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4F6FA), Color(0xFFC9D0DC)]) : null,
-                        color: canCreate ? null : const Color(0xFF26262A),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(28),
-                        onTap: canCreate ? _create : null,
-                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          HIcon(Hi.link, size: 20, color: canCreate ? PColors.ink : const Color(0xFF6A6F7D)),
-                          const SizedBox(width: 8),
-                          Text('Create request link', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: canCreate ? PColors.ink : const Color(0xFF6A6F7D))),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ),
-              ]),
-            ),
+              ),
+              const SizedBox(height: 10),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 28), child: AmountPad(color: PColors.ink, height: 52, onKey: (k) => setState(() => _amt = applyAmountKey(_amt, k)))),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+                child: PillButton('Create request link', icon: Hi.link, onTap: canCreate ? _create : null),
+              ),
+            ]),
           ),
         ),
-      ]),
+      ),
     );
   }
 }

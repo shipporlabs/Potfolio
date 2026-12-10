@@ -14,7 +14,9 @@ import '../widgets/brand.dart';
 import '../widgets/chain_logos.dart';
 import '../widgets/hi.dart';
 import '../widgets/asset_ui.dart';
+import '../widgets/illustrations.dart';
 import '../widgets/pill_button.dart';
+import 'pay_link_screen.dart';
 import '../widgets/stock_widgets.dart';
 
 /// Add money: pay in local currency (bank transfer, mobile money) or USDC on
@@ -886,15 +888,76 @@ class _OwnWalletCard extends StatelessWidget {
 }
 
 
-/// Add money, powered by CoinCircuit: pick Base or Solana and get your own funding address.
-/// Bank and mobile-money deposits stay one tap away.
-class AddMoneyScreen extends StatefulWidget {
+/// Add money, powered by CoinCircuit. Three ways in, on one white screen.
+class AddMoneyScreen extends StatelessWidget {
   const AddMoneyScreen({super.key});
+
+  Widget _opt(BuildContext context, dynamic icon, Color color, String title, String sub, Widget to, {bool main = false}) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(24),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => to)),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                Orb3D(icon: icon, color: color, size: 54),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Flexible(child: Text(title, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800))),
+                      if (main) ...[const SizedBox(width: 8), Tag('Easiest', bg: PColors.blueTint, fg: PColors.blue)],
+                    ]),
+                    const SizedBox(height: 3),
+                    Text(sub, style: TextStyle(fontSize: 13, color: PColors.slate, height: 1.35)),
+                  ]),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ]),
+            ),
+          ),
+        ),
+      );
+
   @override
-  State<AddMoneyScreen> createState() => _DepositState();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: PColors.mist,
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+              Row(children: [RoundHi(Hi.back, onTap: () => Navigator.maybePop(context)), const Spacer()]),
+              const SizedBox(height: 10),
+              Center(child: CoinStack3D(size: 150)),
+              const SizedBox(height: 6),
+              Center(child: Text('Add money', style: display(32))),
+              const SizedBox(height: 6),
+              Center(child: Row(mainAxisSize: MainAxisSize.min, children: [Text('Powered by ', style: TextStyle(color: PColors.slate)), const Text('CoinCircuit', style: TextStyle(fontWeight: FontWeight.w800))])),
+              const SizedBox(height: 22),
+              _opt(context, Hi.link, PColors.blue, 'Ask someone to pay', 'Make a payment link and send it. They pay, you get the money.', const PayLinkScreen(), main: true),
+              _opt(context, Hi.wallet, const Color(0xFF7A5CFF), 'Send from another wallet', 'Your own deposit address on Base or Solana.', const DepositAddressScreen()),
+              _opt(context, Hi.bank, const Color(0xFF12A594), 'Bank transfer or mobile money', 'Pay in naira or other local money.', const LightDepositScreen()),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _DepositState extends State<AddMoneyScreen> {
+/// Your own funding address on Base or Solana (CoinCircuit).
+class DepositAddressScreen extends StatefulWidget {
+  const DepositAddressScreen({super.key});
+  @override
+  State<DepositAddressScreen> createState() => _DepositState();
+}
+
+class _DepositState extends State<DepositAddressScreen> {
   final _cc = CoinCircuitService(WorkerApi());
   bool _solana = false;
   bool _loading = true, _enabled = false, _sandbox = false;
@@ -950,6 +1013,7 @@ class _DepositState extends State<AddMoneyScreen> {
   Widget build(BuildContext context) {
     final a = _addr[_chain];
     return Scaffold(
+      backgroundColor: PColors.mist,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -957,7 +1021,7 @@ class _DepositState extends State<AddMoneyScreen> {
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
               Row(children: [RoundHi(Hi.back, onTap: () => Navigator.maybePop(context)), const Spacer()]),
               const SizedBox(height: 16),
-              Text('Add money', style: display(34)),
+              Text('Your deposit address', style: display(30)),
               const SizedBox(height: 6),
               Row(children: [
                 Text('Powered by ', style: TextStyle(color: PColors.slate)),

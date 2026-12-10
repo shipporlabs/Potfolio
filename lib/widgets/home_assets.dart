@@ -5,7 +5,6 @@ import '../config.dart';
 import '../models.dart';
 import '../screens/clubs_screen.dart';
 import '../screens/markets_hub.dart';
-import '../screens/shell.dart';
 import '../screens/stock_detail_screen.dart';
 import '../services/api.dart';
 import '../services/clubs_service.dart';
@@ -48,8 +47,7 @@ class _HomeAssetsState extends State<HomeAssets> {
   }
 
   void _seeAll() {
-    MarketsHub.tab.value = _tab;
-    Shell.goTo(context, 1);
+    MarketsHub.open(context, _tab);
   }
 
   String _px(double p) => p >= 1 ? money(p) : '\$${p.toStringAsPrecision(3)}';

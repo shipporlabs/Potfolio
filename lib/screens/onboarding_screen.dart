@@ -8,6 +8,8 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/chain_logos.dart';
 import '../widgets/hi.dart';
+import '../widgets/illustrations.dart';
+import '../widgets/pill_button.dart';
 
 /// Four-step welcome: who we are, the AI that builds a portfolio, one place for stocks,
 /// crypto and football, and sending, gifting and cashing out.
@@ -44,7 +46,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    final sky = PColors.dark ? [const Color(0xFF101B38), PColors.mist] : [const Color(0xFFDDEBFF), const Color(0xFFF8FAFF)];
+    final sky = [Colors.white, PColors.mist];
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: sky)),
@@ -64,7 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                         child: RoundGlass(icon: Hi.back, onTap: _i == 0 ? null : _back),
                       ),
                       const Spacer(),
-                      if (_i < _n - 1) TextButton(onPressed: _finish, child: Text('Skip', style: TextStyle(color: PColors.navy, fontWeight: FontWeight.w700))),
+                      if (_i > 0 && _i < _n - 1) TextButton(onPressed: _finish, child: Text('Skip', style: TextStyle(color: PColors.navy, fontWeight: FontWeight.w700))),
                     ]),
                   ),
                 ),
@@ -73,14 +75,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                     controller: _c,
                     onPageChanged: (i) => setState(() => _i = i),
                     children: [
-                      _Welcome(anim: _float),
+                      _Welcome(onCreate: _next, onLogin: _finish),
                       const _AiPage(),
                       const _OnePlacePage(),
                       const _MovePage(),
                     ],
                   ),
                 ),
-                Container(
+                if (_i > 0) Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                   decoration: BoxDecoration(color: PColors.surface.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(20)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -94,7 +96,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with SingleTickerPr
                       ),
                   ]),
                 ),
-                Padding(
+                if (_i > 0) Padding(
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
                   child: Row(children: [
                     if (_i > 0) ...[
@@ -157,58 +159,35 @@ class _Title extends StatelessWidget {
       );
 }
 
-/// A small original character: a soft blob with eyes. Drawn in code, so no artwork is copied.
-class _Blob extends StatelessWidget {
-  final Color color;
-  final double size;
-  final BorderRadius radius;
-  final Widget? accessory;
-  const _Blob({required this.color, required this.size, required this.radius, this.accessory});
-  @override
-  Widget build(BuildContext context) {
-    final eye = Container(width: size * 0.07, height: size * 0.11, decoration: BoxDecoration(color: PColors.ink, borderRadius: BorderRadius.circular(size)));
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
-        Container(
-          decoration: BoxDecoration(color: color, borderRadius: radius, boxShadow: [BoxShadow(color: color.withValues(alpha: 0.35), blurRadius: size * 0.3, offset: Offset(0, size * 0.12))]),
-        ),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [eye, SizedBox(width: size * 0.16), eye]),
-        if (accessory != null) accessory!,
-      ]),
-    );
-  }
-}
-
+/// First screen: white, one big coin illustration, a short headline and two pills.
 class _Welcome extends StatelessWidget {
-  final Animation<double> anim;
-  const _Welcome({required this.anim});
-
-  Widget _bob(double phase, double amp, Widget child) => AnimatedBuilder(
-        animation: anim,
-        builder: (_, c) => Transform.translate(offset: Offset(0, math.sin((anim.value + phase) * 2 * math.pi) * amp), child: c),
-        child: child,
-      );
+  final VoidCallback onCreate, onLogin;
+  const _Welcome({required this.onCreate, required this.onLogin});
 
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      Text('potfolio', style: display(34, color: PColors.navy)),
-      Expanded(
-        child: LayoutBuilder(builder: (context, c) {
-          final w = c.maxWidth, h = c.maxHeight;
-          Widget at(double x, double y, Widget child) => Positioned(left: w * x, top: h * y, child: child);
-          return Stack(children: [
-            at(0.06, 0.18, _bob(0.0, 8, _Blob(color: const Color(0xFFEA4C9B), size: 92, radius: BorderRadius.circular(40)))),
-            at(0.66, 0.08, _bob(0.3, 7, _Blob(color: PColors.blue, size: 84, radius: BorderRadius.circular(34)))),
-            at(0.34, 0.38, _bob(0.15, 10, _Blob(color: const Color(0xFF2EA8F5), size: 128, radius: BorderRadius.circular(60)))),
-            at(0.04, 0.66, _bob(0.55, 8, _Blob(color: const Color(0xFFF07A2C), size: 70, radius: const BorderRadius.only(topLeft: Radius.circular(35), topRight: Radius.circular(35), bottomLeft: Radius.circular(35), bottomRight: Radius.circular(12))))),
-            at(0.66, 0.62, _bob(0.8, 9, _Blob(color: const Color(0xFFF5C518), size: 96, radius: BorderRadius.circular(26)))),
-          ]);
-        }),
+      Text('potfolio', style: display(30, color: PColors.navy)),
+      const Spacer(),
+      const HeroCoins(size: 300),
+      const Spacer(),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 26),
+        child: Column(children: [
+          Text('Money that talks back.', textAlign: TextAlign.center, style: display(40)),
+          const SizedBox(height: 12),
+          Text('Ask the AI, invest in stocks, send, gift and cash out. One wallet, one chat.', textAlign: TextAlign.center, style: TextStyle(fontSize: 16.5, height: 1.45, color: PColors.slate)),
+        ]),
       ),
-      const _Title('Your ambition deserves an investment strategy.', 'Potfolio gives you and your AI one place to invest, send, gift and cash out.'),
+      const SizedBox(height: 26),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(children: [
+          PillButton('Create account', onTap: onCreate),
+          const SizedBox(height: 10),
+          PillButton('Login', style: PillStyle.outline, onTap: onLogin),
+        ]),
+      ),
       const SizedBox(height: 18),
     ]);
   }

@@ -18,4 +18,13 @@ class CoinCircuitService {
     if (a is! String || a.isEmpty) throw ApiException('No address came back. Try again.');
     return a;
   }
+
+  /// A payment link anyone can open to pay [amountUsd] on the user's behalf.
+  Future<({String reference, String url})> payLink(double amountUsd, String note, String? token) async {
+    final j = await _api.post('/coincircuit/checkout', {'amountUsd': amountUsd, 'note': note}, token: token);
+    final u = j is Map ? j['url'] : null;
+    final r = j is Map ? j['reference'] : null;
+    if (u is! String || u.isEmpty) throw ApiException('No payment link came back. Try again.');
+    return (reference: r is String ? r : '', url: u);
+  }
 }

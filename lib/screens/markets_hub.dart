@@ -11,39 +11,165 @@ import '../widgets/asset_detail.dart';
 import '../widgets/asset_ui.dart';
 import '../widgets/pill_button.dart';
 import '../widgets/hi.dart';
+import '../widgets/illustrations.dart';
 import '../widgets/stock_widgets.dart';
+import 'ai_chat_screen.dart';
 import 'clubs_screen.dart';
 import 'markets_screen.dart';
 import 'receive_screen.dart';
 
-/// The Markets tab: stocks, crypto and football in one place, drawn with the same rows and icons.
-class MarketsHub extends StatefulWidget {
+/// The Markets tab: a calm hub of white cards. Tap a round icon to open that market's list.
+class MarketsHub extends StatelessWidget {
   const MarketsHub({super.key});
 
-  /// Set before switching to the Markets tab to open on Stocks (0), Crypto (1) or Football (2).
+  /// Which list opens (Stocks 0, Crypto 1, Football 2). Kept so older callers still compile.
   static final ValueNotifier<int> tab = ValueNotifier<int>(0);
+
+  /// Opens a market list on top of the hub.
+  static void open(BuildContext context, int i) {
+    tab.value = i;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => MarketListScreen(initial: i)));
+  }
+
+  Widget _card(String title, Widget child, {String? action, VoidCallback? onAction}) => Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Expanded(child: Text(title, style: display(18, weight: FontWeight.w700))),
+            if (action != null) GestureDetector(onTap: onAction, child: Text(action, style: const TextStyle(color: PColors.blue, fontWeight: FontWeight.w700, fontSize: 13.5))),
+          ]),
+          const SizedBox(height: 14),
+          child,
+        ]),
+      );
+
+  Widget _tile(BuildContext context, dynamic icon, Color color, String label, VoidCallback onTap) => Expanded(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Column(children: [
+            Orb3D(icon: icon, color: color, size: 60),
+            const SizedBox(height: 8),
+            Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          ]),
+        ),
+      );
+
   @override
-  State<MarketsHub> createState() => _MarketsHubState();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: PColors.mist,
+      body: SafeArea(
+        bottom: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 110), children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(22, 18, 8, 10),
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28)),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Markets', style: display(32)),
+                      const SizedBox(height: 6),
+                      Text('Stocks, crypto and football clubs in one calm place.', style: TextStyle(color: PColors.slate, height: 1.4)),
+                    ]),
+                  ),
+                  const CoinStack3D(size: 128),
+                ]),
+              ),
+              _card(
+                'Explore',
+                Row(children: [
+                  _tile(context, Hi.candles, PColors.blue, 'Stocks', () => MarketsHub.open(context, 0)),
+                  _tile(context, Hi.bitcoin, const Color(0xFFF7931A), 'Crypto', () => MarketsHub.open(context, 1)),
+                  _tile(context, Hi.football, const Color(0xFF12A594), 'Football', () => MarketsHub.open(context, 2)),
+                  _tile(context, Hi.sparkles, const Color(0xFF7A5CFF), 'Ask AI', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()))),
+                ]),
+              ),
+              _card('Trending crypto', const _Trending(), action: 'See all', onAction: () => MarketsHub.open(context, 1)),
+              _card(
+                'Learn',
+                GestureDetector(
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen(start: 'How do markets work? Explain it simply.'))),
+                  child: Row(children: [
+                    Orb3D(icon: Hi.sparkles, color: const Color(0xFF7A5CFF), size: 48),
+                    const SizedBox(width: 14),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Text('How do markets work?', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      const SizedBox(height: 2),
+                      Text('Ask the AI in plain English.', style: TextStyle(color: PColors.slate, fontSize: 13)),
+                    ])),
+                    const Icon(Icons.chevron_right_rounded),
+                  ]),
+                ),
+              ),
+              Text('For information only, not investment advice. Crypto and football are view-only for now.', style: TextStyle(color: PColors.slate, fontSize: 12.5, height: 1.4)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _MarketsHubState extends State<MarketsHub> {
-  int _i = MarketsHub.tab.value;
+/// Three crypto rows for the hub, from the same Worker route the crypto list uses.
+class _Trending extends StatefulWidget {
+  const _Trending();
+  @override
+  State<_Trending> createState() => _TrendingState();
+}
 
-  void _sync() {
-    if (mounted && _i != MarketsHub.tab.value) setState(() => _i = MarketsHub.tab.value);
+class _TrendingState extends State<_Trending> {
+  late final Future<List<Map>> _f = _load();
+
+  Future<List<Map>> _load() async {
+    if (!AppConfig.hasWorker) return [];
+    final j = await WorkerApi().get('/crypto/markets', query: {'ids': 'bitcoin,ethereum,solana'});
+    return ((j['coins'] as List?) ?? []).whereType<Map>().toList();
   }
 
   @override
-  void initState() {
-    super.initState();
-    MarketsHub.tab.addListener(_sync);
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Map>>(
+      future: _f,
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.waiting) return const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator(strokeWidth: 2)));
+        final coins = snap.data ?? [];
+        if (snap.hasError || coins.isEmpty) return Text('Prices are unavailable right now.', style: TextStyle(color: PColors.slate));
+        return Column(children: [
+          for (final c in coins)
+            AssetRow(
+              leading: CoinIcon(url: '${c['image'] ?? ''}', symbol: '${c['symbol']}', size: 42),
+              title: '${c['name']}',
+              subtitle: '${c['symbol']}'.toUpperCase(),
+              price: () {
+                final p = (c['price'] as num).toDouble();
+                return p >= 1 ? money(p) : '\$${p.toStringAsPrecision(3)}';
+              }(),
+              change: ((c['change24h'] ?? 0) as num).toDouble(),
+              onTap: () => MarketsHub.open(context, 1),
+            ),
+        ]);
+      },
+    );
   }
+}
 
+/// The full lists: Stocks, Crypto and Football, opened from the hub.
+class MarketListScreen extends StatefulWidget {
+  final int initial;
+  const MarketListScreen({super.key, this.initial = 0});
   @override
-  void dispose() {
-    MarketsHub.tab.removeListener(_sync);
-    super.dispose();
-  }
+  State<MarketListScreen> createState() => _MarketListState();
+}
+
+class _MarketListState extends State<MarketListScreen> {
+  late int _i = widget.initial;
 
   @override
   Widget build(BuildContext context) {
@@ -55,19 +181,22 @@ class _MarketsHubState extends State<MarketsHub> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: PillTabs(
-                    labels: const ['Stocks', 'Crypto', 'Football'],
-                    icons: [Hi.candles, Hi.coins, Hi.football],
-                    index: _i,
-                    onChanged: (k) {
-                      MarketsHub.tab.value = k;
-                      setState(() => _i = k);
-                    },
+                padding: const EdgeInsets.fromLTRB(16, 8, 20, 4),
+                child: Row(children: [
+                  RoundHi(Hi.back, onTap: () => Navigator.maybePop(context)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PillTabs(
+                      labels: const ['Stocks', 'Crypto', 'Football'],
+                      icons: [Hi.candles, Hi.coins, Hi.football],
+                      index: _i,
+                      onChanged: (k) {
+                        MarketsHub.tab.value = k;
+                        setState(() => _i = k);
+                      },
+                    ),
                   ),
-                ),
+                ]),
               ),
             ),
           ),
