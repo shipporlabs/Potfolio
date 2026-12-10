@@ -55,13 +55,9 @@ class _PotfolioAppState extends State<PotfolioApp> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final mode = context.watch<AppState>().themeMode;
-    final system = WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark;
-    final dark = mode == 'dark' || (mode == 'system' && system);
-    PColors.dark = dark;
+    // Potfolio is light-only.
+    PColors.dark = false;
     return MaterialApp(
-      // A new key rebuilds every screen with the new palette.
-      key: ValueKey(dark),
       title: 'Potfolio',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),

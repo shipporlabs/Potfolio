@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/chain_logos.dart';
 import '../widgets/hi.dart';
 
 /// Four-step welcome: who we are, the AI that builds a portfolio, one place for stocks,
@@ -256,67 +258,231 @@ Widget _tickerRow(String name, String sub, String price, String ch, Color tint, 
       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text(price, style: const TextStyle(fontWeight: FontWeight.w800)), Text(ch, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: PColors.gain))]),
     ]);
 
+/// Fades and lifts its child in, after [delay].
+class _Rise extends StatelessWidget {
+  final Widget child;
+  final int delay;
+  const _Rise({required this.child, this.delay = 0});
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: Duration(milliseconds: 520 + delay),
+        curve: Interval(delay / (520 + delay), 1, curve: Curves.easeOutCubic),
+        builder: (_, v, c) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, (1 - v) * 24), child: c)),
+        child: child,
+      );
+}
+
+BoxDecoration _cardBox() => BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(32), border: Border.all(color: PColors.line));
+
+/// Page 2: the Guardian builds an explained mix. The pot shown is an example.
 class _AiPage extends StatelessWidget {
   const _AiPage();
+
+  static const _mix = [
+    ('Apple', 'Steady, widely held', 0.35, Color(0xFF0052FF)),
+    ('Nvidia', 'Growth', 0.30, Color(0xFF4D86FF)),
+    ('Tesla', 'Higher risk', 0.20, Color(0xFFD9653B)),
+    ('USDC', 'Cash buffer', 0.15, Color(0xFF99B9FF)),
+  ];
+
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
         child: Column(children: [
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: Column(children: [
-              _FloatCard(angle: -0.02, child: Column(children: [
-                _tickerRow('Apple', '0.42 AAPL', '\$400.00', '+2.4%', const Color(0xFF1D1D1F), 'A'),
-                const SizedBox(height: 12),
-                _tickerRow('Solana', '3.1 SOL', '\$150.00', '+1.1%', const Color(0xFF9945FF), 'S'),
-              ])),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Transform.translate(
-                  offset: const Offset(0, -10),
-                  child: _FloatCard(angle: 0.025, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    HIcon(Hi.bank, color: PColors.blue),
-                    const SizedBox(height: 8),
-                    Text('Long-term', style: TextStyle(color: PColors.blue, fontWeight: FontWeight.w700, fontSize: 18)),
-                    Text('\$1,250.00', style: display(28)),
-                  ])),
-                ),
+            child: _Rise(
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: _cardBox(),
+                child: Column(children: [
+                  Row(children: [
+                    Container(width: 40, height: 40, decoration: BoxDecoration(color: PColors.blueTint, shape: BoxShape.circle), child: Center(child: HIcon(Hi.sparkles, color: PColors.blue, size: 20))),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Long-term pot', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)), Text('Built by the Guardian', style: TextStyle(color: PColors.slate, fontSize: 12.5))])),
+                    Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: PColors.clayTint, borderRadius: BorderRadius.circular(99)), child: Text('Example', style: TextStyle(color: PColors.clay, fontWeight: FontWeight.w800, fontSize: 11.5))),
+                  ]),
+                  const SizedBox(height: 18),
+                  Row(children: [
+                    SizedBox(
+                      width: 118,
+                      height: 118,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: 1),
+                        duration: const Duration(milliseconds: 1100),
+                        curve: Curves.easeOutCubic,
+                        builder: (_, v, __) => CustomPaint(painter: _DonutPainter([for (final m in _mix) m.$3], [for (final m in _mix) m.$4], v)),
+                      ),
+                    ),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: Column(children: [
+                        for (final m in _mix)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            child: Row(children: [
+                              Container(width: 10, height: 10, decoration: BoxDecoration(color: m.$4, shape: BoxShape.circle)),
+                              const SizedBox(width: 8),
+                              Expanded(child: Text(m.$1, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14))),
+                              Text('${(m.$3 * 100).round()}%', style: TextStyle(color: PColors.slate, fontWeight: FontWeight.w700, fontSize: 13)),
+                            ]),
+                          ),
+                      ]),
+                    ),
+                  ]),
+                ]),
               ),
-            ]),
+            ),
           ),
-          const SizedBox(height: 18),
-          const _Title('Let your AI build and manage a portfolio', 'Long-term goals keep going for as long as you need them.'),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: _FloatCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [HIcon(Hi.sparkles, size: 18, color: PColors.blue), const SizedBox(width: 8), Text('You to the Guardian', style: TextStyle(color: PColors.slate, fontSize: 13))]),
-              const SizedBox(height: 10),
-              const Text('“I want to start investing for the long term. Work out an approach that suits me, build my portfolio, and explain every pick.”', style: TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w500)),
-            ])),
+            child: _Rise(
+              delay: 260,
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(24)),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  HIcon(Hi.robot, color: PColors.blue, size: 22),
+                  const SizedBox(width: 12),
+                  const Expanded(child: Text('Spread across four holdings, so no single pick decides your result. Every choice comes with a plain reason.', style: TextStyle(fontWeight: FontWeight.w600, height: 1.4))),
+                ]),
+              ),
+            ),
           ),
+          const SizedBox(height: 22),
+          const _Title('Let the Guardian build your portfolio', 'Tell it your goal. It suggests a mix and explains each pick. You approve before anything is bought.'),
+          const SizedBox(height: 12),
         ]),
       );
 }
 
-class _OnePlacePage extends StatelessWidget {
+class _DonutPainter extends CustomPainter {
+  final List<double> parts;
+  final List<Color> colors;
+  final double t;
+  _DonutPainter(this.parts, this.colors, this.t);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final rect = Rect.fromLTWH(9, 9, s.width - 18, s.height - 18);
+    var start = -math.pi / 2;
+    final total = parts.fold<double>(0, (a, b) => a + b);
+    for (var i = 0; i < parts.length; i++) {
+      final sweep = parts[i] / total * 2 * math.pi * t;
+      canvas.drawArc(rect, start + 0.04, math.max(0, sweep - 0.08), false, Paint()..color = colors[i]..style = PaintingStyle.stroke..strokeWidth = 18..strokeCap = StrokeCap.round);
+      start += sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DonutPainter o) => o.t != t;
+}
+
+/// Page 3: stocks, crypto and football in one wallet, on Base and Solana.
+class _OnePlacePage extends StatefulWidget {
   const _OnePlacePage();
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-        child: Column(children: [
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
-            child: _FloatCard(angle: -0.015, child: Column(children: [
-              _tickerRow('Tesla', 'Stock · Base', '\$212.40', '+1.8%', const Color(0xFFE31937), 'T'),
-              const SizedBox(height: 12),
-              _tickerRow('Bitcoin', 'Crypto', '\$98,120', '+0.9%', const Color(0xFFF7931A), 'B'),
-              const SizedBox(height: 12),
-              _tickerRow('Arsenal', 'Football', '71.4', '+2.3%', const Color(0xFFD62828), 'AR'),
-            ])),
+  State<_OnePlacePage> createState() => _OnePlaceState();
+}
+
+class _OnePlaceState extends State<_OnePlacePage> {
+  int _tab = 0;
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(milliseconds: 2200), (_) => setState(() => _tab = (_tab + 1) % 3));
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <List<Widget>>[
+      [_tickerRow('Tesla', 'Stock on Base', '\$212.40', '+1.8%', const Color(0xFFE31937), 'T'), const SizedBox(height: 12), _tickerRow('Apple', 'Stock on Base', '\$231.40', '+1.2%', const Color(0xFF1D1D1F), 'A')],
+      [_tickerRow('Bitcoin', 'Crypto', '\$98,120', '+0.9%', const Color(0xFFF7931A), 'B'), const SizedBox(height: 12), _tickerRow('Solana', 'Crypto', '\$152.10', '+3.1%', const Color(0xFF9945FF), 'S')],
+      [_tickerRow('Arsenal', 'Football club', '71.4', '+2.3%', const Color(0xFFD62828), 'AR'), const SizedBox(height: 12), _tickerRow('Real Madrid', 'Football club', '74.9', '+0.6%', const Color(0xFF3A5BD9), 'RM')],
+    ];
+    return SingleChildScrollView(
+      child: Column(children: [
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: _Rise(
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: _cardBox(),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _PageTabs(index: _tab),
+                const SizedBox(height: 16),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0.05, 0), end: Offset.zero).animate(a), child: c)),
+                  child: Column(key: ValueKey(_tab), children: rows[_tab]),
+                ),
+              ]),
+            ),
           ),
-          const SizedBox(height: 26),
-          const _Title('Stocks, crypto and football in one wallet', 'Receive SOL and USDC, follow top traders, and watch clubs and their players, all in one app.'),
+        ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22),
+          child: _Rise(
+            delay: 240,
+            child: Row(children: [
+              Expanded(child: _ChainChip(logo: const BaseLogo(size: 26), name: 'Base', sub: 'USDC and stocks')),
+              const SizedBox(width: 10),
+              Expanded(child: _ChainChip(logo: const SolanaLogo(size: 26), name: 'Solana', sub: 'SOL and USDC')),
+            ]),
+          ),
+        ),
+        const SizedBox(height: 22),
+        const _Title('Stocks, crypto and football in one wallet', 'Hold tokenized stocks on Base, receive SOL and USDC on Solana, and follow clubs and their players.'),
+        const SizedBox(height: 12),
+      ]),
+    );
+  }
+}
+
+class _PageTabs extends StatelessWidget {
+  final int index;
+  const _PageTabs({required this.index});
+  @override
+  Widget build(BuildContext context) {
+    const labels = ['Stocks', 'Crypto', 'Football'];
+    return Row(children: [
+      for (var i = 0; i < 3; i++)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 260),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+            decoration: BoxDecoration(color: i == index ? PColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(99), border: Border.all(color: i == index ? PColors.ink : PColors.line, width: 1.4)),
+            child: Text(labels[i], style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: i == index ? Colors.white : PColors.navy)),
+          ),
+        ),
+    ]);
+  }
+}
+
+class _ChainChip extends StatelessWidget {
+  final Widget logo;
+  final String name, sub;
+  const _ChainChip({required this.logo, required this.name, required this.sub});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: PColors.line)),
+        child: Row(children: [
+          Container(width: 40, height: 40, decoration: BoxDecoration(color: PColors.mist, shape: BoxShape.circle), child: Center(child: logo)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(name, style: const TextStyle(fontWeight: FontWeight.w800)), Text(sub, style: TextStyle(color: PColors.slate, fontSize: 11.5))])),
         ]),
       );
 }

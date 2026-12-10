@@ -35,26 +35,6 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         PCard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Appearance', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'system', label: Text('System'), icon: Icon(Icons.brightness_auto_rounded)),
-                  ButtonSegment(value: 'light', label: Text('Light'), icon: Icon(Icons.light_mode_rounded)),
-                  ButtonSegment(value: 'dark', label: Text('Dark'), icon: Icon(Icons.dark_mode_rounded)),
-                ],
-                selected: {s.themeMode},
-                showSelectedIcon: false,
-                onSelectionChanged: (v) => s.setThemeMode(v.first),
-              ),
-            ),
-          ]),
-        ),
-        const SizedBox(height: 16),
-        PCard(
           padding: const EdgeInsets.symmetric(vertical: 4),
           child: Column(children: [
             _Item(Icons.lan_outlined, 'Network', AppConfig.networkName),

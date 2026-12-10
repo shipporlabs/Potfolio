@@ -5,18 +5,24 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../services/api.dart';
 import '../services/checkout_service.dart';
+import '../services/coincircuit_service.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/brand.dart';
+import '../widgets/chain_logos.dart';
+import '../widgets/hi.dart';
+import '../widgets/asset_ui.dart';
+import '../widgets/pill_button.dart';
 import '../widgets/stock_widgets.dart';
 
 /// Add money: pay in local currency (bank transfer, mobile money) or USDC on
 /// Base through Light checkout, or send USDC straight to your own wallet.
-class AddMoneyScreen extends StatefulWidget {
-  const AddMoneyScreen({super.key});
+class LightDepositScreen extends StatefulWidget {
+  const LightDepositScreen({super.key});
   @override
-  State<AddMoneyScreen> createState() => _AddMoneyScreenState();
+  State<LightDepositScreen> createState() => _AddMoneyScreenState();
 }
 
 const _countries = {
@@ -43,7 +49,7 @@ IconData _methodIcon(String m) => const {
     }[m] ??
     Icons.payments_rounded;
 
-class _AddMoneyScreenState extends State<AddMoneyScreen> {
+class _AddMoneyScreenState extends State<LightDepositScreen> {
   double _amount = 50;
   final _amountCtl = TextEditingController(text: '50');
   String? _secret;
@@ -877,4 +883,183 @@ class _OwnWalletCard extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Add money, powered by CoinCircuit: pick Base or Solana and get your own funding address.
+/// Bank and mobile-money deposits stay one tap away.
+class AddMoneyScreen extends StatefulWidget {
+  const AddMoneyScreen({super.key});
+  @override
+  State<AddMoneyScreen> createState() => _DepositState();
+}
+
+class _DepositState extends State<AddMoneyScreen> {
+  final _cc = CoinCircuitService(WorkerApi());
+  bool _solana = false;
+  bool _loading = true, _enabled = false, _sandbox = false;
+  String? _error;
+  final Map<String, String> _addr = {};
+
+  String get _chain => _solana ? 'solana' : 'base';
+
+  @override
+  void initState() {
+    super.initState();
+    _boot();
+  }
+
+  Future<void> _boot() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final st = await _cc.status();
+      _enabled = st.enabled;
+      _sandbox = st.sandbox;
+      if (_enabled) await _fetch();
+    } catch (e) {
+      _error = e is ApiException ? e.message : 'Could not reach the server. Check your connection.';
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _fetch() async {
+    if (_addr.containsKey(_chain)) return;
+    final token = await context.read<AppState>().auth.idToken();
+    _addr[_chain] = await _cc.funding(_chain, token);
+  }
+
+  Future<void> _switch(bool sol) async {
+    setState(() {
+      _solana = sol;
+      _error = null;
+    });
+    if (!_enabled || _addr.containsKey(_chain)) return;
+    setState(() => _loading = true);
+    try {
+      await _fetch();
+    } catch (e) {
+      _error = e is ApiException ? e.message : 'Could not get an address. Try again.';
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = _addr[_chain];
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 28), children: [
+              Row(children: [RoundHi(Hi.back, onTap: () => Navigator.maybePop(context)), const Spacer()]),
+              const SizedBox(height: 16),
+              Text('Add money', style: display(34)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Text('Powered by ', style: TextStyle(color: PColors.slate)),
+                const Text('CoinCircuit', style: TextStyle(fontWeight: FontWeight.w800)),
+                if (_sandbox) ...[const SizedBox(width: 8), Tag('Test mode', bg: PColors.clayTint, fg: PColors.clay)],
+              ]),
+              const SizedBox(height: 20),
+              Row(children: [
+                Expanded(child: _Net(label: 'Base', sub: 'USDC', logo: const BaseLogo(size: 30), on: !_solana, onTap: () => _switch(false))),
+                const SizedBox(width: 12),
+                Expanded(child: _Net(label: 'Solana', sub: 'USDC or SOL', logo: const SolanaLogo(size: 30), on: _solana, onTap: () => _switch(true))),
+              ]),
+              const SizedBox(height: 18),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
+                child: KeyedSubtree(
+                  key: ValueKey('$_chain$_loading${a != null}$_enabled'),
+                  child: _loading
+                      ? const Padding(padding: EdgeInsets.symmetric(vertical: 60), child: Center(child: CircularProgressIndicator()))
+                      : !_enabled
+                          ? _Notice(_error ?? 'Funding by address is not switched on yet. Bank and mobile-money deposits below still work.')
+                          : _error != null || a == null
+                              ? _Notice(_error ?? 'No address yet.', retry: _boot)
+                              : _AddressCard(address: a, solana: _solana),
+                ),
+              ),
+              const SizedBox(height: 18),
+              PillButton('Bank transfer or mobile money', style: PillStyle.outline, icon: Hi.bank, onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LightDepositScreen()))),
+              const SizedBox(height: 14),
+              Text(
+                'Send only ${_solana ? 'SOL or USDC on Solana' : 'USDC on Base'} to this address. Other coins or networks can be lost. Funds sent here go to Potfolio\'s CoinCircuit balance first, so they may take a little while to show in your wallet.',
+                style: TextStyle(color: PColors.slate, fontSize: 12.5, height: 1.45),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Net extends StatelessWidget {
+  final String label, sub;
+  final Widget logo;
+  final bool on;
+  final VoidCallback onTap;
+  const _Net({required this.label, required this.sub, required this.logo, required this.on, required this.onTap});
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(24), border: Border.all(color: on ? PColors.blue : PColors.line, width: on ? 2 : 1.4)),
+          child: Row(children: [
+            Container(width: 46, height: 46, decoration: BoxDecoration(color: PColors.mist, shape: BoxShape.circle), child: Center(child: logo)),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)), Text(sub, style: TextStyle(color: PColors.slate, fontSize: 12))])),
+          ]),
+        ),
+      );
+}
+
+class _AddressCard extends StatelessWidget {
+  final String address;
+  final bool solana;
+  const _AddressCard({required this.address, required this.solana});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(32), border: Border.all(color: PColors.line)),
+        child: Column(children: [
+          Row(children: [
+            solana ? const SolanaLogo(size: 22) : const BaseLogo(size: 22),
+            const SizedBox(width: 8),
+            Text(solana ? 'Your Solana deposit address' : 'Your Base deposit address', style: const TextStyle(fontWeight: FontWeight.w700)),
+          ]),
+          const SizedBox(height: 16),
+          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: PColors.line)), child: QrImageView(data: address, size: 180, backgroundColor: Colors.white)),
+          const SizedBox(height: 14),
+          SelectableText(address, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5, height: 1.5)),
+          const SizedBox(height: 14),
+          PillButton('Copy address', style: PillStyle.blue, icon: Hi.copy, onTap: () async {
+            await Clipboard.setData(ClipboardData(text: address));
+            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Address copied')));
+          }),
+        ]),
+      );
+}
+
+class _Notice extends StatelessWidget {
+  final String text;
+  final VoidCallback? retry;
+  const _Notice(this.text, {this.retry});
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(24)),
+        child: Column(children: [
+          Text(text, style: TextStyle(color: PColors.navy, height: 1.45)),
+          if (retry != null) TextButton(onPressed: retry, child: const Text('Try again')),
+        ]),
+      );
 }

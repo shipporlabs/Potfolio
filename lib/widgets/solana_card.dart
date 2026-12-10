@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'brand.dart';
+import 'chain_logos.dart';
 import 'hi.dart';
 import 'stock_widgets.dart';
 
@@ -19,7 +20,6 @@ class SolanaCard extends StatefulWidget {
 
 class _SolanaCardState extends State<SolanaCard> {
   bool _busy = false;
-  static const _purple = Color(0xFF9945FF);
 
   Future<void> _create() async {
     setState(() => _busy = true);
@@ -69,7 +69,7 @@ class _SolanaCardState extends State<SolanaCard> {
         child: a == null
             ? Column(children: [
                 Row(children: [
-                  Container(width: 42, height: 42, decoration: BoxDecoration(color: _purple.withValues(alpha: 0.14), shape: BoxShape.circle), child: const Center(child: Text('S', style: TextStyle(color: _purple, fontWeight: FontWeight.w900, fontSize: 18)))),
+                  const ChainBadge(solana: true, size: 42),
                   const SizedBox(width: 12),
                   const Expanded(child: Text('Solana wallet', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
                 ]),
@@ -80,7 +80,7 @@ class _SolanaCardState extends State<SolanaCard> {
               ])
             : Column(children: [
                 Row(children: [
-                  Container(width: 42, height: 42, decoration: BoxDecoration(color: _purple.withValues(alpha: 0.14), shape: BoxShape.circle), child: const Center(child: Text('S', style: TextStyle(color: _purple, fontWeight: FontWeight.w900, fontSize: 18)))),
+                  const ChainBadge(solana: true, size: 42),
                   const SizedBox(width: 12),
                   const Expanded(child: Text('Solana wallet', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
                   IconButton(tooltip: 'Refresh', onPressed: s.refreshSolana, icon: HIcon(Hi.swap, size: 20)),
