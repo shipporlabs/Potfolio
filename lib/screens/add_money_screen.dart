@@ -978,9 +978,9 @@ class _DepositState extends State<AddMoneyScreen> {
                   child: _loading
                       ? const Padding(padding: EdgeInsets.symmetric(vertical: 60), child: Center(child: CircularProgressIndicator()))
                       : !_enabled
-                          ? _Notice(_error ?? 'Funding by address is not switched on yet. Bank and mobile-money deposits below still work.')
+                          ? _DepositNotice(_error ?? 'Funding by address is not switched on yet. Bank and mobile-money deposits below still work.')
                           : _error != null || a == null
-                              ? _Notice(_error ?? 'No address yet.', retry: _boot)
+                              ? _DepositNotice(_error ?? 'No address yet.', retry: _boot)
                               : _AddressCard(address: a, solana: _solana),
                 ),
               ),
@@ -1049,10 +1049,10 @@ class _AddressCard extends StatelessWidget {
       );
 }
 
-class _Notice extends StatelessWidget {
+class _DepositNotice extends StatelessWidget {
   final String text;
   final VoidCallback? retry;
-  const _Notice(this.text, {this.retry});
+  const _DepositNotice(this.text, {this.retry});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.all(18),
