@@ -21,6 +21,14 @@ ALLOWED_ORIGINS = "*"
 #   npx wrangler secret put LIGHT_SIGNING_KEY   # contents of light-signing.key (PEM)
 #   npx wrangler secret put TWELVE_DATA_KEY     # optional, for non-US prices and charts
 
+# CoinCircuit funding addresses (off until the key is set; sandbox by default):
+#   npx wrangler secret put COINCIRCUIT_API_KEY          # sandbox test key from Developer > API Keys
+#   npx wrangler secret put COINCIRCUIT_WEBHOOK_SECRET   # webhook signing secret
+#   COINCIRCUIT_BASE = "https://api.coincircuit.io"      # set in [vars] with a live key
+# Club badges and player photos (TheSportsDB, paid key needed before launch):
+#   npx wrangler secret put THESPORTSDB_KEY
+# Solana balances use the public RPC unless you set SOLANA_RPC in [vars] (a paid RPC is better at scale).
+
 # Real trading on Base mainnet (tokenized stocks <-> USDC via 0x):
 #   npx wrangler secret put ZEROX_API_KEY       # free key from https://dashboard.0x.org
 #   npx wrangler secret put GAS_WALLET_KEY      # 0x… private key of a NEW wallet holding ~$10-20 of ETH on Base (pays users' network fees)

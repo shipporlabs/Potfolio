@@ -12,6 +12,7 @@ import '../services/auth_service.dart';
 import '../services/checkout_service.dart';
 import '../services/guardian_service.dart';
 import '../services/pot_repository.dart';
+import '../services/solana_wallet.dart';
 import '../services/stocks_service.dart';
 import '../services/offramp_service.dart';
 import '../services/trade_service.dart';
@@ -26,6 +27,7 @@ class AppState extends ChangeNotifier {
   late final GuardianService guardian = GuardianService(api);
   late final CheckoutService checkout = CheckoutService(api);
   final WalletService wallet = WalletService();
+  final SolanaWallet solWallet = SolanaWallet();
   late final TradeService trade = TradeService(api, wallet, auth.idToken);
   late final OfframpService offramp = OfframpService(api);
 
@@ -47,6 +49,8 @@ class AppState extends ChangeNotifier {
   bool hideBalances = false;
   List<ActivityItem> activity = [];
   Map<String, BigInt> holdings = {}; // token contract -> raw units in the wallet
+  String? solAddress; // separate Solana wallet (receive and balances only for now)
+  double? solSol, solUsdc;
 
   AppUser? get user => auth.user.value;
 
@@ -58,8 +62,29 @@ class AppState extends ChangeNotifier {
     eligible = p.getBool('eligible_v1') ?? false;
     themeMode = p.getString('theme_mode') ?? 'system';
     hideBalances = p.getBool('hide_balances') ?? false;
+    try {
+      solAddress = await solWallet.address();
+    } catch (_) {}
     ready = true;
     notifyListeners();
+    if (solAddress != null) refreshSolana();
+  }
+
+  Future<void> createSolanaWallet() async {
+    solAddress = await solWallet.create();
+    notifyListeners();
+    refreshSolana();
+  }
+
+  Future<void> refreshSolana() async {
+    final a = solAddress;
+    if (a == null) return;
+    final b = await solWallet.balances(a);
+    if (b != null) {
+      solSol = b.sol;
+      solUsdc = b.usdc;
+      notifyListeners();
+    }
   }
 
   Future<void> toggleHideBalances() async {

@@ -8,6 +8,7 @@ import '../config.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/brand.dart';
+import '../widgets/solana_card.dart';
 import '../widgets/stock_widgets.dart';
 import 'add_money_screen.dart';
 import 'send_screen.dart';
@@ -128,6 +129,7 @@ class _WalletScreenState extends State<WalletScreen> {
         if (a != null) IconButton(tooltip: 'Refresh balance', onPressed: s.refreshBalances, icon: const Icon(Icons.refresh_rounded)),
       ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
+        const SolanaCard(),
         if (a == null) ...[
           PCard(
             color: PColors.cream,

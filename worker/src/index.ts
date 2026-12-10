@@ -18,6 +18,7 @@
  *  POST /gas/topup           (auth)      tiny ETH top-up so USDC-only wallets can pay network fees
  *  /offramp/*                            cash out USDC to bank / mobile money via Paycrest (see offramp.ts)
  *  GET  /clubs, /clubs/players?club_id=  football club valuations (Mirai, read-only)
+ *  GET /coincircuit/status, POST /coincircuit/funding|webhook   CoinCircuit funding addresses (sandbox first, off until COINCIRCUIT_API_KEY is set)
  *  GET  /clubs/media, /clubs/img          club badges and player photos (TheSportsDB, secret THESPORTSDB_KEY)
  *  GET  /crypto/markets, /crypto/chart   CoinGecko prices and charts (secret COINGECKO_API_KEY)
  *  GET  /traders, /traders/trades        top on-chain traders of a token and a wallet's recent trades (CoinGecko)
@@ -31,11 +32,13 @@ import { runInsights } from './insights';
 import { tradeQuote, tradeDiag, gasTopup, TradeError, type TradeEnv } from './trade';
 import { cryptoMarkets, cryptoChart, topTraders, walletTrades, CgError, type CgEnv } from './coingecko';
 import { getClubs, getPlayers, ClubError, type ClubsEnv } from './clubs';
+import { ccEnabled, ccSandbox, fundingAddress, handleCcWebhook, CcError, type CcEnv } from './coincircuit';
+import { solBalances, SolError, type SolEnv } from './solana';
 import { clubMedia, clubImage, SdbError, type SdbEnv } from './sportsdb';
 import { getBackups, putBackup, BackupError, type BackupEnv } from './wallet_backup';
 import { institutions, verify, rate as offrampRate, createOrder, orderStatus, OfframpError, type OfframpEnv } from './offramp';
 
-export interface Env extends TradeEnv, OfframpEnv, BackupEnv, ClubsEnv, CgEnv, SdbEnv {
+export interface Env extends TradeEnv, OfframpEnv, BackupEnv, ClubsEnv, CgEnv, SdbEnv, CcEnv, SolEnv {
   AI: Ai;
   KV: KVNamespace;
   FIREBASE_PROJECT_ID: string;
@@ -259,6 +262,18 @@ export default {
         res = json(await getClubs(env, ctx), 200, { 'cache-control': 'public, max-age=5' });
       } else if (req.method === 'GET' && p === '/clubs/players') {
         res = json(await getPlayers(url.searchParams.get('club_id') ?? '', env, ctx), 200, { 'cache-control': 'public, max-age=30' });
+      } else if (req.method === 'GET' && p === '/sol/balances') {
+        res = json(await solBalances(url.searchParams.get('address') ?? '', env), 200, { 'cache-control': 'public, max-age=15' });
+      } else if (req.method === 'GET' && p === '/coincircuit/status') {
+        res = json({ enabled: ccEnabled(env), sandbox: ccSandbox(env) }, 200, { 'cache-control': 'public, max-age=60' });
+      } else if (req.method === 'POST' && p === '/coincircuit/funding') {
+        const uid = await requireUser(req, env);
+        const { chain } = (await req.json()) as { chain?: string };
+        res = json(await fundingAddress(uid, String(chain ?? ''), env), 200, { 'cache-control': 'no-store' });
+      } else if (req.method === 'POST' && p === '/coincircuit/webhook') {
+        const raw = await req.text();
+        if (!(await handleCcWebhook(req, raw, env))) throw new HttpError(401, 'Bad signature');
+        res = json({ ok: true });
       } else if (req.method === 'GET' && p === '/clubs/media') {
         res = json(await clubMedia(url.searchParams.get('name') ?? '', url.searchParams.get('players') === '1', url.origin, env, ctx), 200, { 'cache-control': 'public, max-age=3600' });
       } else if (req.method === 'GET' && p === '/clubs/img') {
@@ -298,7 +313,7 @@ export default {
       Object.entries(c).forEach(([k, v]) => res.headers.set(k, v));
       return res;
     } catch (e) {
-      const status = e instanceof HttpError || e instanceof TradeError || e instanceof OfframpError || e instanceof BackupError || e instanceof ClubError || e instanceof CgError || e instanceof SdbError ? e.status : 500;
+      const status = e instanceof HttpError || e instanceof TradeError || e instanceof OfframpError || e instanceof BackupError || e instanceof ClubError || e instanceof CgError || e instanceof SdbError || e instanceof SolError || e instanceof CcError ? e.status : 500;
       const message = e instanceof Error ? e.message : 'Server error';
       return json({ error: message }, status, c);
     }

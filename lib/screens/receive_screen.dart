@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../config.dart';
 import '../services/api.dart';
+import '../services/solana_wallet.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/amount_pad.dart';
@@ -13,14 +14,14 @@ import '../widgets/hi.dart';
 import '../widgets/stock_widgets.dart';
 import 'wallet_screen.dart';
 
-/// What can be received. USDC on Base is live. Solana needs a Solana wallet, which is not set up yet,
-/// so those options show their state instead of an address.
+/// What can be received: USDC on Base (Base wallet), and SOL or USDC on Solana (Solana wallet).
 enum ReceiveAsset { usdcBase, usdcSolana, sol }
 
 extension ReceiveAssetX on ReceiveAsset {
   String get title => switch (this) { ReceiveAsset.usdcBase => 'USDC', ReceiveAsset.usdcSolana => 'USDC', ReceiveAsset.sol => 'SOL' };
   String get network => switch (this) { ReceiveAsset.usdcBase => 'Base', ReceiveAsset.usdcSolana => 'Solana', ReceiveAsset.sol => 'Solana' };
-  bool get live => this == ReceiveAsset.usdcBase;
+  bool get live => true;
+  bool get isSolana => this != ReceiveAsset.usdcBase;
   Color get color => switch (this) { ReceiveAsset.usdcBase => const Color(0xFF2775CA), ReceiveAsset.usdcSolana => const Color(0xFF2775CA), ReceiveAsset.sol => const Color(0xFF9945FF) };
 }
 
@@ -69,26 +70,35 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
     return '${_usd.toStringAsFixed(2)} USDC';
   }
 
-  /// EIP-681 payment request: opens in wallets that support it, and carries the amount.
-  String? _link(String addr) {
-    if (_asset != ReceiveAsset.usdcBase) return null;
-    final raw = BigInt.from((_usd * 1e6).round());
-    final chain = AppConfig.isMainnet ? 8453 : 84532;
-    final base = 'ethereum:${AppConfig.usdc}@$chain/transfer?address=$addr';
-    return _usd > 0 ? '$base&uint256=$raw' : base;
+  /// Payment request link: EIP-681 for Base USDC, Solana Pay for SOL and Solana USDC.
+  String _link(String addr) {
+    final amt = _usd;
+    switch (_asset) {
+      case ReceiveAsset.usdcBase:
+        final chain = AppConfig.isMainnet ? 8453 : 84532;
+        final base = 'ethereum:${AppConfig.usdc}@$chain/transfer?address=$addr';
+        return amt > 0 ? '$base&uint256=${BigInt.from((amt * 1e6).round())}' : base;
+      case ReceiveAsset.usdcSolana:
+        return 'solana:$addr?${amt > 0 ? 'amount=${amt.toStringAsFixed(6)}&' : ''}spl-token=${SolanaWallet.usdcMint}';
+      case ReceiveAsset.sol:
+        final p = _solUsd;
+        final sol = (p != null && p > 0 && amt > 0) ? (amt / p) : 0.0;
+        return sol > 0 ? 'solana:$addr?amount=${sol.toStringAsFixed(6)}' : 'solana:$addr';
+    }
   }
 
   void _create() {
-    final addr = context.read<AppState>().address;
-    final link = addr == null ? null : _link(addr);
-    if (link == null) return;
+    final st = context.read<AppState>();
+    final addr = _asset.isSolana ? st.solAddress : st.address;
+    if (addr == null) return;
+    final link = _link(addr);
     HapticFeedback.mediumImpact();
     final note = _note.text.trim();
     showModalBottomSheet(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (c) => _LinkSheet(link: link, amount: _usd, note: note, address: addr!),
+      builder: (c) => _LinkSheet(link: link, amount: _usd, note: note, address: addr, asset: _asset),
     );
   }
 
@@ -103,7 +113,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
             ListTile(
               leading: CircleAvatar(backgroundColor: a.color, child: Text(a.title[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
               title: Text('${a.title} on ${a.network}', style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text(a.live ? 'Ready' : 'Needs a Solana wallet (not set up yet)'),
+              subtitle: Text(a.isSolana ? 'Solana wallet' : 'Base wallet'),
               trailing: a == _asset ? const Icon(Icons.check_rounded, color: PColors.blue) : null,
               onTap: () {
                 setState(() => _asset = a);
@@ -118,8 +128,9 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final addr = context.watch<AppState>().address;
-    final canCreate = _asset.live && addr != null;
+    final st = context.watch<AppState>();
+    final addr = _asset.isSolana ? st.solAddress : st.address;
+    final canCreate = addr != null;
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0B),
       body: Stack(children: [
@@ -181,7 +192,7 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                   const Icon(Icons.swap_horiz_rounded, size: 16, color: Color(0xFF9096A5)),
                 ]),
                 const Spacer(),
-                if (addr == null && _asset.live)
+                if (addr == null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                     child: GestureDetector(
@@ -189,25 +200,12 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(color: const Color(0xFF1B1B1E), borderRadius: BorderRadius.circular(16)),
-                        child: const Row(children: [
-                          Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF9096A5), size: 20),
-                          SizedBox(width: 10),
-                          Expanded(child: Text('Create your wallet first. Tap to set it up.', style: TextStyle(color: Color(0xFFC3C7D2), fontSize: 13.5))),
+                        child: Row(children: [
+                          const Icon(Icons.account_balance_wallet_outlined, color: Color(0xFF9096A5), size: 20),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(_asset.isSolana ? 'Create your Solana wallet first. Tap to set it up.' : 'Create your wallet first. Tap to set it up.', style: const TextStyle(color: Color(0xFFC3C7D2), fontSize: 13.5))),
                         ]),
                       ),
-                    ),
-                  ),
-                if (!_asset.live)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                    child: Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(color: const Color(0xFF1B1B1E), borderRadius: BorderRadius.circular(16)),
-                      child: Row(children: [
-                        const Icon(Icons.info_outline_rounded, color: Color(0xFF9096A5), size: 20),
-                        const SizedBox(width: 10),
-                        const Expanded(child: Text('Solana receiving isn’t switched on yet. Request USDC on Base for now.', style: TextStyle(color: Color(0xFFC3C7D2), fontSize: 13.5, height: 1.35))),
-                      ]),
                     ),
                   ),
                 Padding(
@@ -266,11 +264,13 @@ class _ReceiveScreenState extends State<ReceiveScreen> {
 class _LinkSheet extends StatelessWidget {
   final String link, address, note;
   final double amount;
-  const _LinkSheet({required this.link, required this.address, required this.note, required this.amount});
+  final ReceiveAsset asset;
+  const _LinkSheet({required this.link, required this.address, required this.note, required this.amount, required this.asset});
 
   @override
   Widget build(BuildContext context) {
-    final label = amount > 0 ? 'Request for ${money(amount)} USDC on Base' : 'Receive USDC on Base';
+    final what = '${asset.title} on ${asset.network}';
+    final label = amount > 0 ? 'Request for ${money(amount)} of $what' : 'Receive $what';
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
@@ -286,7 +286,7 @@ class _LinkSheet extends StatelessWidget {
           const SizedBox(height: 12),
           SelectableText(address, textAlign: TextAlign.center, style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5)),
           const SizedBox(height: 6),
-          Text('Only send USDC on Base to this address. Other networks and tokens can be lost.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: PColors.slate)),
+          Text('Only send ${asset.title} on ${asset.network} to this address. Other networks and tokens can be lost.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: PColors.slate)),
           const SizedBox(height: 16),
           Row(children: [
             Expanded(
