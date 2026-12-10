@@ -4,620 +4,373 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Potfolio · Invest, send, gift and cash out</title>
-<meta name="description" content="Potfolio is a wallet and investing app. Buy tokenized stocks, hold USDC on Base and SOL on Solana, send and gift to friends, and cash out to your bank, with an AI Guardian that explains every move.">
-<meta name="theme-color" content="#FBF6EE">
+<meta name="description" content="Potfolio is a wallet and investing app. Buy tokenized stocks, hold USDC and SOL, send and gift to friends, and cash out to your bank. Create a free account in minutes.">
+<meta name="theme-color" content="#0052FF">
 <meta property="og:title" content="Potfolio · Invest, send, gift and cash out">
-<meta property="og:description" content="Don’t just save towards what you want to buy. Build towards the wealth you want to create. AI strategies you can buy and sell on Base.">
+<meta property="og:description" content="One wallet for stocks, crypto and dollars. Create a free account in minutes.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://potfolio.xyz">
 <meta property="og:site_name" content="Potfolio">
 <meta property="og:image" content="https://potfolio.xyz/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Potfolio: Your ambition deserves an investment strategy. $100,000 in 10 years from about $771 a month.">
+<meta property="og:image:alt" content="Potfolio: invest, send, gift and cash out from one wallet.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://potfolio.xyz/og.png">
 <meta name="twitter:title" content="Potfolio · Invest, send, gift and cash out">
-<meta name="twitter:description" content="Name a financial ambition, see what it takes each month, and buy and sell an AI-built stock strategy on Base.">
+<meta name="twitter:description" content="One wallet for stocks, crypto and dollars. Create a free account in minutes.">
 <link rel="icon" type="image/svg+xml" href="/assets/mark-tile.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>try{var t=localStorage.getItem('pf-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
-:root{--ink:#0A1A3A;--surface:#fff;--navy:#0A1A3A;--blue:#0052FF;--mid:#4D86FF;--sky:#99B9FF;--clay:#D9653B;--sun:#FFC94A;--cream:#FBF6EE;--mist:#F3F6FC;--line:#E8E2D6;--slate:#5B6475;--gain:#0B8A5C}
-:root[data-theme=dark]{--navy:#E8ECF6;--cream:#070B16;--mist:#151D30;--line:#222C44;--slate:#98A2B8;--surface:#0F1626;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--navy:#E8ECF6;--cream:#070B16;--mist:#151D30;--line:#222C44;--slate:#98A2B8;--surface:#0F1626;color-scheme:dark}}
-body,.nav .bar,.tk,.panel,.partners,.faq details,.mock,.chip{transition:background-color .35s ease,color .35s ease}
-.theme-t{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:var(--mist);color:var(--navy);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.theme-t:hover{transform:rotate(-20deg) scale(1.06)}
-.theme-t svg{width:20px;height:20px}
-.theme-t .moon{display:none}
-:root[data-theme=dark] .theme-t .sun{display:none}:root[data-theme=dark] .theme-t .moon{display:block}
-.lockup img{transition:none}
-:root[data-theme=dark] .lockup img{content:url(/assets/mark-dark.svg)}
-/* bright brand fills keep light-mode ink text in both themes */
-.band .in,.sp:nth-child(4),.sp:nth-child(5),.fcard:nth-of-type(4){--navy:#0A1A3A;--slate:#4A5468;--line:#E8E2D6;--surface:#fff;--mist:#F3F6FC;--cream:#FBF6EE;color:var(--ink)}
-:root[data-theme=dark] .partners,:root[data-theme=dark] .tk span.l{background:#EEF1F8}
-.navr{display:flex;align-items:center;gap:8px}
+:root{--ink:#0A1A3A;--blue:#0052FF;--blue2:#003FC4;--mid:#4D86FF;--sky:#99B9FF;--ice:#E6EFFF;--clay:#D9653B;--sun:#FFC94A;--mist:#F3F6FC;--line:#E3E8F2;--slate:#5B6475;--gain:#0B8A5C;--loss:#D93B3B}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--navy);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
 img{display:block;max-width:100%}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-.d{font-family:'Inter Tight',Inter,sans-serif;font-weight:900;letter-spacing:-.045em;line-height:.95;margin:0}
-.eyebrow{margin:0;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.d{font-family:'Inter Tight',Inter,sans-serif;font-weight:800;letter-spacing:-.04em;line-height:1;margin:0}
+.eyebrow{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
 .lead{margin:0;font-size:19px;line-height:1.55;color:var(--slate)}
-.small{font-size:12px;color:var(--slate)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:58px;padding:0 24px;border-radius:999px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .2s ease,box-shadow .2s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:56px;padding:0 28px;border-radius:999px;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-2px)}
-.btn .pi{width:22px;height:22px}
-.btn small{display:block;font-size:11px;font-weight:600;opacity:.75;line-height:1;text-align:left}
-.btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 24px rgba(0,82,255,.28)}
-.btn-navy{background:var(--navy);color:var(--cream)}
-.btn-white{background:var(--surface);color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
-.btn-navy[data-apk] .pi{color:#3DDC84}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 12px 28px rgba(0,82,255,.30)}
+.btn-blue:hover{background:var(--blue2)}
+.btn-ghost{background:rgba(255,255,255,.75);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);backdrop-filter:blur(8px)}
+.btn-white{background:#fff;color:var(--blue)}
+.btn-line{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.word{font-family:'Inter Tight',sans-serif;font-weight:800;letter-spacing:-.05em;font-size:25px;line-height:1;white-space:nowrap}
+.donut{display:inline-block;width:.6em;height:.6em;vertical-align:-.04em;margin:0 .02em}
+.lockup{display:flex;align-items:center;gap:9px;text-decoration:none}
+.lockup img{width:32px;height:32px}
 
 /* nav */
-.nav{position:fixed;top:14px;left:0;right:0;z-index:50}
-.nav .in{max-width:1180px;margin:0 auto;padding:0 14px}
-.nav .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--surface);border-radius:20px;padding:10px 10px 10px 18px;box-shadow:0 8px 30px rgba(10,26,58,.08)}
-.lockup{display:flex;align-items:center;gap:10px;text-decoration:none}
-.lockup img{width:34px;height:34px}
-.word{font-family:'Inter Tight',sans-serif;font-weight:900;letter-spacing:-.05em;font-size:26px;line-height:1;white-space:nowrap}
-.donut{display:inline-block;width:.6em;height:.6em;vertical-align:-.04em;margin:0 .02em}
-.navlinks{display:flex;gap:26px}
-.navlinks a{text-decoration:none;font-weight:700;font-size:15px}
-.navlinks a:hover{color:var(--blue)}
+.nav{position:fixed;top:12px;left:0;right:0;z-index:50}
+.nav .bar{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 8px 30px rgba(10,26,58,.08),inset 0 0 0 1px rgba(255,255,255,.7);width:calc(100% - 24px)}
+.links{display:flex;gap:28px}
+.links a{text-decoration:none;font-weight:600;font-size:15px;color:var(--ink)}
+.links a:hover{color:var(--blue)}
+.nav .btn{height:44px;padding:0 20px;font-size:15px;box-shadow:none}
 
 /* hero */
-.hero{padding:110px 0 30px}
-.blocks{display:flex;flex-direction:column;gap:12px}
-.blk{display:flex;align-items:center;justify-content:center;border-radius:22px;min-height:clamp(78px,11vw,150px);padding:0 18px;opacity:0;transform:translateY(30px) scale(.98);animation:up .7s cubic-bezier(.2,.8,.2,1) forwards}
-.blk .d{font-size:clamp(46px,9.4vw,132px);text-align:center}
-.blk:nth-child(1){background:var(--ink);color:#fff;animation-delay:.05s}
-.blk:nth-child(2){background:var(--blue);color:#fff;animation-delay:.15s}
-.blk:nth-child(3){background:var(--sky);color:var(--ink);animation-delay:.25s}
-.blk:nth-child(4){background:var(--sun);color:var(--ink);animation-delay:.35s}
-.row2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:stretch}
-.row2 .side{background:var(--clay);color:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;padding:0 clamp(16px,3vw,44px)}
-.row2 .side .d{font-size:clamp(46px,9.4vw,132px)}
-@keyframes up{to{opacity:1;transform:none}}
-.hero-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;margin-top:30px}
-.hero-foot .lead{max-width:520px;color:var(--navy);opacity:.8}
-.ctas{display:flex;flex-wrap:wrap;gap:10px}
-.ios-note{display:none;margin-top:14px;background:var(--surface);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.55;max-width:560px;box-shadow:inset 0 0 0 1px var(--line)}
+.hero{position:relative;padding:150px 0 0;background:linear-gradient(180deg,#CFE0FF 0%,#E6EFFF 38%,#fff 78%);overflow:hidden}
+.hero-in{text-align:center;position:relative;z-index:2}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,82,255,.12);margin-bottom:22px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--gain);box-shadow:0 0 0 4px rgba(11,138,92,.18)}
+.hero h1{font-size:clamp(44px,6.4vw,84px);max-width:980px;margin:0 auto}
+.hero h1 em{font-style:normal;color:var(--blue)}
+.hero .lead{max-width:600px;margin:22px auto 0;color:#3E4A63}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
+.assure{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin:22px 0 0;padding:0;list-style:none;font-size:14px;font-weight:600;color:#3E4A63}
+.assure li::before{content:'✓';color:var(--blue);font-weight:800;margin-right:7px}
+.ios-note{display:none;margin:16px auto 0;background:#fff;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.55;max-width:520px;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
 .ios-note.show{display:block}
 
-/* ticker */
-.ticker{margin-top:44px}
-.ticker p{margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--slate)}
-.track{display:flex;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.belt{display:flex;gap:10px;padding-right:10px;flex-shrink:0;animation:belt 38s linear infinite}
-.tk{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:16px;padding:10px 16px 10px 10px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line)}
-.tk span.l{width:34px;height:34px;border-radius:10px;background:var(--mist);display:flex;align-items:center;justify-content:center}
-.tk span.l img{width:22px;height:22px}
-.tk b{font-size:15px}
-.tk i{font-style:normal;font-size:13px;font-weight:700;color:var(--gain)}
-@keyframes belt{to{transform:translateX(-100%)}}
-.scroll-cue{display:flex;justify-content:center;margin-top:34px}
-.scroll-cue a{display:inline-flex;gap:8px;align-items:center;background:var(--surface);border-radius:999px;padding:10px 18px;font-weight:800;font-size:13px;letter-spacing:.12em;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
-.scroll-cue a span{animation:bob 1.4s ease-in-out infinite;display:inline-block}
-@keyframes bob{50%{transform:translateY(4px)}}
+/* floating characters (original shapes) */
+.bl{position:absolute;z-index:1;animation:fl 7s ease-in-out infinite}
+.bl svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 18px rgba(10,26,58,.16))}
+.b1{left:3%;top:210px;width:92px;animation-delay:-1s}
+.b2{right:4%;top:200px;width:104px;animation-delay:-3s}
+.b3{left:9%;top:470px;width:70px;animation-delay:-2s}
+.b4{right:9%;top:500px;width:86px;animation-delay:-4s}
+@keyframes fl{50%{transform:translateY(-16px) rotate(3deg)}}
 
-/* stacked feature cards */
-.deck{padding:60px 0 40px}
-.deck-head{margin-bottom:28px}
-.fcard{position:sticky;border-radius:34px;min-height:min(78vh,620px);padding:clamp(26px,4vw,56px);display:grid;grid-template-columns:1.05fr 1fr;gap:36px;align-items:center;margin-bottom:26px;box-shadow:0 -10px 40px rgba(10,26,58,.10);overflow:hidden}
-.fcard:nth-of-type(1){top:96px;background:var(--blue);color:#fff}
-.fcard:nth-of-type(2){top:112px;background:var(--ink);color:#fff}
-.fcard:nth-of-type(3){top:128px;background:var(--clay);color:#fff}
-.fcard:nth-of-type(4){top:144px;background:var(--sky);color:var(--ink)}
-.fcard .num{font-family:'Inter Tight',Inter,sans-serif;font-weight:900;font-size:15px;letter-spacing:.14em;opacity:.7}
-.fcard h3{font-size:clamp(44px,6.4vw,92px);text-transform:uppercase;margin:16px 0 18px}
-.fcard p{margin:0;font-size:18px;line-height:1.55;opacity:.9;max-width:460px}
-.mock{background:var(--surface);color:var(--navy);border-radius:26px;padding:22px;box-shadow:0 30px 60px rgba(0,0,0,.18);transform:rotate(2deg)}
-.fcard:nth-of-type(even) .mock{transform:rotate(-2deg)}
-.mock .k{font-size:12px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.1em}
-.pbar{height:12px;border-radius:12px;background:var(--mist);overflow:hidden}
-.pbar i{display:block;height:100%;border-radius:12px;background:var(--blue)}
-.al{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EEF1F7}
-.al .sw{width:12px;height:12px;border-radius:4px}
-.al b{font-size:15px}
-.al span{font-size:13px;color:var(--slate);flex:1}
-.receipt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--mist);margin-top:10px}
-.receipt .ok{width:34px;height:34px;border-radius:50%;background:#E8F8EF;color:var(--gain);display:flex;align-items:center;justify-content:center;font-weight:900}
+/* phones */
+.stage{position:relative;z-index:2;display:flex;justify-content:center;align-items:flex-end;gap:0;margin-top:56px;height:640px}
+.phone{position:relative;width:292px;height:600px;border-radius:44px;border:9px solid var(--ink);background:#fff;overflow:hidden;flex:none;box-shadow:0 40px 80px rgba(10,26,58,.22)}
+.phone .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:14px;background:var(--ink);z-index:5}
+.ph-l{transform:translateX(34px) translateY(46px) rotate(-6deg);z-index:1}
+.ph-c{z-index:3;height:640px;margin:0 -6px}
+.ph-r{transform:translateX(-34px) translateY(46px) rotate(6deg);z-index:1}
+.scr{position:absolute;inset:0;padding:40px 16px 0;display:flex;flex-direction:column}
+/* home screen */
+.home{background:linear-gradient(180deg,#0A3FD6 0%,var(--blue) 46%,#fff 46.2%)}
+.home .top{color:#fff;display:flex;justify-content:space-between;align-items:center}
+.home .top small{display:block;font-size:11px;opacity:.75}
+.home .top b{font-size:14px}
+.av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+.bal{text-align:center;color:#fff;margin-top:16px}
+.bal small{font-size:12px;opacity:.8}
+.bal .d{font-size:42px;margin-top:4px}
+.bal span{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:999px}
+.acts{display:flex;justify-content:space-around;margin-top:16px}
+.acts div{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:10.5px;font-weight:600}
+.acts svg{width:44px;height:44px;padding:11px;border-radius:50%;background:rgba(255,255,255,.18);stroke:#fff}
+.sheet{margin:20px -16px 0;background:#fff;border-radius:26px 26px 0 0;padding:16px;flex:1;box-shadow:0 -8px 24px rgba(10,26,58,.08)}
+.sheet h4{margin:0 0 4px;font-family:'Inter Tight',sans-serif;font-size:16px;font-weight:800;display:flex;justify-content:space-between}
+.sheet h4 span{font:600 11px Inter,sans-serif;color:var(--blue)}
+.rw{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EEF1F7;font-size:12px}
+.rw:first-of-type{border-top:0}
+.lg{width:32px;height:32px;border-radius:50%;background:var(--mist);display:flex;align-items:center;justify-content:center;flex:none;font-weight:800;font-size:11px;color:#fff}
+.lg img{width:19px;height:19px}
+.rw div{flex:1;min-width:0}.rw b{display:block;font-size:12.5px}.rw em{font-style:normal;font-size:10.5px;color:#6B7896}
+.rw .r{text-align:right;flex:none}.rw .r b{font-variant-numeric:tabular-nums}
+.up{color:var(--gain);font-size:10.5px;font-weight:700}.dn{color:var(--loss);font-size:10.5px;font-weight:700}
+/* discover screen */
+.disc h3{margin:0;font-family:'Inter Tight',sans-serif;font-size:24px;font-weight:800}
+.srch{margin-top:12px;height:38px;border-radius:19px;background:#F1F3F8;display:flex;align-items:center;padding:0 14px;font-size:12px;color:#8A93A8}
+.sec-h{margin:18px 0 4px;font-weight:800;font-size:13px;display:flex;justify-content:space-between}
+.sec-h span{color:var(--blue);font-size:11px;font-weight:600}
+/* confirm sheet */
+.conf{background:#E8ECF4}
+.conf .dim{position:absolute;inset:0;background:linear-gradient(#DDE3EF,#CBD3E3)}
+.conf .sh{position:absolute;left:0;right:0;bottom:0;top:120px;background:#fff;border-radius:30px 30px 0 0;padding:18px 16px;text-align:center}
+.cq{width:46px;height:46px;border-radius:50%;background:var(--ink);margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font:800 20px 'Inter Tight',sans-serif}
+.sh h5{margin:10px 0 2px;font-size:14px;font-weight:800}
+.sh p{margin:0;font-size:11px;color:#6B7896}
+.sh .amt{font-family:'Inter Tight',sans-serif;font-weight:800;font-size:26px;margin-top:10px;letter-spacing:-.03em}
+.kv{margin-top:12px;border:1px solid #E7EBF3;border-radius:14px;padding:4px 12px;text-align:left}
+.kv div{display:flex;justify-content:space-between;padding:8px 0;font-size:11px;border-top:1px solid #F0F2F8}
+.kv div:first-child{border-top:0}.kv span{color:#6B7896}.kv b{font-weight:700}
+.cbtn{margin-top:14px;height:44px;border-radius:22px;background:var(--ink);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+/* floating cards on the hero */
+.fc{position:absolute;z-index:6;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 18px 40px rgba(10,26,58,.18);display:flex;align-items:center;gap:12px;font-size:13px;animation:fl 6s ease-in-out infinite}
+.fc b{display:block;font-size:14px}.fc em{font-style:normal;font-size:11px;color:#6B7896}
+.fc .ok{width:36px;height:36px;border-radius:50%;background:#E3F6EA;color:var(--gain);display:flex;align-items:center;justify-content:center;font-weight:800}
+.fc1{left:calc(50% - 520px);top:140px;animation-delay:-2s}
+.fc2{right:calc(50% - 520px);top:280px}
+.sample{margin:64px 0 0;padding-bottom:24px;text-align:center;font-size:12px;color:var(--slate)}
 
-/* calculator */
-#take{padding:90px 0}
-.calc{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.panel{background:var(--surface);border-radius:30px;padding:28px}
-.panel.dark{background:var(--ink);color:#fff}
-.chip{height:40px;padding:0 16px;border:0;border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;background:var(--cream);color:var(--navy)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.sc{border-radius:20px;padding:16px;background:rgba(255,255,255,.08)}
-.sc.on{background:var(--sun);color:var(--ink)}
-
-/* band */
-.band{padding:24px 0 80px}
-.band .in{background:var(--sun);border-radius:34px;padding:clamp(28px,5vw,64px);display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
-.band h2{font-size:clamp(40px,5.6vw,80px)}
-.pts{display:flex;flex-direction:column;gap:12px}
-.pt{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.55);border-radius:20px;padding:16px 18px}
-.pt .ic{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--sun);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.pt b{display:block;font-size:17px;margin-bottom:2px}
-.pt span{font-size:14px;line-height:1.45}
-
+/* sections */
+.sec{padding:96px 0}
+.head{text-align:center;max-width:720px;margin:0 auto 48px}
+.head h2{font-size:clamp(38px,5.4vw,68px)}
+.head .lead{margin-top:16px}
 /* steps */
-.steps{padding:40px 0 90px}
-.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 20px 18px;scrollbar-width:none}
-.rail::-webkit-scrollbar{display:none}
-.sp{scroll-snap-align:start;flex:0 0 min(78vw,330px);min-height:420px;border-radius:30px;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
-.sp:nth-child(1){background:var(--ink);color:#fff}
-.sp:nth-child(2){background:var(--clay);color:#fff}
-.sp:nth-child(3){background:var(--blue);color:#fff}
-.sp:nth-child(4){background:var(--sky)}
-.sp:nth-child(5){background:var(--sun)}
-.sp .n{font-family:'Inter Tight',Inter,sans-serif;font-weight:900;font-size:68px;line-height:1;opacity:.9}
-.sp h4{font-family:'Inter Tight',Inter,sans-serif;font-weight:900;font-size:32px;letter-spacing:-.03em;line-height:1;margin:0 0 10px;text-transform:uppercase}
-.sp p{margin:0;font-size:15px;line-height:1.5;opacity:.9}
-
-/* partners + faq + cta */
-.partners{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(28px,6vw,72px);background:var(--surface);border-radius:30px;padding:30px}
-.faq{padding:90px 0}
-.faq details{background:var(--surface);border-radius:22px;padding:0 24px;margin-bottom:12px}
-summary{list-style:none;cursor:pointer;padding:22px 0;font-size:19px;font-weight:800;display:flex;justify-content:space-between;gap:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--mist);border-radius:30px;padding:30px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+.step .n{width:46px;height:46px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font:800 18px 'Inter Tight',sans-serif}
+.step h3{margin:0 0 8px;font:800 28px 'Inter Tight',sans-serif;letter-spacing:-.03em}
+.step p{margin:0;font-size:16px;line-height:1.5;color:var(--slate)}
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.tile{border-radius:32px;padding:30px;position:relative;overflow:hidden;min-height:280px;display:flex;flex-direction:column}
+.tile h3{margin:0 0 10px;font:800 clamp(26px,3vw,36px) 'Inter Tight',sans-serif;letter-spacing:-.035em;line-height:1.05}
+.tile p{margin:0;font-size:16px;line-height:1.5;max-width:380px}
+.t1{grid-column:span 4;background:var(--blue);color:#fff}
+.t2{grid-column:span 2;background:var(--ink);color:#fff}
+.t3{grid-column:span 2;background:var(--ice)}
+.t4{grid-column:span 2;background:var(--sun)}
+.t5{grid-column:span 2;background:var(--mist)}
+.t1 p,.t2 p{opacity:.9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:22px}
+.chips span{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;font-size:13px}
+.chips span i{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.chips img{width:17px;height:17px}
+.mini{margin-top:auto;background:#fff;color:var(--ink);border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:13px}
+.mini b{display:block}.mini em{font-style:normal;font-size:11px;color:#6B7896}
+.coinrow{display:flex;gap:-6px;margin-top:auto;padding-top:20px}
+.coinrow i{font-style:normal;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 12px Inter,sans-serif;margin-right:-8px;box-shadow:0 0 0 3px var(--ice)}
+/* ticker */
+.ticker{padding:10px 0 0}
+.track{display:flex;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.belt{display:flex;gap:10px;padding-right:10px;flex-shrink:0;animation:belt 40s linear infinite}
+.tk{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 18px 10px 10px;white-space:nowrap;box-shadow:inset 0 0 0 1px var(--line);font-weight:700;font-size:15px}
+.tk span{width:34px;height:34px;border-radius:10px;background:var(--mist);display:flex;align-items:center;justify-content:center}
+.tk img{width:22px;height:22px}
+@keyframes belt{to{transform:translateX(-100%)}}
+/* safety */
+.safe{background:var(--ink);color:#fff;border-radius:40px;padding:clamp(30px,5vw,64px);display:grid;grid-template-columns:1fr 1.1fr;gap:36px;align-items:center}
+.safe h2{font-size:clamp(36px,4.8vw,60px)}
+.safe .eyebrow{color:var(--sky)}
+.pts{display:flex;flex-direction:column;gap:12px}
+.pt{background:rgba(255,255,255,.07);border-radius:22px;padding:18px 20px}
+.pt b{display:block;font-size:17px;margin-bottom:4px}
+.pt span{font-size:14.5px;line-height:1.5;color:#C3D0EC}
+/* faq */
+.faq{max-width:820px;margin:0 auto}
+details{background:var(--mist);border-radius:22px;padding:0 24px;margin-bottom:10px}
+summary{list-style:none;cursor:pointer;padding:20px 0;font-size:18px;font-weight:700;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:'+';width:30px;height:30px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;transition:transform .25s}
-details[open] summary::after{transform:rotate(45deg);background:var(--sun)}
-details p{margin:0 0 22px;font-size:17px;line-height:1.6;color:var(--slate)}
+summary::after{content:'+';width:30px;height:30px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg);background:var(--blue);color:#fff}
+details p{margin:0 0 20px;font-size:16px;line-height:1.6;color:var(--slate)}
+/* final cta */
 .cta{padding:0 0 60px}
-.cta .in{background:var(--ink);color:#fff;border-radius:38px;padding:clamp(34px,6vw,80px);text-align:center;position:relative;overflow:hidden}
-.cta h2{font-size:clamp(46px,7vw,104px)}
-.cta .ring{position:absolute;width:420px;height:420px;opacity:.10;right:-120px;top:-140px}
-footer{padding:20px 0 50px}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.cta .in{background:linear-gradient(160deg,var(--blue) 0%,#0A3FD6 100%);color:#fff;border-radius:44px;padding:clamp(40px,7vw,96px) 24px;text-align:center;position:relative;overflow:hidden}
+.cta h2{font-size:clamp(40px,6.4vw,84px);max-width:760px;margin:0 auto}
+.cta .lead{color:#CCDCFF;margin:18px auto 30px;max-width:480px}
+.cta .ring{position:absolute;width:460px;height:460px;opacity:.10;right:-130px;top:-150px}
+footer{padding:12px 0 44px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.foot nav{display:flex;flex-wrap:wrap;gap:22px;font-weight:600;font-size:15px}
+.foot nav a{text-decoration:none}
+.small{font-size:12px;line-height:1.6;color:var(--slate);margin:18px 0 0}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .reveal.in{opacity:1;transform:none}
-@media (max-width:900px){
-  .navlinks{display:none}
-  .fcard{grid-template-columns:1fr;min-height:auto;position:relative;top:auto!important}
-  .mock{transform:none!important}
-  .calc,.band .in{grid-template-columns:1fr}
-  .row2 .side{padding:0 14px}
-  .blk .d,.row2 .side .d{font-size:clamp(40px,11vw,60px)}
-}
 
-/* revamp */
-.sec{padding:80px 0}
-.about{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,64px);align-items:start}
-.about h2{font-size:clamp(42px,6vw,88px)}
-.about .lead{margin-top:20px;max-width:560px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}
-.fact{background:var(--surface);border-radius:22px;padding:18px;box-shadow:inset 0 0 0 1px var(--line)}
-.fact .d{font-size:44px}
-.fact span{display:block;margin-top:6px;font-size:13px;font-weight:600;color:var(--slate)}
-.pillars{display:flex;flex-direction:column;gap:12px}
-.pill{border-radius:26px;padding:22px 24px;display:flex;gap:16px;align-items:flex-start}
-.pill b{display:block;font-family:'Inter Tight',sans-serif;font-weight:900;font-size:26px;letter-spacing:-.03em;line-height:1.05;margin-bottom:6px}
-.pill span{font-size:15px;line-height:1.5;opacity:.92}
-.pill i{font-style:normal;font-family:'Inter Tight',sans-serif;font-weight:900;font-size:15px;letter-spacing:.14em;opacity:.7;padding-top:6px}
-.pill:nth-child(1){background:var(--blue);color:#fff}
-.pill:nth-child(2){background:var(--ink);color:#fff}
-.pill:nth-child(3){background:var(--sun);color:var(--ink)}
-.flags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-.flags span{background:var(--surface);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line)}
-/* tabbed demo */
-.demo-head{max-width:760px;margin-bottom:26px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.tab{height:46px;padding:0 20px;border-radius:999px;border:0;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--surface);color:var(--navy);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s,color .2s}
-.tab[aria-selected=true]{background:var(--navy);color:var(--cream)}
-.demo{background:var(--mist);border-radius:36px;padding:clamp(22px,4vw,52px);display:none;grid-template-columns:1fr auto;gap:clamp(24px,5vw,70px);align-items:center}
-.demo.on{display:grid}
-.demo h3{font-size:clamp(36px,5vw,64px);margin:0 0 16px}
-.demo p{margin:0;font-size:18px;line-height:1.55;color:var(--slate);max-width:480px}
-.ticks{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
-.ticks li{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:15px}
-.ticks li::before{content:'✓';width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0;margin-top:1px}
-.phone{width:290px;height:560px;border-radius:42px;border:9px solid #0A1A3A;background:var(--cream);overflow:hidden;position:relative;box-shadow:0 30px 60px rgba(10,26,58,.22);flex:none}
-.phone .scr{position:absolute;inset:0;padding:22px 16px 0;display:flex;flex-direction:column;color:#fff}
-.phone .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:22px;border-radius:14px;background:#0A1A3A;z-index:3}
-.phone.blue .scr{background:var(--blue)}
-.phone.dark .scr{background:#0A1A3A}
-.phone.light .scr{background:#F3F6FC;color:#0A1A3A}
-.ph-t{text-align:center;font-weight:700;font-size:13px;margin-top:18px}
-.ph-amt{text-align:center;font-family:'Inter Tight',sans-serif;font-weight:900;font-size:54px;letter-spacing:-.03em;margin-top:18px;line-height:1}
-.ph-sub{text-align:center;font-size:12px;opacity:.75;margin-top:6px}
-.ph-pills{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-.ph-pills b{font-size:11px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.18)}
-.ph-pills b.a{background:#fff;color:#0052FF}
-.ph-key{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;padding-bottom:6px}
-.ph-key span{height:38px;display:flex;align-items:center;justify-content:center;font-family:'Inter Tight',sans-serif;font-weight:800;font-size:19px}
-.ph-btn{height:42px;border-radius:13px;background:#fff;color:#0052FF;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.ph-btn.b{background:var(--blue);color:#fff}
-.ph-card{background:#fff;color:#0A1A3A;border-radius:16px;padding:6px 12px;margin-top:12px}
-.ph-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #EEF1F7;font-size:12px}
-.ph-row:first-child{border-top:0}
-.ph-row .dt{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:10px;flex:none}
-.ph-row div{flex:1;min-width:0}.ph-row div b{display:block;font-size:12.5px}.ph-row div em{font-style:normal;font-size:10.5px;color:#6B7896}
-.ph-row>b{font-size:12px}
-/* markets */
-.mk{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.mcard{border-radius:30px;padding:26px;min-height:340px;display:flex;flex-direction:column}
-.mcard:nth-child(1){background:var(--blue);color:#fff}
-.mcard:nth-child(2){background:var(--ink);color:#fff}
-.mcard:nth-child(3){background:var(--clay);color:#fff}
-.mcard h3{font-size:clamp(34px,4vw,52px);text-transform:uppercase;margin:12px 0 10px}
-.mcard p{margin:0;font-size:15px;line-height:1.55;opacity:.92}
-.tag{display:inline-flex;align-self:flex-start;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.2)}
-.tag.live{background:#fff;color:#0B8A5C}
-.mcard ul{list-style:none;margin:auto 0 0;padding:18px 0 0;display:flex;flex-wrap:wrap;gap:6px}
-.mcard li{font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.16)}
-/* money in and out */
-.coins{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
-.coin{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:999px;padding:8px 18px 8px 8px;box-shadow:inset 0 0 0 1px var(--line);font-weight:800}
-.coin i{font-style:normal;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:900}
-.coin small{display:block;font-size:11px;font-weight:600;color:var(--slate)}
-/* roadmap */
-.road{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
-.rd{background:var(--surface);border-radius:24px;padding:20px;box-shadow:inset 0 0 0 1px var(--line)}
-.rd b{display:block;font-size:17px;margin:10px 0 6px}
-.rd span.s{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--mist)}
-.rd span.s.on{background:#E8F8EF;color:#0B8A5C}
-.rd p{margin:0;font-size:14px;line-height:1.5;color:var(--slate)}
-@media (max-width:900px){.about,.demo,.mk{grid-template-columns:1fr}.demo.on{display:grid}.phone{margin:0 auto}.road{grid-template-columns:1fr 1fr}.facts{grid-template-columns:1fr 1fr 1fr}}
-@media (max-width:520px){.road{grid-template-columns:1fr}.fact .d{font-size:34px}}
-@media (prefers-reduced-motion:reduce){.blk,.reveal{animation:none;opacity:1;transform:none;transition:none}.belt{animation:none}}
+@media (max-width:1240px){.fc{display:none}.b1,.b2{width:70px}.b3,.b4{display:none}}
+@media (max-width:900px){
+  .links{display:none}
+  .hero{padding-top:120px}
+  .ph-l,.ph-r{display:none}
+  .stage{height:600px;margin-top:64px}
+  .sample{margin-top:24px}
+  .bl{display:none}
+  .steps{grid-template-columns:1fr}
+  .bento{grid-template-columns:1fr}
+  .t1,.t2,.t3,.t4,.t5{grid-column:auto}
+  .safe{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.bl,.fc,.belt{animation:none}.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
-<header class="nav"><div class="in"><div class="bar">
+<header class="nav"><div class="bar">
   <a class="lockup" href="/" aria-label="Potfolio home"><img src="/assets/mark.svg" alt=""><span class="word">p<span class="donut" data-donut></span>tfolio</span></a>
-  <nav class="navlinks" aria-label="Sections"><a href="#about">About</a><a href="#what">What we do</a><a href="#markets">Markets</a><a href="#features">Investing</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
-  <div class="navr">
-    <button class="theme-t" id="themeT" type="button" aria-label="Switch light or dark mode">
-      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
-      <svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>
-    </button>
-    <a class="btn btn-navy" style="height:44px;padding:0 20px;font-size:15px" href="/app/">Try it out</a>
-  </div>
-</div></div></header>
+  <nav class="links" aria-label="Sections"><a href="#how">How it works</a><a href="#features">What you get</a><a href="#safety">Safety</a><a href="#faq">FAQ</a></nav>
+  <a class="btn btn-blue" href="/app/">Create account</a>
+</div></header>
 
-<section class="hero"><div class="wrap">
-  <div class="blocks">
-    <div class="blk"><span class="d">Invest.</span></div>
-    <div class="blk"><span class="d">Send.</span></div>
-    <div class="row2 blk" style="background:none;padding:0"><div class="blk" style="background:var(--sky);color:var(--ink);animation-delay:.25s;margin:0"><span class="d">Gift.</span></div><div class="side"><span class="d">↗</span></div></div>
-    <div class="blk"><span class="d">Cash out.</span></div>
-  </div>
-  <div class="hero-foot">
-    <p class="lead">Potfolio is a wallet and investing app. Buy tokenized stocks, hold USDC on Base and SOL on Solana, send money or a share of a stock to a friend, and cash out to your bank. An AI Guardian explains every move.</p>
-    <div>
-      <div class="ctas">
-        <a class="btn btn-blue" href="/app/">Get started</a>
-        <a class="btn btn-navy" href="/download/potfolio.apk" data-apk><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><span><small>Download for</small>Android</span></a>
-        <button class="btn btn-white" type="button" data-ios><svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span><small>Coming to</small>iPhone</span></button>
-      </div>
-      <div class="ios-note" data-ios-note>The iPhone app is coming to the App Store. Until then: open <b>potfolio.xyz/app</b> in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. It installs like an app.</div>
+<section class="hero">
+  <div class="bl b1" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 8c20 0 42 14 42 38 0 26-18 46-42 46S8 72 8 46C8 22 30 8 50 8z" fill="#4D86FF"/><circle cx="38" cy="50" r="5" fill="#0A1A3A"/><circle cx="62" cy="50" r="5" fill="#0A1A3A"/></svg></div>
+  <div class="bl b2" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 6c9 0 12 8 20 24 10 20 24 22 24 42 0 14-10 22-44 22S6 86 6 72c0-20 14-22 24-42C38 14 41 6 50 6z" fill="#FFC94A"/><circle cx="38" cy="62" r="11" fill="#fff" stroke="#0A1A3A" stroke-width="4"/><circle cx="62" cy="62" r="11" fill="#fff" stroke="#0A1A3A" stroke-width="4"/><circle cx="40" cy="62" r="4" fill="#0A1A3A"/><circle cx="64" cy="62" r="4" fill="#0A1A3A"/></svg></div>
+  <div class="bl b3" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 4C62 24 90 40 90 66c0 18-18 30-40 30S10 84 10 66C10 40 38 24 50 4z" fill="#D9653B"/><rect x="34" y="52" width="9" height="18" rx="4.5" fill="#0A1A3A"/><rect x="58" y="52" width="9" height="18" rx="4.5" fill="#0A1A3A"/></svg></div>
+  <div class="bl b4" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#99B9FF"/><circle cx="36" cy="46" r="5" fill="#0A1A3A"/><circle cx="64" cy="46" r="5" fill="#0A1A3A"/><path d="M36 66c8 8 20 8 28 0" stroke="#0A1A3A" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div>
+
+  <div class="wrap hero-in">
+    <span class="pill"><i></i>Private testing is open</span>
+    <h1 class="d">One wallet for <em>stocks, crypto</em> and cash.</h1>
+    <p class="lead">Invest, send, gift and cash out from one simple app. Your keys stay on your device.</p>
+    <div class="ctas">
+      <a class="btn btn-blue" href="/app/">Create free account</a>
+      <a class="btn btn-ghost" href="/app/">Sign in</a>
     </div>
+    <ul class="assure"><li>Free to start</li><li>You approve every move</li><li>Your keys, your money</li></ul>
+    <div class="ios-note" data-ios-note>The iPhone app is coming to the App Store. Until then: open <b>potfolio.xyz/app</b> in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</div>
   </div>
-  <div class="ticker" aria-label="Tokenized stocks on Base">
-    <p>Trade tokenized stocks on Base</p>
-    <div class="track"><div class="belt" id="belt"></div><div class="belt" aria-hidden="true" id="belt2"></div></div>
-  </div>
-  <div class="scroll-cue"><a href="#features">SCROLL <span>↓</span></a></div>
-</div></section>
 
-<section class="sec" id="about"><div class="wrap">
-  <div class="about">
-    <div class="reveal">
-      <p class="eyebrow" style="color:var(--clay);margin-bottom:14px">About us</p>
-      <h2 class="d">We help you own, not just save.</h2>
-      <p class="lead">Saving keeps money still. Owning puts it to work. Potfolio turns what you earn into what you own: stocks, crypto and dollars in wallets that only you control, with plain-language help at every step.</p>
-      <p class="lead">We started Potfolio as a goal planner and a hackathon project. Now we are building it into a real product for people who earn, send and invest across borders, starting in Nigeria, Kenya and Ghana.</p>
-      <div class="facts">
-        <div class="fact"><div class="d">2</div><span>wallets: Base and Solana</span></div>
-        <div class="fact"><div class="d">3</div><span>markets: stocks, crypto, football</span></div>
-        <div class="fact"><div class="d">1</div><span>app for all of it</span></div>
-      </div>
+  <div class="wrap" style="position:relative">
+    <div class="fc fc1" aria-hidden="true"><span class="ok">✓</span><div><b>Gift sent</b><em>0.12 Tesla share to Ada</em></div></div>
+    <div class="fc fc2" aria-hidden="true"><span class="ok" style="background:#E6EFFF;color:#0052FF">↓</span><div><b>+$250.00 received</b><em>USDC · Just now</em></div></div>
+    <div class="stage">
+      <!-- discover -->
+      <div class="phone ph-l" aria-hidden="true"><span class="notch"></span><div class="scr disc">
+        <h3>Discover</h3>
+        <div class="srch">⌕&nbsp; Search stocks, crypto, clubs</div>
+        <div class="sec-h">Popular stocks<span>See all</span></div>
+        <div class="rw"><span class="lg"><img src="/assets/logos/logo-apple.svg" alt=""></span><div><b>Apple</b><em>AAPLc</em></div><div class="r"><b>$231.40</b><span class="up">▲ 1.2%</span></div></div>
+        <div class="rw"><span class="lg"><img src="/assets/logos/logo-nvidia.svg" alt=""></span><div><b>Nvidia</b><em>NVDAc</em></div><div class="r"><b>$142.10</b><span class="up">▲ 2.4%</span></div></div>
+        <div class="rw"><span class="lg"><img src="/assets/logos/logo-tesla.svg" alt=""></span><div><b>Tesla</b><em>TSLAc</em></div><div class="r"><b>$248.10</b><span class="dn">▼ 0.4%</span></div></div>
+        <div class="sec-h">Top gainers<span>See all</span></div>
+        <div class="rw"><span class="lg"><img src="/assets/logos/logo-coinbase.svg" alt=""></span><div><b>Coinbase</b><em>COINc</em></div><div class="r"><b>$301.55</b><span class="up">▲ 2.2%</span></div></div>
+        <div class="rw"><span class="lg"><img src="/assets/logos/logo-shopify.svg" alt=""></span><div><b>Shopify</b><em>SHOPc</em></div><div class="r"><b>$112.80</b><span class="up">▲ 1.1%</span></div></div>
+      </div></div>
+      <!-- home -->
+      <div class="phone ph-c" aria-hidden="true"><span class="notch"></span><div class="scr home">
+        <div class="top"><div style="display:flex;align-items:center;gap:9px"><span class="av">T</span><div><small>Good morning,</small><b>Tunde</b></div></div><span class="av">🔔︎</span></div>
+        <div class="bal"><small>Total balance</small><div class="d">$1,248.30</div><span>↗ +2.4% this week</span></div>
+        <div class="acts">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Send</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Receive</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M5 12v9h14v-9"/></svg>Gift</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/></svg>Cash out</div>
+        </div>
+        <div class="sheet">
+          <h4>Your assets<span>See all</span></h4>
+          <div class="rw"><span class="lg"><img src="/assets/logos/logo-tesla.svg" alt=""></span><div><b>Tesla</b><em>0.12 sh</em></div><div class="r"><b>$29.77</b><span class="dn">▼ 0.4%</span></div></div>
+          <div class="rw"><span class="lg" style="background:#7A5CF5">S</span><div><b>Solana</b><em>1.40 SOL</em></div><div class="r"><b>$238.56</b><span class="up">▲ 3.1%</span></div></div>
+          <div class="rw"><span class="lg" style="background:#2775CA">$</span><div><b>USDC</b><em>Base</em></div><div class="r"><b>$412.60</b><span class="up" style="color:#6B7896">$1.00</span></div></div>
+        </div>
+      </div></div>
+      <!-- confirm -->
+      <div class="phone ph-r" aria-hidden="true"><span class="notch"></span><div class="scr conf"><div class="dim"></div>
+        <div class="sh">
+          <div class="cq">$</div><h5>Confirm transaction</h5><p>Review before sending</p>
+          <div class="amt">25.00 USDC</div><p>≈ $25.00 USD</p>
+          <div class="kv"><div><span>From</span><b>Main wallet</b></div><div><span>To</span><b>0x7a3f…c91e</b></div><div><span>Network</span><b>Base</b></div><div><span>Fee</span><b style="color:#0B8A5C">Paid by Potfolio</b></div></div>
+          <div class="cbtn">Slide to send</div>
+        </div>
+      </div></div>
     </div>
-    <div class="pillars reveal">
-      <div class="pill"><i>01</i><div><b>Your keys, your money</b><span>Wallet keys are made on your device. We never hold your funds or see your key.</span></div></div>
-      <div class="pill"><i>02</i><div><b>Explained, not hidden</b><span>The AI Guardian says what it picked, why, and what could go wrong. You approve every move.</span></div></div>
-      <div class="pill"><i>03</i><div><b>Money that moves</b><span>Send to anyone, gift a stock to someone you love, and cash out to a bank when you need it.</span></div></div>
-    </div>
-  </div>
-</div></section>
-
-<section class="sec" id="what" style="padding-top:20px"><div class="wrap">
-  <div class="demo-head reveal"><p class="eyebrow" style="color:var(--blue);margin-bottom:14px">What we do</p><h2 class="d" style="font-size:clamp(40px,5.6vw,80px)">Money that moves at your pace.</h2></div>
-  <div class="tabs" role="tablist" aria-label="What Potfolio does">
-    <button class="tab" role="tab" aria-selected="true" data-t="send" type="button">Send &amp; gift</button>
-    <button class="tab" role="tab" aria-selected="false" data-t="invest" type="button">Invest</button>
-    <button class="tab" role="tab" aria-selected="false" data-t="cash" type="button">Cash out</button>
-    <button class="tab" role="tab" aria-selected="false" data-t="wallet" type="button">Two wallets</button>
-  </div>
-
-  <div class="demo on" data-p="send">
-    <div><h3 class="d">Send money. Gift a stock.</h3><p>Send USDC to any wallet in seconds. Or gift shares: the stock comes out of what you hold and lands in your friend’s wallet, with a receipt for both of you.</p>
-      <ul class="ticks"><li>Quick amounts and a clean keypad</li><li>Pick which stock to gift from your holdings</li><li>No wallet yet? Send them a gift link</li><li>Network fees are covered by Potfolio on Base</li></ul></div>
-    <div class="phone blue" aria-hidden="true"><span class="notch"></span><div class="scr">
-      <div class="ph-t">Send USDC · Gift a stock</div>
-      <div class="ph-amt">$25</div><div class="ph-sub">To 0x7a3f…c91e</div>
-      <div class="ph-pills"><b>$10</b><b class="a">$25</b><b>$50</b><b>$100</b></div>
-      <div style="margin-top:14px;background:rgba(255,255,255,.14);border-radius:14px;padding:10px 12px;font-size:12px;font-weight:700">Tesla · 0.12 sh held<div style="font-weight:500;opacity:.8;font-size:11px;margin-top:2px">Gifts come out of your shares</div></div>
-      <div class="ph-key"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
-      <div class="ph-btn">Review and send</div></div></div>
-  </div>
-
-  <div class="demo" data-p="invest">
-    <div><h3 class="d">Invest with a plan.</h3><p>Name a goal, see what it takes each month, and buy an AI-built mix of tokenized stocks on Base. Rebalance when you drift.</p>
-      <ul class="ticks"><li>Real swaps from your own wallet</li><li>Every trade has a public Basescan receipt</li><li>Follow top on-chain traders with copy trading</li><li>Assumptions, never promises</li></ul></div>
-    <div class="phone light" aria-hidden="true"><span class="notch"></span><div class="scr">
-      <div class="ph-t">Balanced mix · 10 years</div>
-      <div style="display:flex;gap:3px;margin-top:16px;height:12px"><i style="flex:30;background:#0052FF;border-radius:6px"></i><i style="flex:25;background:#4D86FF;border-radius:6px"></i><i style="flex:25;background:#99B9FF;border-radius:6px"></i><i style="flex:20;background:#D9653B;border-radius:6px"></i></div>
-      <div class="ph-card">
-        <div class="ph-row"><span class="dt" style="background:#0A1A3A">A</span><div><b>AAPLc</b><em>Steady cash machine</em></div><b>30%</b></div>
-        <div class="ph-row"><span class="dt" style="background:#4D86FF">N</span><div><b>NVDAc</b><em>AI chips leader</em></div><b>25%</b></div>
-        <div class="ph-row"><span class="dt" style="background:#D9653B">K</span><div><b>KOc</b><em>Pays dividends</em></div><b>25%</b></div>
-        <div class="ph-row"><span class="dt" style="background:#0052FF">V</span><div><b>Vc</b><em>Spreads the risk</em></div><b>20%</b></div></div>
-      <div style="margin-top:12px;background:#FFF4EE;border-radius:12px;padding:10px;font-size:11px;line-height:1.4"><b>Guardian:</b> 55% is tech-linked. A dip there hits this pot hardest.</div>
-      <div class="ph-btn b" style="margin-top:auto">Buy this mix</div></div></div>
-  </div>
-
-  <div class="demo" data-p="cash">
-    <div><h3 class="d">Cash out when you need to.</h3><p>Every transfer gets a receipt with a timeline and a Basescan link. Need naira? Turn USDC into a bank transfer from the same screen.</p>
-      <ul class="ticks"><li>Receipt with status, fee, time and hash</li><li>“Need cash?” takes you straight to your bank</li><li>Copy the hash or share the receipt</li><li>Nigerian bank cash-out today, more currencies next</li></ul></div>
-    <div class="phone light" aria-hidden="true"><span class="notch"></span><div class="scr">
-      <div class="ph-t">Receipt</div>
-      <div style="text-align:center;margin-top:14px"><span style="display:inline-flex;width:44px;height:44px;border-radius:50%;background:#E3F6EA;color:#1E9E55;align-items:center;justify-content:center;font-weight:900;font-size:22px">✓</span></div>
-      <div class="ph-amt" style="font-size:40px;margin-top:8px">$25.00</div><div class="ph-sub">Sent to 0x7a3f…c91e</div>
-      <div class="ph-card" style="padding:4px 12px;font-size:12px"><div class="ph-row"><div><em>Status</em></div><b>Confirmed</b></div><div class="ph-row"><div><em>Network</em></div><b>Base</b></div><div class="ph-row"><div><em>Fee</em></div><b>$0.00</b></div></div>
-      <div class="ph-card" style="display:flex;align-items:center;gap:10px;padding:12px"><span style="width:34px;height:34px;border-radius:10px;background:#0052FF"></span><div style="flex:1;font-size:12px"><b>Need cash?</b><div style="font-size:10.5px;color:#6B7896">Cash out USDC to a bank</div></div><b style="color:#0052FF">→</b></div>
-      <div class="ph-btn b" style="margin-top:auto">Done</div></div></div>
-  </div>
-
-  <div class="demo" data-p="wallet">
-    <div><h3 class="d">Two wallets. One app.</h3><p>Hold USDC on Base for stocks and transfers. Hold SOL and USDC on Solana to receive funds from that world. Switch the asset on the Request screen and share a QR or a link.</p>
-      <ul class="ticks"><li>Each wallet key is made and kept on your device</li><li>Request SOL, Solana USDC or Base USDC</li><li>Back up your Solana key to import it into Phantom</li><li>Solana send and swap are coming next</li></ul></div>
-    <div class="phone dark" aria-hidden="true"><span class="notch"></span><div class="scr">
-      <div class="ph-t">Request</div>
-      <div class="ph-pills"><b class="a">SOL</b><b>USDC · Base</b><b>USDC · Solana</b></div>
-      <div class="ph-amt">0.50</div><div class="ph-sub">SOL · about $85</div>
-      <div style="margin-top:14px;background:#14254A;border-radius:12px;padding:10px 12px;font-size:12px;color:#99B9FF">Add a note · e.g. Dinner</div>
-      <div class="ph-key"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div>
-      <div class="ph-btn" style="background:#0052FF;color:#fff">Create request link</div></div></div>
-  </div>
-</div></section>
-
-<section class="sec" id="markets" style="padding-top:20px"><div class="wrap">
-  <div class="reveal" style="max-width:800px;margin-bottom:26px"><p class="eyebrow" style="color:var(--clay);margin-bottom:14px">Markets</p><h2 class="d" style="font-size:clamp(40px,5.6vw,80px)">Stocks, crypto and football in one list.</h2></div>
-  <div class="mk reveal">
-    <div class="mcard"><span class="tag live">Trade today</span><h3 class="d">Stocks</h3><p>Tokenized shares of companies you know, bought with USDC on Base. Buy, sell, hold and gift.</p><ul><li>AAPLc</li><li>NVDAc</li><li>TSLAc</li><li>KOc</li><li>+ more</li></ul></div>
-    <div class="mcard"><span class="tag">Live prices</span><h3 class="d">Crypto</h3><p>Follow Bitcoin, Solana and the top coins with live prices. Trading from inside the app is on our roadmap.</p><ul><li>BTC</li><li>ETH</li><li>SOL</li><li>USDC</li></ul></div>
-    <div class="mcard"><span class="tag">Follow</span><h3 class="d">Football</h3><p>Club and player valuations, with badges and photos, so you can follow the game you love. Trading is not live yet.</p><ul><li>Clubs</li><li>Players</li><li>Valuations</li></ul></div>
-  </div>
-  <p class="small reveal" style="margin-top:14px">Availability depends on where you live. Prices and valuations are for information, not advice.</p>
-</div></section>
-
-<section class="sec" style="padding-top:20px"><div class="wrap">
-  <div class="reveal" style="text-align:center;max-width:760px;margin:0 auto"><p class="eyebrow" style="color:var(--blue);margin-bottom:14px">Money in and out</p><h2 class="d" style="font-size:clamp(38px,5vw,72px)">Built for how people really move money.</h2>
-  <p class="lead" style="margin-top:16px">Add money in your local currency, hold it as dollars, and cash out when you want.</p></div>
-  <div class="coins reveal">
-    <div class="coin"><i style="background:#0B8A5C">NGN</i><span>Naira<small>Add money · cash out</small></span></div>
-    <div class="coin"><i style="background:#D9653B">KES</i><span>Shilling<small>Add money</small></span></div>
-    <div class="coin"><i style="background:#0A1A3A">GHS</i><span>Cedi<small>Add money</small></span></div>
-    <div class="coin"><i style="background:#2775CA">USDC</i><span>USDC<small>Base · Solana</small></span></div>
-    <div class="coin"><i style="background:#7A5CF5">SOL</i><span>Solana<small>Receive</small></span></div>
-  </div>
-</div></section>
-
-<section class="deck" id="features"><div class="wrap">
-  <div class="deck-head reveal"><p class="eyebrow" style="color:var(--clay)">The investing engine</p></div>
-
-  <article class="fcard">
-    <div><span class="num">01</span><h3 class="d">Name your ambition</h3><p>$100k in 10 years. $2,000 a month in passive income. Potfolio works backwards and shows exactly what it takes each month, adjusted for inflation.</p></div>
-    <div class="mock">
-      <div class="k">What will it take?</div>
-      <div class="d" style="font-size:52px;margin:10px 0 4px">$100,000</div>
-      <div style="color:var(--slate);font-weight:600">in 10 years · starting with $500 · today’s money</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px">
-        <div style="background:var(--mist);border-radius:16px;padding:12px"><b>Steady</b><div class="small">5% a year</div><div class="d" style="font-size:24px;margin-top:8px">$860</div></div>
-        <div style="background:var(--ink);color:#fff;border-radius:16px;padding:12px"><b>Balanced</b><div class="small" style="color:#A8B6D4">7% a year</div><div class="d" style="font-size:24px;margin-top:8px">$771</div></div>
-        <div style="background:var(--mist);border-radius:16px;padding:12px"><b>Growth</b><div class="small">9% a year</div><div class="d" style="font-size:24px;margin-top:8px">$688</div></div>
-      </div>
-      <p class="small" style="margin:14px 0 0">Assumptions, not forecasts.</p>
-    </div>
-  </article>
-
-  <article class="fcard">
-    <div><span class="num">02</span><h3 class="d">Get an AI strategy</h3><p>The AI Guardian builds a mix for your horizon and risk. It explains every pick, flags the biggest risk, and tells you when you drift off plan.</p></div>
-    <div class="mock">
-      <div class="k">Balanced mix · 10 years</div>
-      <div class="pbar" style="margin:14px 0 6px;display:flex;gap:3px;background:none"><i style="width:30%"></i><i style="width:25%;background:var(--mid)"></i><i style="width:25%;background:var(--sky)"></i><i style="width:20%;background:var(--clay)"></i></div>
-      <div class="al"><i class="sw" style="background:var(--blue)"></i><b>AAPLc</b><span>Steady cash machine</span><b>30%</b></div>
-      <div class="al"><i class="sw" style="background:var(--mid)"></i><b>NVDAc</b><span>AI chips leader</span><b>25%</b></div>
-      <div class="al"><i class="sw" style="background:var(--sky)"></i><b>KOc</b><span>Pays dividends</span><b>25%</b></div>
-      <div class="al"><i class="sw" style="background:var(--clay)"></i><b>Vc</b><span>Spreads the risk</span><b>20%</b></div>
-      <div style="margin-top:10px;background:#FFF4EE;border-radius:14px;padding:12px;font-size:13px;line-height:1.45"><b>Guardian:</b> 55% is tech-linked. A dip there hits this pot hardest.</div>
-    </div>
-  </article>
-
-  <article class="fcard">
-    <div><span class="num">03</span><h3 class="d">Buy &amp; sell on Base</h3><p>Invest with USDC from a wallet only you control. Every trade is a public Base transaction, and network fees are on us.</p></div>
-    <div class="mock">
-      <div class="k">Invested · $50 into “$100k in 10 years”</div>
-      <div class="receipt"><span class="ok">✓</span><div style="flex:1"><b>Bought AAPLc</b><div class="small">$15.00 · 0.0612 tokens</div></div><span class="small" style="color:var(--blue);font-weight:700">Basescan ↗</span></div>
-      <div class="receipt"><span class="ok">✓</span><div style="flex:1"><b>Bought NVDAc</b><div class="small">$12.50 · 0.0703 tokens</div></div><span class="small" style="color:var(--blue);font-weight:700">Basescan ↗</span></div>
-      <div class="receipt"><span class="ok">✓</span><div style="flex:1"><b>Bought KOc</b><div class="small">$12.50 · 0.1724 tokens</div></div><span class="small" style="color:var(--blue);font-weight:700">Basescan ↗</span></div>
-      <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:14px"><span style="color:var(--slate)">Network fee</span><b style="color:var(--gain)">Paid by Potfolio</b></div>
-    </div>
-  </article>
-
-  <article class="fcard">
-    <div><span class="num">04</span><h3 class="d">Share your pots</h3><p>Send your goal and mix to friends as an image or a link. Amounts stay hidden unless you choose to show them.</p></div>
-    <div class="mock" style="background:var(--ink);color:#fff">
-      <div style="display:flex;justify-content:space-between;align-items:center"><span class="word" style="font-size:22px">p<span class="donut" data-donut></span>tfolio</span><span class="small" style="color:#C9D6F2">Build wealth</span></div>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px"><div><div class="d" style="font-size:38px">Japa fund</div><div style="color:#C9D6F2;margin-top:6px">Goal for Jun 2028</div></div><img src="/assets/goals/goal_japa.svg" alt="" style="width:110px"></div>
-      <div style="display:flex;align-items:center;gap:12px;margin-top:18px"><span class="d" style="font-size:48px">48%</span><span style="color:#C9D6F2;font-size:14px">of the way there<br>saving monthly</span></div>
-      <div class="pbar" style="background:#233457;margin-top:12px"><i style="width:48%;background:var(--mid)"></i></div>
-    </div>
-  </article>
-</div></section>
-
-<section id="take"><div class="wrap">
-  <div class="reveal" style="max-width:800px;margin-bottom:28px"><p class="eyebrow" style="color:var(--clay);margin-bottom:14px">What will it take?</p><h2 class="d" style="font-size:clamp(44px,6.4vw,92px)">Name the number. We’ll show the plan.</h2></div>
-  <div class="calc reveal">
-    <div class="panel" style="display:flex;flex-direction:column;gap:18px">
-      <label style="font-weight:700;font-size:14px">I want to build
-        <div style="display:flex;align-items:center;gap:6px;margin-top:8px;border-bottom:3px solid var(--navy);padding-bottom:6px"><span class="d" style="font-size:44px">$</span><input id="wT" inputmode="numeric" value="100000" style="border:0;outline:0;font-family:'Inter Tight',sans-serif;font-weight:900;letter-spacing:-.04em;font-size:48px;line-height:1.1;width:100%;background:transparent;color:var(--navy)"></div>
-      </label>
-      <div class="chips" id="wTc"></div>
-      <label style="font-weight:700;font-size:14px">In <span id="wYv">10</span> years<input id="wY" type="range" min="1" max="30" value="10" style="width:100%;margin-top:10px;accent-color:#0052FF"></label>
-      <label style="font-weight:700;font-size:14px">Starting with
-        <div style="display:flex;align-items:center;gap:6px;margin-top:8px;border-bottom:2px solid var(--line);padding-bottom:6px"><span style="font-size:22px;font-weight:800">$</span><input id="wS" inputmode="numeric" value="500" style="border:0;outline:0;font-family:inherit;font-weight:800;font-size:24px;line-height:1.2;width:100%;background:transparent;color:var(--navy)"></div>
-      </label>
-      <label style="display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600"><input id="wI" type="checkbox" checked style="width:18px;height:18px;accent-color:#0052FF"> In today’s money (3% inflation)</label>
-    </div>
-    <div class="panel dark" style="display:flex;flex-direction:column;gap:14px">
-      <p style="margin:0;font-weight:700;font-size:14px;color:#A8B6D4">What it takes each month</p>
-      <div id="wOut" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
-      <p id="wNote" style="margin:0;line-height:1.5;font-size:14px;color:#C9D6F2"></p>
-      <a class="btn btn-blue" style="margin-top:auto" href="/app/">Build my strategy</a>
-      <p class="small" style="margin:0;color:#8FA3C8">Illustrative maths, not a promised outcome or financial advice.</p>
-    </div>
-  </div>
-</div></section>
-
-<section class="band" id="safety"><div class="wrap"><div class="in reveal">
-  <div><p class="eyebrow" style="margin-bottom:14px">Safety</p><h2 class="d">Your keys. Your wallet. Your call.</h2></div>
-  <div class="pts">
-    <div class="pt"><span class="ic">🔑</span><div><b>Your key stays on your device</b><span>Your Base wallet and your Solana wallet are made on your phone or browser. We never see either key.</span></div></div>
-    <div class="pt"><span class="ic">✋</span><div><b>You approve every trade</b><span>The AI suggests, explains and warns. Nothing moves until you confirm.</span></div></div>
-    <div class="pt"><span class="ic">🧾</span><div><b>Public receipts</b><span>Every buy and sell is a Base transaction you can check on Basescan.</span></div></div>
-  </div>
-</div></div></section>
-
-<section class="steps" id="start">
-  <div class="wrap reveal" style="margin-bottom:26px"><p class="eyebrow" style="color:var(--blue);margin-bottom:14px">Get started</p><h2 class="d" style="font-size:clamp(40px,5.6vw,80px)">From zero to invested in minutes.</h2></div>
-  <div class="rail">
-    <div class="sp"><span class="n">01</span><div><h4>Create your account</h4><p>Sign up with Google or email. Your wallet is made on your device.</p></div></div>
-    <div class="sp"><span class="n">02</span><div><h4>Name an ambition</h4><p>Pick a number and a timeline. See what it takes each month.</p></div></div>
-    <div class="sp"><span class="n">03</span><div><h4>Add money</h4><p>Bank transfer or mobile money in NGN, KES, GHS and more, or send USDC on Base.</p></div></div>
-    <div class="sp"><span class="n">04</span><div><h4>Invest, send, gift</h4><p>Buy an explained mix, send USDC, or gift a stock to a friend.</p></div></div>
-    <div class="sp"><span class="n">05</span><div><h4>Cash out any time</h4><p>Turn USDC into a bank transfer, and keep your receipts.</p></div></div>
+    <p class="sample">Sample screens. Prices shown are examples.</p>
   </div>
 </section>
 
-<section class="sec" id="next" style="padding-top:20px"><div class="wrap">
-  <div class="reveal"><p class="eyebrow" style="color:var(--clay);margin-bottom:14px">What’s next</p><h2 class="d" style="font-size:clamp(38px,5vw,72px)">Where we are going.</h2><p class="lead" style="margin-top:14px;max-width:620px">We ship in the open. Here is what works today and what we are building.</p></div>
-  <div class="road reveal">
-    <div class="rd"><span class="s on">Live</span><b>Stocks, send, gift</b><p>Buy and sell tokenized stocks, send USDC, gift shares, get receipts.</p></div>
-    <div class="rd"><span class="s on">Live</span><b>Solana wallet</b><p>Create a wallet, receive SOL and USDC, back up your key.</p></div>
-    <div class="rd"><span class="s">Building</span><b>Solana send and swap</b><p>Move SOL and USDC and swap into other coins from the app.</p></div>
-    <div class="rd"><span class="s">Building</span><b>Crypto and football trading</b><p>Trade coins, and clubs and players, once we have a trusted source for it.</p></div>
+<section class="sec" style="padding-top:60px;padding-bottom:30px"><div class="wrap ticker reveal">
+  <div class="track"><div class="belt" id="belt"></div><div class="belt" aria-hidden="true" id="belt2"></div></div>
+</div></section>
+
+<section class="sec" id="how"><div class="wrap">
+  <div class="head reveal"><p class="eyebrow">How it works</p><h2 class="d">From sign-up to invested in three steps.</h2></div>
+  <div class="steps reveal">
+    <div class="step"><span class="n">1</span><div><h3>Create your account</h3><p>Sign up with Google or email. Your wallet is made on your device.</p></div></div>
+    <div class="step"><span class="n">2</span><div><h3>Add money</h3><p>Pay in your local currency, or send USDC straight to your wallet.</p></div></div>
+    <div class="step"><span class="n">3</span><div><h3>Invest, send or gift</h3><p>Buy stocks, send to a friend, or gift a share. Cash out when you need to.</p></div></div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <p class="eyebrow" style="text-align:center;color:var(--slate);margin-bottom:14px">Built with</p>
-  <div class="partners">
-    <a href="https://base.org" target="_blank" rel="noopener" aria-label="Base"><img src="/assets/partners/base.svg" alt="Base" style="height:32px;width:auto"></a>
-    <a href="https://www.sendlight.xyz" target="_blank" rel="noopener" aria-label="Light by Sendlight"><img src="/assets/partners/light.svg" alt="Light" style="height:36px;width:auto"></a>
+<section class="sec" id="features" style="padding-top:20px"><div class="wrap">
+  <div class="head reveal"><p class="eyebrow">What you get</p><h2 class="d">Everything your money needs.</h2><p class="lead">Simple tools, plain words, no jargon.</p></div>
+  <div class="bento reveal">
+    <div class="tile t1"><h3>Buy real stocks, from any phone.</h3><p>Own tokenized shares of companies you know. Buy and sell with USDC, with a public receipt for every trade.</p>
+      <div class="chips"><span><i><img src="/assets/logos/logo-apple.svg" alt=""></i>Apple</span><span><i><img src="/assets/logos/logo-nvidia.svg" alt=""></i>Nvidia</span><span><i><img src="/assets/logos/logo-tesla.svg" alt=""></i>Tesla</span><span><i><img src="/assets/logos/logo-coinbase.svg" alt=""></i>Coinbase</span><span><i><img src="/assets/logos/logo-google.svg" alt=""></i>Google</span></div></div>
+    <div class="tile t2"><h3>An AI that explains.</h3><p>The Guardian builds a mix for your goal, says why, and flags the risks. You decide.</p>
+      <div class="mini"><span class="lg" style="background:#D9653B">✦</span><div><b>Guardian</b><em>55% is tech-linked. A dip hits hardest here.</em></div></div></div>
+    <div class="tile t3"><h3>Send. Gift a stock.</h3><p style="color:var(--slate)">Send money in seconds, or gift shares from your holdings.</p>
+      <div class="mini" style="box-shadow:0 8px 20px rgba(10,26,58,.08)"><span class="lg" style="background:var(--blue)">↗</span><div><b>Sent $25.00</b><em>Confirmed on Base</em></div></div></div>
+    <div class="tile t4"><h3>Cash out to your bank.</h3><p>Turn USDC into a bank transfer from any receipt.</p>
+      <div class="mini"><span class="lg" style="background:var(--ink)">⌂</span><div><b>Need cash?</b><em>Cash out to a Nigerian bank</em></div></div></div>
+    <div class="tile t5"><h3>Two wallets, one app.</h3><p style="color:var(--slate)">Base for stocks and transfers. Solana for SOL and USDC.</p>
+      <div class="coinrow"><i style="background:#0052FF">Base</i><i style="background:#7A5CF5">SOL</i><i style="background:#2775CA">USDC</i></div></div>
   </div>
 </div></section>
 
-<section class="faq" id="faq"><div class="wrap" style="max-width:860px">
-  <div class="reveal" style="text-align:center;margin-bottom:30px"><p class="eyebrow" style="color:var(--clay);margin-bottom:14px">FAQ</p><h2 class="d" style="font-size:clamp(40px,5.6vw,76px)">Questions, answered plainly.</h2></div>
-  <details open><summary>What is Potfolio, in one line?</summary><p>A wallet and investing app that lets you buy tokenized stocks, hold USDC and SOL, send and gift money, and cash out, with an AI Guardian that explains what it does.</p></details>
-  <details><summary>How does gifting a stock work?</summary><p>Pick a stock you hold and an amount. The shares leave your wallet and arrive in your friend’s wallet, and both of you get a receipt. If they have no wallet yet, send a gift link.</p></details>
-  <details><summary>Can I trade crypto and football in the app?</summary><p>Not yet. You can follow live crypto prices and football club and player valuations today. Trading them from inside Potfolio is on our roadmap.</p></details>
-  <details><summary>Is the Solana wallet different from my Base wallet?</summary><p>Yes. It is a separate key made on your device. You can receive SOL and USDC and back up the key to import into a wallet like Phantom. Sending and swapping on Solana are coming.</p></details>
-  <details><summary>How do I cash out?</summary><p>From any receipt or the Send screen, choose cash out to turn USDC into a bank transfer. Nigerian bank cash-out works today, and more currencies are on the way.</p></details>
-  <details><summary>Is Potfolio financial advice?</summary><p>No. The AI Guardian explains allocations and flags risks so you can learn. You make every decision and approve every action.</p></details>
-  <details><summary>Can I buy and sell for real?</summary><p>Yes. When you invest, Potfolio swaps USDC for tokenized stocks on Base through public exchanges, from your own wallet. You can sell back to USDC any time the market has liquidity. Each trade links to Basescan, and Potfolio covers the network fee.</p></details>
-  <details><summary>What do I actually own?</summary><p>Tokenized stocks issued on Base. Each is backed by a real share held by a regulated custodian and gives economic exposure, not voting rights.</p></details>
-  <details><summary>How do I add money?</summary><p>Pay by bank transfer or mobile money in your local currency through Light, or send USDC on Base straight to your wallet.</p></details>
-  <details><summary>Who can use Potfolio?</summary><p>Coinbase tokenized stocks are available only to eligible people outside the United States. Potfolio applies the same rule.</p></details>
-  <details><summary>Where is my wallet key?</summary><p>On your device. Potfolio creates a Base wallet on your phone or browser and never sends the key to our servers. Back it up from the Wallet tab.</p></details>
-  <details><summary>Is there an iPhone app?</summary><p>It’s coming to the App Store. Until then, open the web app in Safari and choose Share → Add to Home Screen. It installs like an app.</p></details>
+<section class="sec" id="safety" style="padding-top:20px"><div class="wrap"><div class="safe reveal">
+  <div><p class="eyebrow">Safety</p><h2 class="d">Your keys. Your wallet. Your call.</h2></div>
+  <div class="pts">
+    <div class="pt"><b>Keys stay on your device</b><span>Both wallets are made on your phone or browser. We never see your keys.</span></div>
+    <div class="pt"><b>You approve every move</b><span>The AI suggests and explains. Nothing happens until you confirm.</span></div>
+    <div class="pt"><b>Public receipts</b><span>Every trade and transfer is a transaction you can check on Basescan.</span></div>
+  </div>
+</div></div></section>
+
+<section class="sec" id="faq" style="padding-top:30px"><div class="wrap">
+  <div class="head reveal"><p class="eyebrow">FAQ</p><h2 class="d">Questions, answered plainly.</h2></div>
+  <div class="faq reveal">
+    <details open><summary>What is Potfolio?</summary><p>A wallet and investing app. Buy tokenized stocks, hold USDC and SOL, send and gift money, and cash out, with an AI Guardian that explains what it does.</p></details>
+    <details><summary>Is it free to start?</summary><p>Yes. Creating an account is free, and Potfolio covers the network fee on Base trades.</p></details>
+    <details><summary>Who holds my money?</summary><p>You do. Your wallet keys are made on your device and never sent to us. Back them up from the Wallet tab.</p></details>
+    <details><summary>Can I trade crypto and football?</summary><p>You can follow live crypto prices and football club and player valuations today. Trading them from inside Potfolio is on our roadmap.</p></details>
+    <details><summary>How do I cash out?</summary><p>Open any receipt or the Send screen and choose cash out to turn USDC into a bank transfer. Nigerian bank cash-out works today.</p></details>
+    <details><summary>Is this financial advice?</summary><p>No. The Guardian explains and flags risks so you can learn. You make every decision. Tokenized stocks are for eligible users outside the US.</p></details>
+    <details><summary>Is there an iPhone app?</summary><p>It is coming to the App Store. Until then, open the web app in Safari and choose Share, then Add to Home Screen.</p></details>
+  </div>
 </div></section>
 
 <section class="cta"><div class="wrap"><div class="in reveal">
   <div class="ring" data-ring></div>
-  <p class="eyebrow" style="color:var(--sun);margin-bottom:18px">Private testing is open</p>
   <h2 class="d">Own what you earn.</h2>
-  <p class="lead" style="color:#C9D6F2;margin:20px auto 30px;max-width:560px">Invest, send, gift and cash out from one wallet.</p>
-  <div class="ctas" style="justify-content:center"><a class="btn btn-blue" href="/app/">Get started</a><a class="btn btn-white" style="box-shadow:none" href="/download/potfolio.apk" data-apk>Download for Android</a></div>
+  <p class="lead">Create your free account and make your first move in minutes.</p>
+  <div class="ctas" style="margin-top:0">
+    <a class="btn btn-white" href="/app/">Create free account</a>
+    <a class="btn btn-line" href="/download/potfolio.apk" data-apk>Get the Android app</a>
+    <button class="btn btn-line" type="button" data-ios>iPhone</button>
+  </div>
 </div></div></section>
 
 <footer><div class="wrap">
-  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:center;padding-bottom:22px;border-bottom:1px solid var(--line)">
-    <a class="lockup" href="/"><img src="/assets/mark.svg" alt=""><span class="word" style="font-size:24px">p<span class="donut" data-donut></span>tfolio</span></a>
-    <nav style="display:flex;flex-wrap:wrap;gap:24px;font-weight:600" aria-label="Footer"><a href="/app/" style="text-decoration:none">Web app</a><a href="#about" style="text-decoration:none">About</a><a href="#faq" style="text-decoration:none">FAQ</a><a href="https://x.com/search?q=%23Stocksmaxxing" style="text-decoration:none">#Stocksmaxxing</a></nav>
+  <div class="foot">
+    <a class="lockup" href="/"><img src="/assets/mark.svg" alt=""><span class="word" style="font-size:23px">p<span class="donut" data-donut></span>tfolio</span></a>
+    <nav aria-label="Footer"><a href="/app/">Web app</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="https://x.com/search?q=%23Stocksmaxxing">#Stocksmaxxing</a></nav>
   </div>
-  <p class="small" style="line-height:1.6;margin:20px 0 0">© 2026 Potfolio. An educational tool, not financial advice or an offer to buy or sell securities. Tokenized stocks are for eligible users outside the US. Company names and logos are trademarks of their owners, used only to identify those companies.</p>
+  <p class="small">© 2026 Potfolio. An educational tool, not financial advice or an offer to buy or sell securities. Tokenized stocks are for eligible users outside the US. Screens shown are samples. Company names and logos are trademarks of their owners, used only to identify those companies.</p>
 </div></footer>
 
 <script>
 (function(){
-  var root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)'),meta=document.querySelector('meta[name=theme-color]');
-  function isDark(){return root.dataset.theme?root.dataset.theme==='dark':mq.matches}
-  function sync(){root.dataset.theme=isDark()?'dark':'light';if(meta)meta.content=isDark()?'#070B16':'#FBF6EE';}
-  sync();
-  mq.addEventListener&&mq.addEventListener('change',function(){try{if(!localStorage.getItem('pf-theme')){delete root.dataset.theme;sync();}}catch(e){}});
-  document.getElementById('themeT').addEventListener('click',function(){var n=isDark()?'light':'dark';root.dataset.theme=n;try{localStorage.setItem('pf-theme',n)}catch(e){};sync();});
-})();
-(function(){
   var DONUT='<svg viewBox="0 0 120 120" width="100%" height="100%"><g transform="rotate(-90 60 60)" fill="none" stroke-width="20"><circle cx="60" cy="60" r="40" stroke="#0052FF" stroke-dasharray="95.5 251.3"/><circle cx="60" cy="60" r="40" stroke="#4D86FF" stroke-dasharray="57.8 251.3" stroke-dashoffset="-100.5"/><circle cx="60" cy="60" r="40" stroke="#D9653B" stroke-dasharray="45.3 251.3" stroke-dashoffset="-163.3"/><circle cx="60" cy="60" r="40" stroke="#99B9FF" stroke-dasharray="32.7 251.3" stroke-dashoffset="-213.6"/></g></svg>';
   document.querySelectorAll('[data-donut],[data-ring]').forEach(function(e){e.innerHTML=DONUT});
-
-  // ticker
-  var T=[['apple','AAPLc','+1.2%'],['nvidia','NVDAc','+2.4%'],['google','GOOGLc','+0.8%'],['tesla','TSLAc','+3.1%'],['meta','METAc','+1.6%'],['coinbase','COINc','+2.2%'],['netflix','NFLXc','+0.9%'],['visa','Vc','+0.4%'],['cocacola','KOc','+0.3%'],['amd','AMDc','+1.9%'],['shopify','SHOPc','+1.1%'],['uber','UBERc','+0.7%']];
-  var html=T.map(function(t){return '<div class="tk"><span class="l"><img src="/assets/logos/logo-'+t[0]+'.svg" alt=""></span><b>'+t[1]+'</b></div>'}).join('');
-  document.getElementById('belt').innerHTML=html; document.getElementById('belt2').innerHTML=html;
-
-  // iPhone note
+  var T=[['apple','AAPLc'],['nvidia','NVDAc'],['google','GOOGLc'],['tesla','TSLAc'],['meta','METAc'],['coinbase','COINc'],['netflix','NFLXc'],['visa','Vc'],['cocacola','KOc'],['amd','AMDc'],['shopify','SHOPc'],['uber','UBERc']];
+  var h=T.map(function(t){return '<div class="tk"><span><img src="/assets/logos/logo-'+t[0]+'.svg" alt=""></span>'+t[1]+'</div>'}).join('');
+  document.getElementById('belt').innerHTML=h;document.getElementById('belt2').innerHTML=h;
   var ib=document.querySelector('[data-ios]'),note=document.querySelector('[data-ios-note]');
-  if(ib&&note)ib.addEventListener('click',function(){note.classList.toggle('show')});
-
-  // reveal on scroll
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+  if(ib&&note)ib.addEventListener('click',function(){note.classList.add('show');note.scrollIntoView({behavior:'smooth',block:'center'})});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
   document.querySelectorAll('.reveal').forEach(function(e){io.observe(e)});
-
-  // stacked cards: shrink the ones underneath a little
-  var cards=[].slice.call(document.querySelectorAll('.fcard'));
-  function stack(){
-    if(innerWidth<=900){cards.forEach(function(c){c.style.transform=''});return}
-    cards.forEach(function(c,i){var n=cards[i+1];if(!n){c.style.transform='';return}
-      var r=n.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight-r.top)/innerHeight));
-      c.style.transform='scale('+(1-0.05*k)+')';c.style.filter='brightness('+(1-0.15*k)+')'});
-  }
-  addEventListener('scroll',stack,{passive:true});addEventListener('resize',stack);stack();
-
-  // calculator
-  var wT=document.getElementById('wT'),wY=document.getElementById('wY'),wYv=document.getElementById('wYv'),wS=document.getElementById('wS'),wI=document.getElementById('wI'),O=document.getElementById('wOut'),N=document.getElementById('wNote'),C=document.getElementById('wTc');
-  var SC=[['Steady',.05],['Balanced',.07],['Growth',.09]];
-  var f=function(v){return '$'+Math.round(v).toLocaleString('en-US')};
-  [10000,100000,1000000].forEach(function(v){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v>=1e6?'$1M':'$'+(v/1e3)+'k';b.onclick=function(){wT.value=v;calc()};C.appendChild(b)});
-  function calc(){
-    var t=+String(wT.value).replace(/[^0-9]/g,'')||0,y=+wY.value,s=+String(wS.value).replace(/[^0-9]/g,'')||0;wYv.textContent=y;
-    var tn=wI.checked?t*Math.pow(1.03,y):t;
-    O.innerHTML=SC.map(function(sc,i){var r=sc[1]/12,n=y*12,g=Math.pow(1+r,n),p=Math.max(0,(tn-s*g)*r/(g-1));
-      return '<div class="sc'+(i==1?' on':'')+'"><b style="font-size:14px">'+sc[0]+'</b><div style="font-size:12px;opacity:.7">'+Math.round(sc[1]*100)+'% a year</div><div class="d" style="font-size:28px;margin-top:10px">'+f(p)+'</div><div style="font-size:12px;opacity:.7">a month</div></div>'}).join('');
-    var r=.07/12,g=Math.pow(1+r,y*12),p=Math.max(0,(tn-s*g)*r/(g-1));
-    N.textContent=wI.checked?'You’d need about '+f(tn)+' in '+y+' years to match '+f(t)+' today. On the balanced path you’d put in '+f(s+p*y*12)+' yourself.':'On the balanced path you’d put in '+f(s+p*y*12)+' yourself; growth does the rest.';
-  }
-  [wT,wY,wS,wI].forEach(function(e){e.addEventListener('input',calc)});calc();
-})();
-
-(function(){
-  var tabs=[].slice.call(document.querySelectorAll('.tab')),ps=[].slice.call(document.querySelectorAll('.demo'));
-  tabs.forEach(function(t){t.addEventListener('click',function(){
-    tabs.forEach(function(x){x.setAttribute('aria-selected',x===t?'true':'false')});
-    ps.forEach(function(p){p.classList.toggle('on',p.dataset.p===t.dataset.t)});
-  })});
 })();
 </script>
 </body>
