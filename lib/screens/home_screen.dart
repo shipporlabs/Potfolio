@@ -22,7 +22,7 @@ import 'transfer_screen.dart';
 
 void _push(BuildContext context, Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
 
-/// Home: avatar and bell, a big balance, four outline actions, then Stocks / Crypto / Football pills over one asset list.
+/// Home: avatar and bell, a big balance, four outline actions, then the stock list.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 

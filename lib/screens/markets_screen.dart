@@ -5,16 +5,14 @@ import '../models.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/stock_widgets.dart';
-import '../services/api.dart';
-import '../services/clubs_service.dart';
-import '../config.dart';
-import 'clubs_screen.dart';
-import 'copy_screen.dart';
-import '../services/copy_service.dart';
+import '../widgets/asset_ui.dart';
+import '../widgets/hi.dart';
+import '../widgets/stock_art.dart';
+import 'ai_chat_screen.dart';
 import 'stock_detail_screen.dart';
 
-/// Markets: search, market switcher, featured "on Base" cards, sector filters
-/// and a clean list with real company logos.
+/// Stocks: a 3D hero, search, featured cards, sector filters and the list of
+/// tokenized stocks you can buy. Nothing else lives on this screen.
 class MarketsScreen extends StatefulWidget {
   const MarketsScreen({super.key});
   @override
@@ -33,14 +31,12 @@ const _sectors = [
 ];
 
 class _MarketsScreenState extends State<MarketsScreen> {
-  Market _m = Market.us;
+  static const _m = Market.us;
   String _q = '';
   String _sector = 'all';
   bool _watchOnly = false;
   late Future<List<Stock>> _f;
   final _search = TextEditingController();
-  final _clubs = ClubsService(WorkerApi());
-  final _copy = CopyService(WorkerApi());
 
   @override
   void initState() {
@@ -53,12 +49,6 @@ class _MarketsScreenState extends State<MarketsScreen> {
     _search.dispose();
     super.dispose();
   }
-
-  void _pick(Market m) => setState(() {
-        _m = m;
-        _sector = 'all';
-        _f = context.read<AppState>().stocks.list(m);
-      });
 
   void _open(Stock st) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => StockDetailScreen(stock: st)));
 
@@ -90,12 +80,13 @@ class _MarketsScreenState extends State<MarketsScreen> {
                       padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                       sliver: SliverList.list(children: [
                         Row(children: [
-                          Expanded(child: Text('Markets', style: display(30))),
+                          if (Navigator.canPop(context)) ...[RoundHi(Hi.back, onTap: () => Navigator.maybePop(context)), const SizedBox(width: 12)],
+                          Expanded(child: Text('Stocks', style: display(30))),
+                          IconButton(tooltip: 'Ask AI', icon: HIcon(Hi.sparkles, color: PColors.blue, size: 24), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AiChatScreen()))),
                           _WatchToggle(on: _watchOnly, onTap: () => setState(() => _watchOnly = !_watchOnly)),
                         ]),
-                        const SizedBox(height: 4),
-                        Text(_m == Market.us ? 'Real US shares, tokenized on Base. Buy from \$1.' : '${_m.label} stocks to watch. Trading on Base is US-only for now.',
-                            style: TextStyle(color: PColors.slate)),
+                        const SizedBox(height: 12),
+                        const StockHero(),
                         const SizedBox(height: 16),
                         TextField(
                           controller: _search,
@@ -115,14 +106,6 @@ class _MarketsScreenState extends State<MarketsScreen> {
                                   ),
                           ),
                         ),
-                        const SizedBox(height: 14),
-                        _MarketSwitch(value: _m, onChanged: _pick),
-                        if (AppConfig.hasWorker) ...[
-                          const SizedBox(height: 14),
-                          _ClubsBanner(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ClubsScreen(service: _clubs)))),
-                          const SizedBox(height: 10),
-                          _CopyBanner(onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CopyScreen(service: _copy)))),
-                        ],
                       ]),
                     ),
                     if (snap.connectionState == ConnectionState.waiting && all.isEmpty)
@@ -149,7 +132,7 @@ class _MarketsScreenState extends State<MarketsScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 20),
                               itemCount: featured.length,
                               separatorBuilder: (_, __) => const SizedBox(width: 10),
-                              itemBuilder: (_, i) => _FeaturedCard(stock: featured[i], index: i, onTap: () => _open(featured[i])),
+                              itemBuilder: (_, i) => Entrance(index: i, child: _FeaturedCard(stock: featured[i], index: i, onTap: () => _open(featured[i]))),
                             ),
                           ),
                         ),
@@ -186,9 +169,9 @@ class _MarketsScreenState extends State<MarketsScreen> {
                           child: Padding(
                             padding: const EdgeInsets.all(40),
                             child: Column(children: [
-                              Icon(_watchOnly ? Icons.star_outline_rounded : Icons.search_off_rounded, size: 40, color: PColors.slate),
+                              const EmptyArt(),
                               const SizedBox(height: 10),
-                              Text(_watchOnly ? 'Tap the star on any stock to watch it here.' : 'No stocks match that.',
+                              Text(all.isEmpty ? 'Stocks couldn’t load. Pull down to try again.' : _watchOnly ? 'Tap the star on any stock to watch it here.' : 'No stocks match that.',
                                   textAlign: TextAlign.center, style: TextStyle(color: PColors.slate)),
                             ]),
                           ),
@@ -198,7 +181,7 @@ class _MarketsScreenState extends State<MarketsScreen> {
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 120),
                           sliver: SliverList.builder(
                             itemCount: list.length,
-                            itemBuilder: (_, i) => _StockRow(stock: list[i], watching: s.watchlist.contains(list[i].symbol), onTap: () => _open(list[i])),
+                            itemBuilder: (_, i) => Entrance(key: ValueKey(list[i].symbol), index: i, child: _StockRow(stock: list[i], watching: s.watchlist.contains(list[i].symbol), onTap: () => _open(list[i]))),
                           ),
                         ),
                     ],
@@ -234,37 +217,6 @@ class _WatchToggle extends StatelessWidget {
           ),
         ),
       );
-}
-
-/// Pill switcher for markets.
-class _MarketSwitch extends StatelessWidget {
-  final Market value;
-  final ValueChanged<Market> onChanged;
-  const _MarketSwitch({required this.value, required this.onChanged});
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(99), border: Border.all(color: PColors.line)),
-        child: Row(children: [
-          for (final m in Market.values)
-            GestureDetector(
-              onTap: () => onChanged(m),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                decoration: BoxDecoration(color: value == m ? PColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(99)),
-                child: Text('${m.flag}  ${m.label}',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: value == m ? Colors.white : PColors.navy)),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
 }
 
 class _SectorChip extends StatelessWidget {
@@ -406,60 +358,6 @@ class _StockRow extends StatelessWidget {
               child: Text(pill, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: pillFg)),
             ),
           ]),
-        ]),
-      ),
-    );
-  }
-}
-
-class _ClubsBanner extends StatelessWidget {
-  final VoidCallback onTap;
-  const _ClubsBanner({required this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: PColors.line)),
-        child: Row(children: [
-          Container(width: 46, height: 46, decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.sports_soccer_rounded, color: PColors.blue)),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Football clubs', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text('Live club valuations and player ratings', style: TextStyle(color: PColors.slate, fontSize: 13)),
-            ]),
-          ),
-          Icon(Icons.chevron_right_rounded, color: PColors.slate),
-        ]),
-      ),
-    );
-  }
-}
-
-class _CopyBanner extends StatelessWidget {
-  final VoidCallback onTap;
-  const _CopyBanner({required this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: PColors.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: PColors.line)),
-        child: Row(children: [
-          Container(width: 46, height: 46, decoration: BoxDecoration(color: PColors.blueTint, borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.groups_rounded, color: PColors.blue)),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Copy trading', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              Text('Follow top on-chain traders on Solana and Base', style: TextStyle(color: PColors.slate, fontSize: 13)),
-            ]),
-          ),
-          Icon(Icons.chevron_right_rounded, color: PColors.slate),
         ]),
       ),
     );
