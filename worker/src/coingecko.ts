@@ -26,7 +26,7 @@ const EVM = /^0x[0-9a-fA-F]{40}$/;
 const SOL = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const IDS = /^[a-z0-9-]{1,60}(,[a-z0-9-]{1,60}){0,24}$/;
 
-async function cg(path: string, ttl: number, env: CgEnv, ctx: ExecutionContext): Promise<any> {
+export async function cg(path: string, ttl: number, env: CgEnv, ctx: ExecutionContext): Promise<any> {
   if (!env.COINGECKO_API_KEY) throw new CgError(503, 'Market data is not set up yet.');
   const url = `${(env.COINGECKO_BASE ?? DEFAULT).replace(/\/$/, '')}${path}`;
   const cache = (globalThis as any).caches?.default as Cache | undefined;

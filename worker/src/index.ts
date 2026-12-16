@@ -25,7 +25,7 @@
  *  GET  /traders, /traders/trades        top on-chain traders of a token and a wallet's recent trades (CoinGecko)
  *  GET|POST /wallet/backup                encrypted wallet backups per account (see wallet_backup.ts)
  */
-import { verifyFirebaseToken } from './auth';
+import { verifyFirebaseUser } from './auth';
 import { lightFetch, lightPublic } from './light';
 import { getStocks, getHistory } from './stocks';
 import { runGuardian } from './guardian';
@@ -68,11 +68,15 @@ function cors(req: Request, env: Env): Record<string, string> {
 }
 
 async function requireUser(req: Request, env: Env): Promise<string> {
+  return (await requireAccount(req, env)).uid;
+}
+
+async function requireAccount(req: Request, env: Env): Promise<{ uid: string; email?: string }> {
   const h = req.headers.get('authorization') ?? '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : '';
   if (!token) throw new HttpError(401, 'Sign in required');
   try {
-    return await verifyFirebaseToken(token, env.FIREBASE_PROJECT_ID);
+    return await verifyFirebaseUser(token, env.FIREBASE_PROJECT_ID);
   } catch {
     throw new HttpError(401, 'Invalid session');
   }
@@ -204,7 +208,7 @@ export default {
       if (req.method === 'GET' && p === '/stocks') {
         res = json({ stocks: await getStocks((url.searchParams.get('market') ?? 'US').toUpperCase(), env, ctx) });
       } else if (req.method === 'GET' && p === '/history') {
-        res = json(await getHistory(url.searchParams.get('symbol') ?? '', (url.searchParams.get('market') ?? 'US').toUpperCase(), env), 200, { 'cache-control': 'public, max-age=900' });
+        res = json(await getHistory(url.searchParams.get('symbol') ?? '', (url.searchParams.get('market') ?? 'US').toUpperCase(), env, ctx), 200, { 'cache-control': 'public, max-age=900' });
       } else if (req.method === 'GET' && p === '/logo') {
         res = await proxyLogo(url.searchParams.get('u') ?? '', ctx);
       } else if (req.method === 'GET' && p === '/logo/s') {
@@ -269,13 +273,13 @@ export default {
       } else if (req.method === 'GET' && p === '/coincircuit/status') {
         res = json({ enabled: ccEnabled(env), sandbox: ccSandbox(env) }, 200, { 'cache-control': 'public, max-age=60' });
       } else if (req.method === 'POST' && p === '/coincircuit/funding') {
-        const uid = await requireUser(req, env);
+        const { uid, email } = await requireAccount(req, env);
         const { chain } = (await req.json()) as { chain?: string };
-        res = json(await fundingAddress(uid, String(chain ?? ''), env), 200, { 'cache-control': 'no-store' });
+        res = json(await fundingAddress(uid, email, String(chain ?? ''), env), 200, { 'cache-control': 'no-store' });
       } else if (req.method === 'POST' && p === '/coincircuit/checkout') {
-        const uid = await requireUser(req, env);
+        const { uid, email } = await requireAccount(req, env);
         const { amountUsd, note } = (await req.json()) as { amountUsd?: number; note?: string };
-        res = json(await createCheckout(uid, Number(amountUsd), String(note ?? ''), env), 200, { 'cache-control': 'no-store' });
+        res = json(await createCheckout(uid, email, Number(amountUsd), String(note ?? ''), env), 200, { 'cache-control': 'no-store' });
       } else if (req.method === 'GET' && p.startsWith('/coincircuit/checkout/')) {
         const uid = await requireUser(req, env);
         res = json(await checkoutStatus(uid, p.split('/').pop() ?? '', env), 200, { 'cache-control': 'no-store' });
