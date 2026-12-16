@@ -1,3 +1,4 @@
+import { llm } from './llm';
 import type { Env } from './index';
 
 type Req = { goal: string; amount: number; context?: string; universe: { symbol: string; name: string; sector: string }[] };
@@ -21,15 +22,14 @@ ${req.context ? `Investor context: ${String(req.context).slice(0, 400)}. Explain
 ${universe.map((u) => `${u.symbol} | ${u.name} | ${u.sector}`).join('\n')}`;
 
   for (let attempt = 0; attempt < 2; attempt++) {
-    const out: any = await env.AI.run('@cf/meta/llama-3.1-8b-instruct' as any, {
+    const text = await llm(env, {
       messages: [
         { role: 'system', content: SYSTEM },
         { role: 'user', content: prompt },
       ],
-      max_tokens: 600,
+      max_tokens: 1200,
       temperature: 0.4,
     });
-    const text: string = typeof out === 'string' ? out : out?.response ?? '';
     const m = text.match(/\{[\s\S]*\}/);
     if (!m) continue;
     try {

@@ -1,13 +1,10 @@
 import type { Env } from './index';
+import { cg } from './coingecko';
 import US from '../data/stocks_us.json';
-import NG from '../data/stocks_ng.json';
-import EU from '../data/stocks_eu.json';
-import UK from '../data/stocks_uk.json';
-import KE from '../data/stocks_ke.json';
 
 type Stock = { symbol: string; name: string; exchange: string; sector: string; domain?: string; td?: string; tdExchange?: string; contract?: string; decimals?: number; price?: number; changePct?: number; priceAt?: string; logo?: string };
 
-const LISTS: Record<string, Stock[]> = { US: US as Stock[], NG: NG as Stock[], EU: EU as Stock[], UK: UK as Stock[], KE: KE as Stock[] };
+const LISTS: Record<string, Stock[]> = { US: US as Stock[] };
 const TOKENIZED = 'https://api.coinbase.com/v1/tokenized-stocks';
 
 /** Coinbase tokenized tickers carry a lowercase suffix (AAPLc, older AAPLx).
@@ -24,16 +21,35 @@ async function cached<T>(key: string, ttl: number, ctx: ExecutionContext, fn: ()
   const hit = await cache.match(req);
   if (hit) return (await hit.json()) as T;
   const data = await fn();
-  ctx.waitUntil(cache.put(req, new Response(JSON.stringify(data), { headers: { 'cache-control': `max-age=${ttl}` } })));
+  if (!(Array.isArray(data) && data.length === 0)) ctx.waitUntil(cache.put(req, new Response(JSON.stringify(data), { headers: { 'cache-control': `max-age=${ttl}` } })));
   return data;
 }
 
+/** Only stocks that can be bought: Coinbase tokenized stocks on Base. */
 export async function getStocks(market: string, env: Env, ctx: ExecutionContext): Promise<Stock[]> {
-  const base = LISTS[market];
-  if (!base) return [];
-  return cached(`stocks-${market}`, 180, ctx, async () => {
-    if (market === 'US') return mergeTokenized(base);
-    return env.TWELVE_DATA_KEY ? withQuotes(base, env.TWELVE_DATA_KEY) : base;
+  if (market !== 'US') return [];
+  return cached('tokenized-v2', 180, ctx, async () => withCoinGecko((await mergeTokenized(LISTS.US)).filter((s) => s.contract), env, ctx));
+}
+
+/** Adds CoinGecko's on-chain 24h change (and a price where Coinbase has none). Optional: skipped without a key. */
+async function withCoinGecko(list: Stock[], env: Env, ctx: ExecutionContext): Promise<Stock[]> {
+  if (!env.COINGECKO_API_KEY || !list.length) return list;
+  const prices: Record<string, string> = {};
+  const changes: Record<string, string> = {};
+  for (let i = 0; i < list.length; i += 100) {
+    const addresses = list.slice(i, i + 100).map((s) => s.contract).join(',');
+    try {
+      const j = await cg(`/onchain/simple/networks/base/token_price/${addresses}?include_24hr_price_change=true`, 60, env, ctx);
+      for (const [a, v] of Object.entries(j?.data?.attributes?.token_prices ?? {})) prices[a.toLowerCase()] = String(v);
+      for (const [a, v] of Object.entries(j?.data?.attributes?.h24_price_change_percentage ?? {})) changes[a.toLowerCase()] = String(v);
+    } catch (e) {
+      console.error('CoinGecko stock prices', e);
+    }
+  }
+  return list.map((s) => {
+    const change = parseFloat(changes[s.contract!] ?? '');
+    const price = parseFloat(prices[s.contract!] ?? '');
+    return { ...s, price: s.price ?? (price > 0 ? price : undefined), changePct: Number.isFinite(change) ? change : s.changePct };
   });
 }
 
@@ -65,38 +81,18 @@ async function mergeTokenized(base: Stock[]): Promise<Stock[]> {
   }
 }
 
-/** Optional delayed quotes for non-US markets (Twelve Data free tier). */
-async function withQuotes(base: Stock[], key: string): Promise<Stock[]> {
-  const groups = new Map<string, Stock[]>();
-  for (const s of base) {
-    if (!s.td) continue;
-    const g = s.tdExchange ?? '';
-    groups.set(g, [...(groups.get(g) ?? []), s]);
+export async function getHistory(symbol: string, market: string, env: Env, ctx: ExecutionContext): Promise<{ points: number[]; reason?: string }> {
+  // Daily closes of the token itself, from CoinGecko. Twelve Data is the fallback.
+  const contract = env.COINGECKO_API_KEY ? (await getStocks(market, env, ctx)).find((x) => x.symbol === symbol)?.contract : undefined;
+  if (contract) {
+    try {
+      const j = await cg(`/onchain/networks/base/tokens/${contract}/ohlcv/day?limit=30`, 300, env, ctx);
+      const points = ((j?.data?.attributes?.ohlcv_list ?? []) as number[][]).slice().sort((a, b) => a[0] - b[0]).map((c) => Number(c[4])).filter((n) => n > 0);
+      if (points.length > 1) return { points };
+    } catch (e) {
+      console.error('CoinGecko stock chart', e);
+    }
   }
-  const quotes = new Map<string, any>();
-  await Promise.all(
-    [...groups].map(async ([exchange, list]) => {
-      const u = new URL('https://api.twelvedata.com/quote');
-      u.searchParams.set('symbol', list.map((s) => s.td).join(','));
-      if (exchange) u.searchParams.set('exchange', exchange);
-      u.searchParams.set('apikey', key);
-      try {
-        const r = await fetch(u);
-        const j: any = await r.json();
-        if (list.length === 1) quotes.set(list[0].td!, j);
-        else for (const s of list) if (j?.[s.td!]) quotes.set(s.td!, j[s.td!]);
-      } catch {}
-    }),
-  );
-  return base.map((s) => {
-    const q = s.td ? quotes.get(s.td) : undefined;
-    const price = Number(q?.close);
-    const ch = Number(q?.percent_change);
-    return q && price > 0 ? { ...s, price, changePct: Number.isFinite(ch) ? ch : undefined, priceAt: q?.datetime } : s;
-  });
-}
-
-export async function getHistory(symbol: string, market: string, env: Env): Promise<{ points: number[]; reason?: string }> {
   if (!env.TWELVE_DATA_KEY) return { points: [], reason: 'no_key' };
   if (!symbol) return { points: [], reason: 'no_data' };
   const s = (LISTS[market] ?? []).find((x) => x.symbol === symbol);

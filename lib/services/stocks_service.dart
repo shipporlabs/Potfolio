@@ -16,22 +16,20 @@ class StocksService {
   final Map<Market, DateTime> _at = {};
   StocksService(this._api);
 
+  /// Only stocks that can actually be bought (Coinbase tokenized stocks on Base).
   Future<List<Stock>> list(Market m, {bool refresh = false}) async {
+    if (m != Market.us) return const [];
     final fresh = _at[m] != null && DateTime.now().difference(_at[m]!) < const Duration(minutes: 3);
     if (!refresh && fresh && _cache[m] != null) return _cache[m]!;
-    List<Stock> out;
-    try {
-      if (AppConfig.hasWorker) {
+    var out = <Stock>[];
+    if (AppConfig.hasWorker) {
+      try {
         final j = await _api.get('/stocks', query: {'market': m.code});
-        out = ((j['stocks'] as List?) ?? []).map((e) => Stock.fromJson(Map<String, dynamic>.from(e as Map), m)).toList();
-        if (out.isEmpty) out = await _bundled(m);
-      } else {
-        out = await _bundled(m);
-        if (m == Market.us) out = await _mergeTokenized(out);
-      }
-    } catch (_) {
-      out = _cache[m] ?? await _bundled(m);
+        out = ((j['stocks'] as List?) ?? []).map((e) => Stock.fromJson(Map<String, dynamic>.from(e as Map), m)).where((x) => x.investable).toList();
+      } catch (_) {}
     }
+    if (out.isEmpty) out = _cache[m] ?? (await _mergeTokenized(await _bundled(m))).where((x) => x.investable).toList();
+    if (out.isEmpty) return out; // try again next time
     _cache[m] = out;
     _at[m] = DateTime.now();
     return out;

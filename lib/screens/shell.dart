@@ -6,7 +6,7 @@ import '../widgets/brand.dart';
 import '../widgets/hi.dart';
 import 'activity_screen.dart';
 import 'home_screen.dart';
-import 'markets_hub.dart';
+import 'markets_screen.dart';
 import 'pots_screen.dart';
 
 class Shell extends StatefulWidget {
@@ -32,7 +32,7 @@ class _ShellState extends State<Shell> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    const pages = [HomeScreen(), MarketsHub(), PotsScreen(), ActivityScreen()];
+    const pages = [HomeScreen(), MarketsScreen(), PotsScreen(), ActivityScreen()];
     final body = IndexedStack(index: _i, children: pages);
     if (wide) {
       return Scaffold(

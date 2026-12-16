@@ -7,13 +7,14 @@
  *  GET  /coincircuit/checkout/:reference     { reference, status, url }
  *  POST /coincircuit/webhook                 delivery receiver (HMAC-SHA256 checked, deduped)
  *
+ * Request and response shapes follow https://developers.coincircuit.io (payments, deposits, customers).
+ *
  * Off by default: nothing happens until COINCIRCUIT_API_KEY is set. Use a test key with the sandbox base URL
  * (https://sandbox-api.coincircuit.io, the default here) and a live key with https://api.coincircuit.io.
  *
  * Important: CoinCircuit is a merchant balance. Funds sent to these addresses are credited to Potfolio's
  * CoinCircuit balance, not to the user's own wallet. This module only issues addresses and records
  * deliveries. It does not credit users or pay anything out, and the Paycrest cash-out is untouched.
- * Response shapes below are read defensively because they were not verified against the live sandbox.
  */
 export interface CcEnv {
   COINCIRCUIT_API_KEY?: string; // secret: sandbox test key or live key, sent as x-api-key
@@ -34,7 +35,7 @@ export const ccEnabled = (env: CcEnv) => !!env.COINCIRCUIT_API_KEY;
 export const ccSandbox = (env: CcEnv) => (env.COINCIRCUIT_BASE ?? DEFAULT_BASE).includes('sandbox');
 
 async function cc(method: 'GET' | 'POST', path: string, env: CcEnv, body?: unknown): Promise<any> {
-  if (!env.COINCIRCUIT_API_KEY) throw new CcError(503, 'Funding by address is not switched on yet.');
+  if (!env.COINCIRCUIT_API_KEY) throw new CcError(503, 'CoinCircuit is not switched on yet.');
   let r: Response;
   try {
     r = await fetch(`${(env.COINCIRCUIT_BASE ?? DEFAULT_BASE).replace(/\/$/, '')}/api/v1${path}`, {
@@ -43,105 +44,79 @@ async function cc(method: 'GET' | 'POST', path: string, env: CcEnv, body?: unkno
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new CcError(503, 'Funding is unavailable right now. Try again in a moment.');
+    throw new CcError(503, 'CoinCircuit is unreachable right now. Try again in a moment.');
   }
-  if (r.status === 429) throw new CcError(429, 'Funding is busy. Try again in a few seconds.');
-  const j: any = await r.json().catch(() => ({}));
-  if (!r.ok) throw new CcError(r.status === 401 ? 503 : r.status >= 500 ? 503 : 502, 'Funding is unavailable right now. Try again in a moment.');
-  return j?.data ?? j;
-}
-
-/** Like cc(), but passes CoinCircuit's own error text back (shortened), used by the pay-link feature. */
-async function ccRaw(method: 'GET' | 'POST', path: string, env: CcEnv, body?: unknown): Promise<any> {
-  if (!env.COINCIRCUIT_API_KEY) throw new CcError(503, 'Payment links are not switched on yet.');
-  let r: Response;
-  try {
-    r = await fetch(`${(env.COINCIRCUIT_BASE ?? DEFAULT_BASE).replace(/\/$/, '')}/api/v1${path}`, {
-      method,
-      headers: { 'x-api-key': env.COINCIRCUIT_API_KEY, 'content-type': 'application/json', accept: 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  } catch {
-    throw new CcError(503, 'Payment links are unavailable right now. Try again in a moment.');
-  }
+  if (r.status === 429) throw new CcError(429, 'CoinCircuit is busy. Try again in a few seconds.');
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok) {
     const m = String(j?.error?.message ?? j?.message ?? j?.error ?? '').slice(0, 160);
-    throw new CcError(r.status >= 500 ? 503 : 502, `CoinCircuit said no${m ? `: ${m}` : ` (${r.status})`}.`);
+    console.error('CoinCircuit', method, path, r.status, JSON.stringify(j));
+    throw new CcError(r.status >= 500 || r.status === 401 ? 503 : 502, `CoinCircuit said no${m ? `: ${m}` : ` (${r.status})`}.`);
   }
   return j?.data ?? j;
 }
 
 type Saved = { customerId: string; accountId: string; addresses: Record<string, string> };
 
-const findAddress = (d: any, chain: string): string | null => {
-  const direct = d?.address ?? d?.details?.address ?? d?.identity?.address;
-  if (typeof direct === 'string') return direct;
-  const list: any[] = d?.identities ?? d?.items ?? [];
-  const hit = list.find((i) => (i?.chain ?? i?.details?.chain) === chain) ?? list[0];
-  const a = hit?.address ?? hit?.details?.address;
-  return typeof a === 'string' ? a : null;
+/** Only ever returns an address on the requested chain: the wrong chain would lose funds. */
+const findAddress = (account: any, chain: string): string | null => {
+  const hit = (account?.staticDepositAddresses ?? []).find((a: any) => a?.chain === chain);
+  return typeof hit?.address === 'string' ? hit.address : null;
 };
 
 /** One customer + deposit account per user (cached in KV), one static address per chain. */
-export async function fundingAddress(uid: string, chain: string, env: CcEnv & { KV: KVNamespace }): Promise<{ address: string; chain: string }> {
+export async function fundingAddress(uid: string, email: string | undefined, chain: string, env: CcEnv & { KV: KVNamespace }): Promise<{ address: string; chain: string }> {
   if (!CHAINS.has(chain)) throw new CcError(400, 'Pick Base or Solana.');
   const key = `cc:user:${uid}:${ccSandbox(env) ? 'sbx' : 'live'}`;
   const saved: Saved = JSON.parse((await env.KV.get(key)) ?? 'null') ?? { customerId: '', accountId: '', addresses: {} };
   if (saved.addresses[chain]) return { address: saved.addresses[chain], chain };
   if (!saved.customerId) {
-    const c = await cc('POST', '/customers', env, { metadata: { potfolioUser: uid } });
-    if (typeof c?.id !== 'string') throw new CcError(502, 'Funding is unavailable right now.');
+    const c = await cc('POST', '/customers', env, { ...(email ? { email } : {}), metadata: { potfolioUser: uid } });
+    if (typeof c?.id !== 'string') throw new CcError(502, 'CoinCircuit did not return a customer.');
     saved.customerId = c.id;
   }
-  if (!saved.accountId) {
-    const a = await cc('POST', '/deposits/accounts', env, { customerId: saved.customerId });
-    if (typeof a?.id !== 'string') throw new CcError(502, 'Funding is unavailable right now.');
-    saved.accountId = a.id;
+  // Repeat calls return the holder's existing account, including any addresses it already has.
+  let account = await cc('POST', '/deposits/accounts', env, { customerId: saved.customerId });
+  if (typeof account?.id !== 'string') throw new CcError(502, 'CoinCircuit did not return a deposit account.');
+  saved.accountId = account.id;
+  if (!findAddress(account, chain)) {
+    account = await cc('POST', `/deposits/accounts/${encodeURIComponent(saved.accountId)}/identities`, env, { type: 'static_deposit_address', chain });
   }
-  const idn = await cc('POST', `/deposits/accounts/${encodeURIComponent(saved.accountId)}/identities`, env, { type: 'static_deposit_address', chain });
-  const address = findAddress(idn, chain);
-  if (!address) throw new CcError(502, 'Funding is unavailable right now.');
+  const address = findAddress(account, chain);
+  if (!address) throw new CcError(502, 'CoinCircuit did not return an address for that network.');
   saved.addresses[chain] = address;
   await env.KV.put(key, JSON.stringify(saved));
   return { address, chain };
 }
 
-const pickUrl = (d: any): string | null => {
-  for (const k of ['url', 'paymentUrl', 'payment_url', 'checkoutUrl', 'checkout_url', 'link', 'paymentLink', 'payment_link', 'hostedUrl', 'hosted_url', 'pageUrl']) {
-    const v = d?.[k];
-    if (typeof v === 'string' && /^https:\/\//.test(v)) return v;
-  }
-  return null;
-};
+const pickUrl = (d: any): string | null => (typeof d?.url === 'string' && d.url.startsWith('https://') ? d.url : null);
 
 /** A "pay for me" link: one CoinCircuit payment session the user can send to anyone.
- *  The create-session body and response are not documented, so the amount is sent under the common field
- *  names and the link is read from the common response names. If CoinCircuit rejects it, its own
- *  message is passed back so the cause is visible instead of a generic failure. */
-export async function createCheckout(uid: string, amountUsd: number, note: string, env: CcEnv & { KV: KVNamespace }): Promise<{ reference: string; url: string }> {
+ *  CoinCircuit assigns the reference, so ownership is stored under the one it returns. */
+export async function createCheckout(uid: string, email: string | undefined, amountUsd: number, note: string, env: CcEnv & { KV: KVNamespace }): Promise<{ reference: string; url: string }> {
   if (!(amountUsd >= 1 && amountUsd <= 5000)) throw new CcError(400, 'Amount must be between $1 and $5,000.');
-  const reference = `pf_${crypto.randomUUID().replace(/-/g, '').slice(0, 24)}`;
-  const body = {
-    reference,
-    amount: amountUsd,
+  if (!email) throw new CcError(400, 'Add an email to your account to create payment links.');
+  const text = note.trim().slice(0, 80) || 'Payment to a Potfolio user';
+  const d = await cc('POST', '/payments', env, {
+    title: text,
+    description: text,
+    amount: amountUsd.toFixed(2),
     currency: 'USD',
-    fiatCurrency: 'USD',
-    description: note.slice(0, 80) || 'Payment to a Potfolio user',
+    customer: { email },
     metadata: { potfolioUser: uid },
-  };
-  const d = await ccRaw('POST', '/payments', env, body);
-  const url = pickUrl(d) ?? pickUrl(d?.session) ?? pickUrl(d?.page);
-  if (!url) throw new CcError(502, 'CoinCircuit made the payment but did not return a link to share. Check the sandbox response in the Worker logs.');
+  });
+  const url = pickUrl(d);
+  const reference = d?.reference;
+  if (!url || typeof reference !== 'string') throw new CcError(502, 'CoinCircuit did not return a payment link.');
   await env.KV.put(`ccpay:${reference}`, JSON.stringify({ uid, amountUsd, note, at: Date.now() }), { expirationTtl: 60 * 60 * 24 * 30 });
-  return { reference: typeof d?.reference === 'string' ? d.reference : reference, url };
+  return { reference, url };
 }
 
 export async function checkoutStatus(uid: string, reference: string, env: CcEnv & { KV: KVNamespace }) {
   const mine = await env.KV.get(`ccpay:${reference}`);
   if (!mine || JSON.parse(mine).uid !== uid) throw new CcError(404, 'No such payment link.');
-  const d = await ccRaw('GET', `/payments/reference/${encodeURIComponent(reference)}`, env);
-  return { reference, status: String(d?.status ?? 'pending'), url: pickUrl(d) };
+  const d = await cc('GET', `/payments/reference/${encodeURIComponent(reference)}`, env);
+  return { reference, status: String(d?.payment?.status ?? (d?.state === 'closed' ? 'closed' : 'pending')), url: pickUrl(d) };
 }
 
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');

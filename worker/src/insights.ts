@@ -1,3 +1,4 @@
+import { llm } from './llm';
 import type { Env } from './index';
 
 type Turn = { role: 'user' | 'assistant'; content: string };
@@ -25,12 +26,7 @@ export async function runInsights(req: Req, env: Env) {
     .filter((t) => (t.role === 'user' || t.role === 'assistant') && typeof t.content === 'string')
     .map((t) => ({ role: t.role, content: t.content.slice(0, 600) }));
   try {
-    const out: any = await env.AI.run('@cf/meta/llama-3.1-8b-instruct' as any, {
-      messages: [{ role: 'system', content: `${SYSTEM}\n${mix}` }, ...history, { role: 'user', content: question }],
-      max_tokens: 260,
-      temperature: 0.4,
-    });
-    const text: string = (typeof out === 'string' ? out : out?.response ?? '').trim();
+    const text = await llm(env, { messages: [{ role: 'system', content: `${SYSTEM}\n${mix}` }, ...history, { role: 'user', content: question }], max_tokens: 600, temperature: 0.4 });
     if (!text || BANNED.test(text)) return { reply: FALLBACK };
     return { reply: text.slice(0, 900) };
   } catch {

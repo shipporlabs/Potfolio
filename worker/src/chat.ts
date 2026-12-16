@@ -1,13 +1,14 @@
 import type { Env } from './index';
+import { llm } from './llm';
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
-const SYSTEM = `You are Potfolio AI, a friendly assistant inside a money app where people hold USDC, tokenised stocks, and view crypto and football-club prices.
+const SYSTEM = `You are Potfolio AI, a friendly assistant inside a money app where people hold USDC and buy tokenised US stocks on Base.
 Rules:
 - Answer in plain, short English. 2 to 5 sentences unless asked for more.
-- Explain how things work: stocks, ETFs, pots, diversification, USDC, Base, Solana, fees, risk.
+- Explain how things work: stocks, ETFs, pots, diversification, USDC, Base, fees, risk.
 - Never predict prices, never say "buy", "sell now", "guaranteed" or "will rise". Say it is general education, not financial advice, when someone asks what to buy.
-- Football and crypto in the app are view-only. Say so if asked to trade them.
+- Only Coinbase tokenised stocks can be bought in the app. Say so if asked to trade anything else.
 - If asked about the user's own balance or account, say you cannot see it and point them to the Home tab.
 - Never ask for passwords, seed phrases or keys. If one is shared, tell the user to keep it private.`;
 
@@ -20,11 +21,6 @@ export async function runChat(_uid: string, body: any, env: Env): Promise<{ repl
     .map((m) => ({ role: m?.role === 'assistant' ? 'assistant' : 'user', content: String(m?.content ?? '').slice(0, 600) }) as Msg)
     .filter((m) => m.content.trim());
   if (!messages.length || messages[messages.length - 1].role !== 'user') return { reply: 'Ask me anything about investing, stocks, USDC or how Potfolio works.' };
-  const out: any = await env.AI.run('@cf/meta/llama-3.1-8b-instruct' as any, {
-    messages: [{ role: 'system', content: SYSTEM }, ...messages],
-    max_tokens: 320,
-    temperature: 0.5,
-  });
-  const text = String(typeof out === 'string' ? out : out?.response ?? '').trim();
+  const text = await llm(env, { messages: [{ role: 'system', content: SYSTEM }, ...messages], max_tokens: 700, temperature: 0.5 });
   return { reply: !text || BANNED.test(text) ? SAFE : text.slice(0, 1200) };
 }

@@ -15,6 +15,7 @@ id = "9d862780cc9d46b4a875df83cd8b197f"
 FIREBASE_PROJECT_ID = "usepotfolio"
 LIGHT_BASE_URL = "https://sandbox.sendlight.xyz"
 ALLOWED_ORIGINS = "*"
+COINCIRCUIT_BASE = "https://api.coincircuit.io" # live key; use the sandbox URL with a test key
 
 # Secrets (never commit these):
 #   npx wrangler secret put LIGHT_API_KEY       # lk_test_...
